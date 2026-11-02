@@ -196,6 +196,12 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `point_to_cv_target` accepts an optional field-coordinate `idle_zone`
+  look point, so sim's parked target fixture can acquire south-side targets
+  while keeping the real team starts; empty keeps the enemy start
+  ([idle looks](thornbots_pkg/README.md#point_to_cv_target),
+  [thornbots_pkg #53](https://github.com/Thornbots/thornbots_pkg/pull/53)).
+
 - Add opt-in sawtooth chassis spin for the sentry. Configure the cycle time
   and minimum and maximum angular speeds for manual, countdown and
   waypoint spin ([firmware settings](firmware/MCBV3/README.md#sentry-sawtooth-spin),
