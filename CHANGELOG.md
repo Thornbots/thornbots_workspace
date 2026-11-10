@@ -62,6 +62,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Make sim's `compare_runs` reject comparisons that establish nothing: no
+  shared records, a missing counterpart, malformed or non-object trace records
+  and invalid tolerances now fail, absent optional outputs are reported as not
+  compared, and booleans no longer compare equal to numbers. Merge
+  [sim #70](https://github.com/Thornbots/sim/pull/70) first.
 - Stop tracking sim's committed colcon `build/`, `install/` and `log/`
   output and ignore those directories
   ([sim #125](https://github.com/Thornbots/sim/pull/125)).
