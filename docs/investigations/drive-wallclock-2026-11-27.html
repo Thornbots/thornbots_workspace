@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcb_match drive accuracy and host CPU</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1><code>mcb_match</code> drive accuracy and host CPU</h1>
+<p class="meta">Investigation · 2026-11-27 · hosted headless sim, no physical robot</p>
+
+<p>The <a href="sentry-shot-accuracy-2026-11-26.html">match recheck</a> found that, on one nightly build, the hosted <code>mcb_match</code> drive hit rate was 51% at 5 container CPUs and 66% at 10. Parked and spin stayed at 96–100% in both. The stack is lockstepped, so some input to the drive phase still ran on wall time. That input was AMCL. Changes: <a href="https://github.com/Thornbots/sentry_localization/pull/54">sentry_localization #54</a> and <a href="https://github.com/Thornbots/sim/pull/127">sim #127</a>.</p>
+<h2 id="cause">Cause</h2>
+<ul>
+<li>The drive score depends mostly on when the route reaches the drive leg, not on aim accuracy. In 28 earlier 5-CPU runs the drive segment started at 18.25, 18.35, 18.45 or 18.55 s. The 100 ms steps are <code>waypoint_nav</code>'s ticks. The earlier the start, the lower the score: 33%, 45%, 57% and 61%. Within one start time, 5 and 10 CPUs agreed within noise. The early starts add an opening burst of misses at the 100 ms launcher limit.</li>
+<li>Runs diverged at a waypoint corner about 14 s into the approach. AMCL's map pose already differed by centimetres at 12 s. AMCL corrections reach the firmware as RELOCALIZE and also move the arrival position that <code>waypoint_nav</code> uses (<a href="../../thornbots_pkg/README.md#mcb_relay">relay</a>).</li>
+<li>AMCL ran outside the lockstep in four ways:
+<ol>
+<li><code>map_pose_publisher</code> used the newest <code>/amcl_pose</code> that had <em>arrived</em>, so AMCL's compute time picked the EKF tick that saw each correction.</li>
+<li><code>initial_pose_setter</code> sends <code>/initialpose</code> every wall second until AMCL answers. The pose landed at sim 1.6–4.9 s.</li>
+<li><code>pf_init</code>'s Gaussian calls <code>srand48(++counter)</code>. The counter counts those <code>/initialpose</code> messages (14 at 5 CPUs, 11 at 10), so the particle draws differed by CPU even with a fixed seed. <code>pf_alloc</code> also seeds from <code>time()</code>.</li>
+<li>nav2 registers the laser on its first scan from latest TF, not the scan stamp.</li>
+</ol>
+<p>A tf2 sample hit exactly at a scan stamp also reads 1 ulp differently once a newer sample arrives.</p></li>
+</ul>
+<h2 id="fix">Fix</h2>
+<p>These apply in the sim only (all parameters default off):</p>
+<ul>
+<li>AMCL answers every scan, in stamp order, once TF reaches 1 ms past it.</li>
+<li>The <code>scan</code> chain waits for <code>map_pose_publisher</code> to have seen each scan.</li>
+<li>An EKF tick waits for AMCL's answers to every scan at least 50 ms (<code>AMCL_DELAY_S</code>) older than it, and uses no newer sample.</li>
+<li>AMCL starts at the first scan from 5 s, from the spawn prior with its own seeded draws (<code>amcl_seed</code>), and registers the laser at the scan stamp.</li>
+</ul>
+<p>Design: <a href="../../sim/README.md#lockstep-waits-and-load">sim lockstep notes</a> and <a href="../../sentry_localization/README.md#configamclyaml">lockstep AMCL</a>.</p>
+<h2 id="result">Result</h2>
+<p>Hosted <code>mcb_match</code> (<code>run_suite.sh mcb_match backend:=hosted headless:=true</code>), counted with the recheck's <code>summarize.py</code>. Seeds were <code>amcl_seed:=1..12</code>, with configurations alternated in blocks while a video render ran on the host.</p>
+<table>
+<thead><tr><th>Config</th><th>Accepted</th><th>Drive</th><th>Parked</th><th>Spin</th><th>Drive start</th></tr></thead>
+<tbody>
+<tr><td>Fixed, 5 CPUs</td><td class="n">11/12</td><td class="n">37/89 41.6%</td><td class="n">73/74</td><td class="n">319/330</td><td>18.35 s in all</td></tr>
+<tr><td>Fixed, 10 CPUs</td><td class="n">12/12</td><td class="n">37/95 38.9%</td><td class="n">81/83</td><td class="n">350/364</td><td>18.35 s in all</td></tr>
+<tr><td>Nightly, 5 CPUs</td><td class="n">12/12</td><td class="n">56/96 58.3%</td><td class="n">78/78</td><td class="n">334/343</td><td>18.35–18.55 s</td></tr>
+<tr><td>Nightly, 10 CPUs</td><td class="n">10/12</td><td class="n">40/75 53.3%</td><td class="n">64/64</td><td class="n">284/295</td><td>18.15–18.55 s</td></tr>
+</tbody>
+</table>
+<ul>
+<li>The CPU dependence is gone. Before the fix, two 5-CPU runs differed from 12 s. With it, the same seed at 5 and 10 CPUs gives the same route and AMCL results and the same drive start. Shots usually match through most of the drive leg.</li>
+<li>Today's nightly runs showed no 5-vs-10 gap. Achieved RTF was about 0.97 in both, against 0.66–0.79 at 5 CPUs in the recheck. The gap needs a saturated quota; the mechanism does not.</li>
+<li>The fixed drive rate is lower than nightly's because every run now takes the 18.35 s start. In those runs the first five shots miss while the sentry accelerates. Moving <code>AMCL_DELAY_S</code> to 40, 70 and 100 ms gave 3/8, 4/8 and 4/10. The modelled latency is not tuned to pick a start.</li>
+<li>Rejected runs: 3 nightly bring-up <code>nav_goal</code> ack timeouts and 1 fixed AMCL activation hang. Lock-order changes followed the hang, and none recurred in 25 later runs.</li>
+</ul>
+<h2 id="open">Open</h2>
+<dl class="claims">
+<dt>Drive-phase tracker velocity.</dt>
+<dd>In the opening misses, the tracker estimated 1.0–1.7 m/s for a target moving at 0–0.5 m/s. The error is about the sentry's own speed. The same error appears at both CPU caps and before the fix (median drive velocity error 0.74 m/s). This looks like ego motion leaking into the odom-frame target, and it is the next drive-accuracy lead.</dd>
+<dt>Residual sim nondeterminism.</dt>
+<dd>Paired runs still split by about 1e-5 m in chassis state from about 18.7 s in some seeds. It changed the drive score in 3 of 23 fixed runs. Locate it with <code>MCB_UART_TRACE</code> diffs (<a href="../../sim/README.md#lockstep-waits-and-load">sim</a>).</dd>
+<dt>Robot.</dt>
+<dd>The robot keeps the newest arrived AMCL sample (all new parameters default off). Its RELOCALIZE timing therefore follows Jetson load in the same way. The adapter composes each correction at its stamp, so that timing is not an error, but it is not repeatable. Real AMCL latency is unmeasured.</dd>
+</dl>
+</main>
+</body>
+</html>
