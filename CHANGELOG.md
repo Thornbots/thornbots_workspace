@@ -114,6 +114,16 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Lockstep sim delivers every scan and the clock sample at a hold to readers
+  that discovery matched late or that a CPU stall delayed: producer-chain
+  stages latch `/scan` and read it reliably in rf2o, AMCL and
+  `map_pose_publisher`, and clock readers are transient-local. A dropped scan
+  had held `mcb_match` at an EKF acknowledgement. 21 hosted runs at 2 CPUs
+  under load and 3 at 5 CPUs give byte-identical UART and shots per seed;
+  3 needed a teardown SIGKILL from an upstream Fast DDS deadlock
+  ([sim #132](https://github.com/Thornbots/sim/pull/132),
+  [sentry_localization #55](https://github.com/Thornbots/sentry_localization/pull/55),
+  [rf2o_laser_odometry #33](https://github.com/Thornbots/rf2o_laser_odometry/pull/33)).
 - Coordinated sim E2E waits for UART discovery and EKF readiness at fixed
   simulation times. Headless runs and GUI captures score by simulation ticks
   and report a reaped shutdown escalation separately from the scored result
