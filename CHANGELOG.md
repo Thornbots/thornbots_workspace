@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** when a `target_manager` 5 Hz refresh tick falls
+  at a tracker estimate's own stamp, it now forwards the previous model
+  before the estimate is judged, whichever callback runs first. Before, the
+  outcome followed callback order and changed same-seed TARGET_STATE bytes
+  under CPU load. On the robot such coincidences are rare; refresh cadence
+  is unchanged ([thornbots_pkg #88](https://github.com/Thornbots/thornbots_pkg/pull/88)).
+
 - **Real-robot behavior:** `target_manager` resends TARGET_STATE when the
   MCB's held model drifts 20 mm, not 100 mm, so the Jetson now sends on most
   detector frames (~60 Hz, about half the UART link). At 100 mm the held model
