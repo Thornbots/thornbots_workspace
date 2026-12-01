@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** switch the robot boot stack default from YOLO11s
+  boxes to the sim-only `yolo26s_26_midseason` (`yolo26s-pose`) corner-keypoint
+  model (`decoder:=yolo26`, `num_keypoints:=4`,
+  `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_fp16.plan`); first boot
+  without the `.plan` builds the TensorRT engine from `best.onnx`
+  ([isaac-ros-startup #30](https://github.com/Thornbots/isaac-ros-startup/pull/30),
+  [trained-models #1](https://github.com/Thornbots/trained-models/pull/1),
+  [model-training #4](https://github.com/Thornbots/model-training/pull/4)).
 - **Real-robot behavior:** Sharpen sentry auto-aim timing. Firmware adds
   TARGET_STATE's 7.7 ms airtime to the model's age and sends POSE yaw advanced
   over the IMU's 8 ms latency. The target tracker raises its spin-rate process
