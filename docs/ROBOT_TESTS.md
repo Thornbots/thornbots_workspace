@@ -35,6 +35,11 @@ and the linked package procedures before running hardware.
   ablations; measure real gimbal and indexing delays before hardware acceptance. The planner (spin gating,
   chase/lead) is firmware `aim::AimPlanner`: [MCBV3 aiming planner](../firmware/MCBV3/README.md#mcbv3-aiming-planner),
   [TARGET_STATE](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target_state-id7--tracked-enemy-armor-model).
+- **B-jump-hold — MCBV3 — sim measured, hardware pending:** Sentry firmware holds chase-mode fire for 60 ms after
+  a new TARGET_STATE moves the aim point by more than 10 mm. Step a plan by 1–3 cm while the sentry drives and
+  log the yaw/pitch settling time. 60 ms should cover it; set `AIM_JUMP_HOLD_S` to the measured time.
+  Then confirm drive-phase fire is not starved against a real moving target.
+  [Chase-mode jump hold](../firmware/MCBV3/README.md#chase-jump-hold).
 
 - **B-manager-ticks — thornbots_pkg — pending:** With the real camera, cover and uncover a tracked plate. The
   TARGET_STATE clear should follow track loss within about one 5 ms decision tick of the confidence crossing,

@@ -12,6 +12,18 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** after a new TARGET_STATE moves a non-spinning aim point by
+  more than 10 mm, sentry firmware sends no fire request for 60 ms. This is mostly just
+  after acquisition while both robots drive. The sentry fires less often while
+  moving, and more accurately. In 15 tuning and 15 held-out hosted `mcb_match`
+  encounters, drive valid contacts rose from 64.1% / 62.0% to 88.7% / 90.8%, parked
+  from 95.3% / 95.0% to 98.0% / 97.8% and spin from 89.8% / 84.4% to 96.0% / 88.7%.
+  Drive hits/s fell 44% / 37% and time to defeat both opponents rose 8.8% / 2.6%.
+  Infantry and hero are unchanged. The 60 ms window needs the robot's gimbal settling
+  ([ROBOT_TESTS B-jump-hold](docs/ROBOT_TESTS.md#moving-aim),
+  [investigation](docs/investigations/drive-hits-2026-12-03.html),
+  [MCBV3 #153](https://github.com/Thornbots/MCBV3/pull/153)).
+
 - **Real-robot behavior:** when a `target_manager` 5 Hz refresh tick falls
   at a tracker estimate's own stamp, it now forwards the previous model
   before the estimate is judged, whichever callback runs first. Before, the
