@@ -95,6 +95,20 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T21 — localization / startup — pending:** Collect maps/logs/bags from five-minute real-floor runs, including T27
   clock-validation artifacts. [Run artifacts](../isaac-ros-startup/README.md#use),
   [map persistence](../sentry_localization/README.md#launchlocalizationlaunchpy).
+- **MCB-I2C — MCBV3 sentry — unverified on hardware:** Flash the sentry with the I2C startup-stall fix
+  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152)) and the mapping odometry-fault latch
+  ([MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116)). Cold-boot repeatedly and confirm POSE `odom_status`
+  reaches 0 (pods) within 1 s every time. Hold SDA low and confirm the STM32 bus recovery restores the Pico read.
+  Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
+  LEDs, repeating double beep every 1 s after the 3 s boot grace) and that fresh reads clear the alarm without
+  clearing the latch. Sim and hosted tests do not model real bus hangs or I2C2 interrupt timing.
+  [Odometry](../firmware/MCBV3/README.md#aim-and-navigation-odometry).
+- **CAM-hub — startup / hero — hero confirmed, others unmeasured:** The camera hub power-cycle
+  ([startup #19](https://github.com/Thornbots/isaac-ros-startup/pull/19)) is off unless `CAMERA_POWER_HUBS` is set in
+  `launch.env`. Hero (`"2-1 1-2"`) enumerated its D435i after a warm reboot with the cable untouched on 2026-10-30
+  (RealSense node up at 30.2 s; about 7 s added to boot). Still open: a cold boot on hero, and on each other robot
+  find the hub IDs with `lsusb -t`, set `CAMERA_POWER_HUBS`, then confirm the camera enumerates after a cold and a warm
+  boot and that a present camera is not power-cycled. [Design notes](../isaac-ros-startup/README.md#design-notes).
 - **T21 shots — bridge / MCBV3 — pending:** Deploy matching firmware/ROS using the current wire format, then:
   - Validate lit-panel depth, bridge `pose>0`, field-aligned raw POSE and held aim across RELOCALIZE. Send a navigation
     correction only when the offset changes; driving alone must not trigger repeated fixes every 0.3 s.
