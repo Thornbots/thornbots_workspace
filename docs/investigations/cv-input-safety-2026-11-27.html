@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV input safety review and launcher test scope</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1>CV input safety review and launcher test scope</h1>
+<p class="meta">Review · 2026-11-27 · workspace revision <code>114e7ca1e86d</code>, host checks only, no physical robot</p>
+
+<p class="status">Live commitment: <a href="../ROADMAP.md#short-todos">B-timing</a>. Source links point to the reviewed revisions
+(MCBV3 <code>5c6b3bb</code>, thornbots_pkg <code>e2bdd37</code>, sim <code>59f7efd</code>, bridge <code>fc45151</code>).</p>
+
+<h2 id="scope">Scope</h2>
+<dl class="claims">
+<dt>We assist with safety checks and firing-disabled perception tests, not with improving autonomous firing or hit rate.</dt>
+<dd>Yes: review stop and inhibit behavior; test that clear, invalid and expired
+input inhibit firing; verify that revoked permission and shutdown stop new shot
+requests and halt feeding; check motor shutdown and safe output limits; keep
+firing disabled in estimation tests; report completion status and infrastructure
+failures of existing runs. No: tune or extend aim, firing, feed, gimbal
+response, target selection or assignment for accuracy; run hit-rate sweeps.</dd>
+
+<dt>The MCB files in scope are the aim planner, auto-aim command, indexer and gimbal controllers.</dt>
+<dd><a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/robots/sentry/SentryControl.hpp">SentryControl.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/jetson/AimPlanner.cpp">AimPlanner.cpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/jetson/AimPlanner.hpp">.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/jetson/AimPlannerConstants.hpp">AimPlannerConstants.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/jetson/AutoAimAndFireCommand.cpp">AutoAimAndFireCommand.cpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/jetson/AutoAimAndFireCommand.hpp">.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/indexer/IndexerController.cpp">IndexerController.cpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/indexer/IndexerControllerConstants.hpp">IndexerControllerConstants.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/gimbal/GimbalSubsystem.cpp">GimbalSubsystem.cpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/gimbal/GimbalSubsystem.hpp">.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/gimbal/controllers/YawController.cpp">YawController.cpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/gimbal/controllers/YawControllerConstants.hpp">YawControllerConstants.hpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/gimbal/controllers/PitchController.cpp">PitchController.cpp</a>,
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/gimbal/controllers/PitchControllerConstants.hpp">PitchControllerConstants.hpp</a>.
+Safety review and test only; no gain, timing or accuracy tuning.</dd>
+
+<dt>The CV inputs in scope are the target selector, tracker and manager; the sim files in scope are the firing-inhibit and shot-bench harness.</dt>
+<dd><a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_selector.cpp">target_selector.cpp</a>,
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_tracker.cpp">target_tracker.cpp</a>,
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_manager.cpp">target_manager.cpp</a>;
+sim: <a href="https://github.com/Thornbots/sim/blob/59f7efdc79984bbfedc98b1ab797d1a3ed9c749f/src/mcb_aim.cpp">mcb_aim.cpp</a>,
+<a href="https://github.com/Thornbots/sim/blob/59f7efdc79984bbfedc98b1ab797d1a3ed9c749f/src/mcb_aim_standin.cpp">mcb_aim_standin.cpp</a>,
+<a href="https://github.com/Thornbots/sim/blob/59f7efdc79984bbfedc98b1ab797d1a3ed9c749f/launch/shot_hit.launch.py">shot_hit.launch.py</a>,
+<a href="https://github.com/Thornbots/sim/blob/59f7efdc79984bbfedc98b1ab797d1a3ed9c749f/test/cv/shot_hit_suite.cpp">shot_hit_suite.cpp</a>,
+<a href="https://github.com/Thornbots/sim/blob/59f7efdc79984bbfedc98b1ab797d1a3ed9c749f/launch/e2e.launch.py">e2e.launch.py</a>.
+Test and monitoring only: we report pass or fail, timeouts, crashes and log
+locations, and do not run or analyze hit-rate sweeps to tune the launcher.</dd>
+</dl>
+
+<h2 id="findings">CV input safety findings</h2>
+<p>These files determine which evidence can reach the MCB and when an assignment is withdrawn.</p>
+<dl class="claims">
+<dt>Detection labels.</dt>
+<dd>The depth node uses permissive integer parsing for classifier labels.
+Rejecting malformed and unrecognized labels would keep them from becoming
+candidates for an autonomous assignment.
+<a href="https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/blob/2d120df708c1cdf5ffbbac0241ba8a0259b2756f/src/roi_depth_node.cpp#L432">roi_depth_node.cpp</a></dd>
+
+<dt>Target selector.</dt>
+<dd>An unknown referee team allows both team colors through, and the selector
+retains the last reported team without checking its age. Requiring fresh, known
+team information for launcher-bound assignments would stop unknown team status
+acting as permission. Firing-disabled diagnostics can still observe detections.
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_selector.cpp#L100">target_selector.cpp</a> ·
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_selector_core.cpp#L33">target_selector_core.cpp</a></dd>
+
+<dt>Target tracker.</dt>
+<dd>Empty frames preserve the old model timestamp, and a missing transform
+prevents a new estimate. Tests for empty input, missing transforms and
+retirement can verify that none of these creates new evidence or prolongs an
+assignment.
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_tracker.cpp#L205">L205</a> ·
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_tracker.cpp#L245">L245</a></dd>
+
+<dt>Target manager.</dt>
+<dd>Invalid or wrong-frame models can release the held assignment, and
+confidence decay releases it when input stops. Checking that these conditions
+emit a clear verifies that the manager withdraws the assignment.
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_manager.cpp#L111">target_manager.cpp</a> ·
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/target_manager_core.cpp#L114">target_manager_core.cpp</a></dd>
+
+<dt>Relay, bridge and MCB.</dt>
+<dd>A target clear is sent once through a best-effort relay and can be dropped at
+the serial write boundary; the firmware receipt timeout is the fallback.
+Testing a dropped clear end to end would establish when shot requests stop under
+transport failure.
+<a href="https://github.com/Thornbots/thornbots_pkg/blob/e2bdd377cceb39510c0d8a403841111439fd04e7/src/mcb_relay.cpp#L141">mcb_relay.cpp</a> ·
+<a href="https://github.com/Thornbots/ros2_dji_serial_bridge/blob/fc45151492dda3443b78c345821ef5c6e925b409/src/dji_serial_bridge_node.cpp#L629">dji_serial_bridge_node.cpp</a> ·
+<a href="https://github.com/Thornbots/MCBV3/blob/5c6b3bb7c0711ac75e1ec39b916b3baad68a25a8/MCB-project/src/subsystems/jetson/AimPlanner.cpp#L221">AimPlanner.cpp</a></dd>
+</dl>
+
+<h2 id="verification">Verification</h2>
+<dl class="claims">
+<dt>Three host C++ checks passed against the checked-out selector and firmware code.</dt>
+<dd>Unknown team allows both colors and known team excludes its own. A received
+clear releases the held assignment and inhibits firing. A malformed update
+cannot extend the firmware receipt deadline. End-to-end clear delivery and
+physical shot cessation remain unverified.</dd>
+</dl>
+
+<p class="meta">Signed by Codex, 2026-11-27, for the scope assessment, source review
+and host checks above.</p>
+</main>
+</body>
+</html>
