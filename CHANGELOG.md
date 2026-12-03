@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** `roi_depth_node` now publishes an empty
+  `PanelDetectionArray` for every detection frame it cannot deproject (depth
+  LUT not built yet or depth stale), so the tracker drops a target after its
+  gap instead of holding the last panels, and it drops detections whose class
+  label is not an integer 0-7 instead of reading them as class 0. Tracker tests
+  cover empty frames and missing transforms
+  ([roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
+  [roi #20](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/20),
+  [thornbots_pkg #86](https://github.com/Thornbots/thornbots_pkg/pull/86)).
 - **Real-robot behavior:** switch the robot boot stack default from YOLO11s
   boxes to the sim-only `yolo26s_26_midseason` (`yolo26s-pose`) corner-keypoint
   model (`decoder:=yolo26`, `num_keypoints:=4`,
@@ -64,6 +73,14 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Add an image-in-the-loop CV estimation bench: `estimation.launch.py
+  cv_source:=images model_onnx:=<path>` renders armor panels, runs a YOLO26-pose
+  ONNX model on the CPU and feeds the real `roi_depth_node` keypoint chain;
+  same-seed runs are byte-identical. The emulator stays the default. Results and
+  gaps: [image bench](docs/investigations/cv-image-bench-2026-11-28.md)
+  ([sim #128](https://github.com/Thornbots/sim/pull/128),
+  [roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
+  [bridge #16](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/16)).
 - Stop tracking sim's committed colcon `build/`, `install/` and `log/`
   output and ignore those directories
   ([sim #125](https://github.com/Thornbots/sim/pull/125)).
