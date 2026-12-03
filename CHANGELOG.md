@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** `roi_depth_node` now publishes an empty
+  `PanelDetectionArray` for every detection frame it cannot deproject (depth
+  LUT not built yet or depth stale), so the tracker drops a target after its
+  gap instead of holding the last panels, and it drops detections whose class
+  label is not an integer 0-7 instead of reading them as class 0. Tracker tests
+  cover empty frames and missing transforms
+  ([roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
+  [roi #20](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/20),
+  [thornbots_pkg #86](https://github.com/Thornbots/thornbots_pkg/pull/86)).
 - **Real-robot behavior:** switch the robot boot stack default from YOLO11s
   boxes to the sim-only `yolo26s_26_midseason` (`yolo26s-pose`) corner-keypoint
   model (`decoder:=yolo26`, `num_keypoints:=4`,
