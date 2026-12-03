@@ -12,6 +12,17 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** a stalled STM32 I2C bus recovery no longer leaves the Pico odometry read
+  running forever at startup, and an active mapping (MMM) session latches into OdomFault, stops drive and saves,
+  and sounds a repeating double beep whenever pod reads are stale
+  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152),
+  [MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116); robot proof:
+  [ROBOT_TESTS](docs/ROBOT_TESTS.md#robot-acceptance) MCB-I2C).
+- **Real-robot behavior (opt-in):** with `CAMERA_POWER_HUBS` set in `launch.env`, startup power-cycles the camera's
+  USB hub ports when no RealSense is enumerated, which recovered hero's D435i after boots where it never appeared.
+  Off by default ([isaac-ros-startup #19](https://github.com/Thornbots/isaac-ros-startup/pull/19); robot proof:
+  [ROBOT_TESTS](docs/ROBOT_TESTS.md#robot-acceptance) CAM-hub).
+
 - **Real-robot behavior:** boot the 832 px `26-mid-season-model-v3` pose
   model (`yolo26s_26_midseason_v3.onnx`, `NETWORK_IMAGE_SIZE=832`). On its
   held-out sim test it finds 88.6% of plates at 96.4% precision (v2: 85.3%);
