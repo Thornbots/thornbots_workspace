@@ -64,6 +64,14 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Add an image-in-the-loop CV estimation bench: `estimation.launch.py
+  cv_source:=images model_onnx:=<path>` renders armor panels, runs a YOLO26-pose
+  ONNX model on the CPU and feeds the real `roi_depth_node` keypoint chain;
+  same-seed runs are byte-identical. The emulator stays the default. Results and
+  gaps: [image bench](docs/investigations/cv-image-bench-2026-11-28.md)
+  ([sim #128](https://github.com/Thornbots/sim/pull/128),
+  [roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
+  [bridge #16](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/16)).
 - Stop tracking sim's committed colcon `build/`, `install/` and `log/`
   output and ignore those directories
   ([sim #125](https://github.com/Thornbots/sim/pull/125)).
