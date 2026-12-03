@@ -66,6 +66,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
   [ROADMAP](ROADMAP.md#j-lidar-and-camera).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
+- **T44 — 832 px v3 model — unmeasured:** Copy `yolo26s_26_midseason_v3.onnx` and update
+  `/etc/thornbots/launch.env` ([isaac-ros-startup](../isaac-ros-startup/launch.env)); confirm the first start
+  builds the 832×832 engine, the launch log shows `network: 832x832`, and inference keeps up at 60 fps on the
+  Orin. Retraining for the dot-matrix face follows
+  [new armor face](https://github.com/Thornbots/model-training/blob/cv-aiming/docs/new-armor-face.md).
 - **SENTRY-drift — robot run — open:** Angle compensation ([thornbots_pkg #18](https://github.com/Thornbots/thornbots_pkg/pull/18))
   and the RF2O scan-size guard ([rf2o #10](https://github.com/Thornbots/rf2o_laser_odometry/pull/10)) are merged; measure
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.

@@ -21,6 +21,18 @@ a dated release section when promoting the workspace to main.
   ([roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
   [roi #20](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/20),
   [thornbots_pkg #86](https://github.com/Thornbots/thornbots_pkg/pull/86)).
+- **Real-robot behavior:** boot the 832 px `26-mid-season-model-v3` pose
+  model (`yolo26s_26_midseason_v3.onnx`, `NETWORK_IMAGE_SIZE=832`). On its
+  held-out sim test it finds 88.6% of plates at 96.4% precision (v2: 85.3%);
+  on the sticker-era real set it is not better than v2 (72.7% vs 75.6% recall).
+  The service now forwards `YOLO_DECODER`, `NUM_KEYPOINTS` and
+  `NETWORK_IMAGE_SIZE` into the container; before, launch.env values for the
+  decoder were ignored. Robots keep their existing `/etc/thornbots/launch.env`
+  until it is updated, and need the v3 ONNX copied in
+  ([isaac-ros-startup #31](https://github.com/Thornbots/isaac-ros-startup/pull/31),
+  [trained-models #2](https://github.com/Thornbots/trained-models/pull/2),
+  [model-training #5](https://github.com/Thornbots/model-training/pull/5),
+  [T44](docs/ROBOT_TESTS.md#lidar-and-camera)).
 - **Real-robot behavior:** switch the robot boot stack default from YOLO11s
   boxes to the sim-only `yolo26s_26_midseason` (`yolo26s-pose`) corner-keypoint
   model (`decoder:=yolo26`, `num_keypoints:=4`,
