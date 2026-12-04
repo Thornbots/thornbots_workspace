@@ -91,6 +91,18 @@ UART/camera delay on the robot before selecting physical latency compensation.
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.
 - **T37 — camera/CV packages — unmeasured:** Measure camera copy latency and CPU/GPU cost on Orin before choosing
   zero-copy. [Copy boundary](../realsense-yolov8-nitros-bridge/README.md#copy-boundary).
+- **T42 — realsense-yolov8-nitros-bridge — unmeasured:** Confirm the colour sensor takes manual exposure
+  (`ros2 param get` `rgb_camera.enable_auto_exposure`, `exposure`, `gain` on the camera node), check that
+  exposure 30 is 3 ms and not 30 µs, then tune exposure/gain under field lighting for blur, brightness and
+  flicker. [Camera profile](../realsense-yolov8-nitros-bridge/README.md#camera-profile).
+- **T43 — CV keypoint pipeline — unmeasured:** Once a YOLO26 pose model exists, build its engine on the Orin
+  and run `decoder:=yolo26`: confirm TensorRT's output reaches `Yolo26DecoderNode` as `[1,300,18]` and
+  `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
+  normal yaw error against a plate at known pose, and replace the placeholder `armor_geometry.yaml` from
+  the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
+  Also dump one frame's 832x832 encoder tensor from Isaac's DnnImageEncoder and compare it with
+  sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
+  unverified on the Mac ([image bench](investigations/cv-image-bench-2026-11-28.md)).
 
 ## Robot acceptance
 

@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** `roi_depth_node` now publishes an empty
+  `PanelDetectionArray` for every detection frame it cannot deproject (depth
+  LUT not built yet or depth stale), so the tracker drops a target after its
+  gap instead of holding the last panels, and it drops detections whose class
+  label is not an integer 0-7 instead of reading them as class 0. Tracker tests
+  cover empty frames and missing transforms
+  ([roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
+  [roi #20](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/20),
+  [thornbots_pkg #86](https://github.com/Thornbots/thornbots_pkg/pull/86)).
 - **Real-robot behavior:** after a new TARGET_STATE moves a non-spinning aim point by
   more than 10 mm, sentry firmware sends no fire request for 60 ms. This is mostly just
   after acquisition while both robots drive. The sentry fires less often while
@@ -109,6 +118,32 @@ a dated release section when promoting the workspace to main.
   [sim #122](https://github.com/Thornbots/sim/pull/122),
   [thornbots_pkg #83](https://github.com/Thornbots/thornbots_pkg/pull/83),
   [bridge #52](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/52)).
+- **Real-robot behavior:** lock RealSense colour exposure at 3 ms / gain 64
+  so spinning armor stays sharp; values are untuned starting points
+  ([bridge #14](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/14),
+  [T42](docs/ROBOT_TESTS.md#lidar-and-camera)). Add the YOLO26 corner-keypoint
+  pipeline: `decoder:=yolo26` publishes light-bar keypoints at any square
+  network size (832 on robots), `roi_depth_node` solves plate pose and normal,
+  and `target_tracker` uses the normal's yaw. The robot boot stack already
+  passes `decoder:=yolo26`, which nightly's camera bridge ignored: it ran its
+  YOLOv8 box decoder on the pose model's output, so robots on nightly had no
+  usable detections until this lands; with it they aim from keypoint plate
+  poses. The launch file's own default stays YOLO11 boxes.
+  A lone panel's normal looser than the 0.3 rad facing prior (near head-on,
+  where `roi_depth_node` reports up to pi) no longer replaces the facing
+  update, so a still head-on plate keeps its yaw constraint. The estimation
+  bench's emulated normals now use `roi_depth_node`'s pixel-noise model
+  (`normal_keypoint_px_std`, replacing `normal_yaw_noise_rad`)
+  ([thornbots_pkg #85](https://github.com/Thornbots/thornbots_pkg/pull/85),
+  [sim #126](https://github.com/Thornbots/sim/pull/126)).
+  Plate geometry is still the old small-armor placeholder until the new
+  panels' CAD exists, so PnP range and normals are unvalidated on a robot
+  ([messages #53](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/53),
+  [roi #17](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/17),
+  [thornbots_pkg #84](https://github.com/Thornbots/thornbots_pkg/pull/84),
+  [sim #124](https://github.com/Thornbots/sim/pull/124),
+  [model-training #1](https://github.com/Thornbots/model-training/pull/1),
+  [T43](docs/ROBOT_TESTS.md#lidar-and-camera)).
 - **Real-robot behavior:** cap sentry firmware at one launcher request per
   100 ms to match the robot's 10 Hz launcher. The sim referee enforces barrel
   heat and the CV aim bench scores against the sentry limits
@@ -126,6 +161,14 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Add an image-in-the-loop CV estimation bench: `estimation.launch.py
+  cv_source:=images model_onnx:=<path>` renders armor panels, runs a YOLO26-pose
+  ONNX model on the CPU and feeds the real `roi_depth_node` keypoint chain;
+  same-seed runs are byte-identical. The emulator stays the default. Results and
+  gaps: [image bench](docs/investigations/cv-image-bench-2026-11-28.md)
+  ([sim #128](https://github.com/Thornbots/sim/pull/128),
+  [roi #19](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/19),
+  [bridge #16](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/16)).
 - Record sim suite videos with a Gazebo follow camera that frames our sentry
   and the nearest opponent at native resolution, so MCB and localization
   takes need no digital zoom (`record_e2e.py --camera preset` keeps the fixed
