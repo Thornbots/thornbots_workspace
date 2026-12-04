@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** when a `target_manager` 5 Hz refresh tick falls
+  at a tracker estimate's own stamp, it now forwards the previous model
+  before the estimate is judged, whichever callback runs first. Before, the
+  outcome followed callback order and changed same-seed TARGET_STATE bytes
+  under CPU load. On the robot such coincidences are rare; refresh cadence
+  is unchanged ([thornbots_pkg #88](https://github.com/Thornbots/thornbots_pkg/pull/88)).
+
 - **Real-robot behavior:** `target_manager` resends TARGET_STATE when the
   MCB's held model drifts 20 mm, not 100 mm, so the Jetson now sends on most
   detector frames (~60 Hz, about half the UART link). At 100 mm the held model
@@ -107,6 +114,20 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Lockstep sim delivers every scan and the clock sample at a hold to readers
+  that discovery matched late or that a CPU stall delayed: producer-chain
+  stages latch `/scan` and read it reliably in rf2o, AMCL and
+  `map_pose_publisher`, and clock readers are transient-local. A dropped scan
+  had held `mcb_match` at an EKF acknowledgement. 21 hosted runs at 2 CPUs
+  under load and 3 at 5 CPUs give byte-identical UART and shots per seed;
+  3 needed a teardown SIGKILL from an upstream Fast DDS deadlock
+  ([sim #132](https://github.com/Thornbots/sim/pull/132),
+  [sentry_localization #55](https://github.com/Thornbots/sentry_localization/pull/55),
+  [rf2o_laser_odometry #33](https://github.com/Thornbots/rf2o_laser_odometry/pull/33)).
+- Coordinated sim E2E waits for UART discovery and EKF readiness at fixed
+  simulation times. Headless runs and GUI captures score by simulation ticks
+  and report a reaped shutdown escalation separately from the scored result
+  ([sim #132](https://github.com/Thornbots/sim/pull/132)).
 - `run_suite.sh mcb_match` now forwards `amcl_seed`, `red_delay_s`,
   `detector_seed` and `detector_noise` to the stack it starts. Before, every
   seeded run used seed 1. Each Sentry shot records a tracker / prediction /
