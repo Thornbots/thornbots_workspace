@@ -86,7 +86,7 @@ UART/camera delay on the robot before selecting physical latency compensation.
   `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
   normal yaw error against a plate at known pose, and replace the placeholder `armor_geometry.yaml` from
   the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
-  Also dump one frame's 640x640 encoder tensor from Isaac's DnnImageEncoder and compare it with
+  Also dump one frame's 832x832 encoder tensor from Isaac's DnnImageEncoder and compare it with
   sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
   unverified on the Mac ([image bench](investigations/cv-image-bench-2026-11-28.md)).
 

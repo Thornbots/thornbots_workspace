@@ -57,11 +57,16 @@ a dated release section when promoting the workspace to main.
 - **Real-robot behavior:** lock RealSense colour exposure at 3 ms / gain 64
   so spinning armor stays sharp; values are untuned starting points
   ([bridge #14](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/14),
-  [T42](docs/ROBOT_TESTS.md#lidar-and-camera)). Add an opt-in YOLO26 corner-keypoint
-  pipeline for the new panels: `decoder:=yolo26` publishes light-bar keypoints,
-  `roi_depth_node` solves plate pose and normal, and `target_tracker` uses the
-  normal's yaw. The default stays YOLO11 boxes; panel geometry and the model are
-  placeholders until the new panels' CAD and data exist
+  [T42](docs/ROBOT_TESTS.md#lidar-and-camera)). Add the YOLO26 corner-keypoint
+  pipeline: `decoder:=yolo26` publishes light-bar keypoints at any square
+  network size (832 on robots), `roi_depth_node` solves plate pose and normal,
+  and `target_tracker` uses the normal's yaw. The robot boot stack already
+  passes `decoder:=yolo26`, which nightly's camera bridge ignored: it ran its
+  YOLOv8 box decoder on the pose model's output, so robots on nightly had no
+  usable detections until this lands; with it they aim from keypoint plate
+  poses. The launch file's own default stays YOLO11 boxes.
+  Plate geometry is still the old small-armor placeholder until the new
+  panels' CAD exists, so PnP range and normals are unvalidated on a robot
   ([messages #53](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/53),
   [roi #17](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/17),
   [thornbots_pkg #84](https://github.com/Thornbots/thornbots_pkg/pull/84),
