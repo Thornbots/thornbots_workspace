@@ -20,7 +20,6 @@ and the linked package procedures before running hardware.
 
 - **T29 — startup / common — hardware acceptance:** Registry bases plus offline source overlays are the supported
   [workflow](../isaac_ros_common/docker/README.md#building-the-robots-image); local image builds/shipping remain emergency fallback.
-  [Orin measurements and acceptance boundary](investigations/robot-overlay-2026-11-01.md).
   Remaining: restart a fully equipped robot on the overlay and confirm a working `thornbots` stack; the dev board
   lacks camera/lidar/model assets and the equipped robots were unreachable. Existing images also need a manual
   pull after upstream CLI/base configuration changes; their offline contract covers Thornbots Docker inputs/manifests.
@@ -36,6 +35,23 @@ and the linked package procedures before running hardware.
   ablations; measure real gimbal and indexing delays before hardware acceptance. The planner (spin gating,
   chase/lead) is firmware `aim::AimPlanner`: [MCBV3 aiming planner](../firmware/MCBV3/README.md#mcbv3-aiming-planner),
   [TARGET_STATE](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target_state-id7--tracked-enemy-armor-model).
+- **B-jump-hold — MCBV3 — sim measured, hardware pending:** Sentry firmware holds chase-mode fire for 60 ms after
+  a new TARGET_STATE moves the aim point by more than 10 mm. Step a plan by 1–3 cm while the sentry drives and
+  log the yaw/pitch settling time. 60 ms should cover it; set `AIM_JUMP_HOLD_S` to the measured time.
+  Then confirm drive-phase fire is not starved against a real moving target.
+  [Chase-mode jump hold](../firmware/MCBV3/README.md#chase-jump-hold).
+
+- **B-manager-ticks — thornbots_pkg — pending:** With the real camera, cover and uncover a tracked plate. The
+  TARGET_STATE clear should follow track loss within about one 5 ms decision tick of the confidence crossing,
+  and no clear should come while detections keep arriving. A 5 Hz refresh tick that falls at an estimate's
+  own stamp now forwards the previous model, then the estimate is judged; check refreshes still reach the MCB
+  about every 200 ms while tracking. [target_manager](../thornbots_pkg/README.md#target_manager).
+
+- **B-target-state-rate — thornbots_pkg / bridge / MCBV3 — pending:** With `drift_tolerance_m` 0.02, track a
+  moving plate while the sentry drives. TARGET_STATE should reach the MCB at about the detector rate (~60 Hz,
+  about half the 115200 baud link) with no mailbox loss or POSE/RELOCALIZE delay, and the head should follow
+  the plate without stepping. [Resend tolerance](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target-assignment-update-and-clear),
+  [sim measurements](investigations/drive-gimbal-tracking-2026-11-28.html).
 
 B-timing depends on the [software stamp audit](ROADMAP.md#b-hit-while-we-move); measure residual
 UART/camera delay on the robot before selecting physical latency compensation.
@@ -53,11 +69,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   `map_pose_publisher` sends no-motion update requests when the backend pose is older than 0.5 s. Next: the robot run confirms
   this parked with the head idle and turning for idle looks, and a hand shove; follow the
   [parked acceptance procedure](../sentry_localization/README.md#robot-parked-acceptance). `mcb_parked` keeps its 0.15 m p95 gate.
-  [Investigation](investigations/t39-parked-drift-2026-10-25.md),
   [reference scans](../rf2o_laser_odometry/README.md), [parked gate](../sim/README.md#more-on-the-tests).
 - **T41 — thornbots_pkg / firmware — unmeasured:** Confirm absolute RELOCALIZE on the robot: after boot
   and after driving, the MCB's navigation position should match the AMCL field pose within the sim result
-  (0.087 m RMS), with no rejected-jump lockout. [Gates and measurements](investigations/absolute-relocalize-2026-11-11.md).
+  (0.087 m RMS), with no rejected-jump lockout. [Gates and measurements](investigations/absolute-relocalize-2026-11-11.html).
 
 ## Lidar and camera
 
@@ -74,7 +89,6 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **SENTRY-drift — robot run — open:** Angle compensation ([thornbots_pkg #18](https://github.com/Thornbots/thornbots_pkg/pull/18))
   and the RF2O scan-size guard ([rf2o #10](https://github.com/Thornbots/rf2o_laser_odometry/pull/10)) are merged; measure
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.
-  [Drift](investigations/sentry-sim-to-real-2026-10-18.md#stationary-localization-drift).
 - **T37 — camera/CV packages — unmeasured:** Measure camera copy latency and CPU/GPU cost on Orin before choosing
   zero-copy. [Copy boundary](../realsense-yolov8-nitros-bridge/README.md#copy-boundary).
 - **T42 — realsense-yolov8-nitros-bridge — unmeasured:** Confirm the colour sensor takes manual exposure
@@ -110,6 +124,20 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T21 — localization / startup — pending:** Collect maps/logs/bags from five-minute real-floor runs, including T27
   clock-validation artifacts. [Run artifacts](../isaac-ros-startup/README.md#use),
   [map persistence](../sentry_localization/README.md#launchlocalizationlaunchpy).
+- **MCB-I2C — MCBV3 sentry — unverified on hardware:** Flash the sentry with the I2C startup-stall fix
+  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152)) and the mapping odometry-fault latch
+  ([MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116)). Cold-boot repeatedly and confirm POSE `odom_status`
+  reaches 0 (pods) within 1 s every time. Hold SDA low and confirm the STM32 bus recovery restores the Pico read.
+  Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
+  LEDs, repeating double beep every 1 s after the 3 s boot grace) and that fresh reads clear the alarm without
+  clearing the latch. Sim and hosted tests do not model real bus hangs or I2C2 interrupt timing.
+  [Odometry](../firmware/MCBV3/README.md#aim-and-navigation-odometry).
+- **CAM-hub — startup / hero — hero confirmed, others unmeasured:** The camera hub power-cycle
+  ([startup #19](https://github.com/Thornbots/isaac-ros-startup/pull/19)) is off unless `CAMERA_POWER_HUBS` is set in
+  `launch.env`. Hero (`"2-1 1-2"`) enumerated its D435i after a warm reboot with the cable untouched on 2026-10-30
+  (RealSense node up at 30.2 s; about 7 s added to boot). Still open: a cold boot on hero, and on each other robot
+  find the hub IDs with `lsusb -t`, set `CAMERA_POWER_HUBS`, then confirm the camera enumerates after a cold and a warm
+  boot and that a present camera is not power-cycled. [Design notes](../isaac-ros-startup/README.md#design-notes).
 - **T21 shots — bridge / MCBV3 — pending:** Deploy matching firmware/ROS using the current wire format, then:
   - Validate lit-panel depth, bridge `pose>0`, field-aligned raw POSE and held aim across RELOCALIZE. Send a navigation
     correction only when the offset changes; driving alone must not trigger repeated fixes every 0.3 s.
@@ -125,15 +153,18 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Consolidated hardware checks
 
+- **Base tilt — firmware / aim:** With gimbal motors off, tip the sentry chassis a few degrees toward the barrel and
+  back. POSE `head_pitch` must change by about the barrel's world tilt (down positive) and return to the encoder
+  value within a few seconds; tipping sideways must not change it. Otherwise `IMU_BARREL_FORWARD`/`PITCH_UP_SIGN`
+  do not match the board mount. Then compare drive-phase hits. [Base tilt](../firmware/MCBV3/README.md#base-tilt).
 - **LIDAR-mount — bringup / localization:** Revalidate the restored upright mount translation and yaw with a head-turn fit, nose-up/down self-filter
   sectors and floor-to-scan height; update the map slice only from the measurement. Inspect `/scan_raw` between
   0.05–0.15 m before lowering the retained 0.15 m filtering margin. Validate fixed-heading rf2o against real chassis
   yaw drift, head still/slewing and moving scans. Depends on T38 and surveyed field registration.
-  [Upright-mount evidence](investigations/lidar-mount-2026-10-26.md),
-  [range rationale](../sentry_localization/README.md#configslamyaml).
+  [Range rationale](../sentry_localization/README.md#configslamyaml).
 - **T23 (continued):** Observe a real referee-triggered hit turn and verify head-idle rf2o steps near the measured
   0.7 mm still-head baseline. Measure detection range and time-to-first-detection; do not enable stage 4 from sim
-  alone. Depends on S2-foundation and software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.md#design).
+  alone. Depends on S2-foundation and software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.html#design).
 - **MMM-field — bringup / localization / startup:** Run through `operator_workflow`, which relaunches with
   `localization_mode:=mapping`. On a normal amcl boot, check that a controller-started MMM is refused and the MCB
   ends in Done ([consequence](../thornbots_pkg/README.md#mcb-mapping-machine); intended, kept behavior).
@@ -142,13 +173,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   persistence/reload and physical field coverage. Exercise both team starts after survey; verify raw-x displacement
   loss/slip on measured distances. Verify MCB shared-power timing, storage durability, systemd activation and actual
   Jetson power-off. Depends on T38/T40/T27.
-  [Operator contract](../thornbots_pkg/README.md#field-day-and-room-workflow),
-  [MMM evidence boundary](investigations/mmm-node-validation-2026-10-29.md#corrections-and-limits),
-  [mapping evidence](investigations/mapping-procedure-2026-10-26.md#repository-checks-and-open-acceptance).
+  [Operator contract](../thornbots_pkg/README.md#field-day-and-room-workflow).
 - **T38 (continued):** Isolate source/pipeline loss from subscriber loss at 60 fps; verify calibrated depth, camera-to-
   odom TF at capture stamps and lit-panel depth. Measure real PING RTT and capture-to-CV latency; inspect interrupted
   MCAP integrity/replay after power loss. Rebuild per-Orin TensorRT assets before performance acceptance.
-  [Unresolved capture](investigations/sentry-nightly-jetson-2026-10-18.md#remaining-acceptance).
 - **T34 / T27 (continued):** Exercise actual GPU failure/recovery, real disk-pressure bag pruning (it runs only at service
   start, never mid-run) and mid-run Wi-Fi without a clock step/restart. Host pruning tests (T20 merged) do not establish hardware acceptance.
   [Startup design](../isaac-ros-startup/README.md#design-notes).

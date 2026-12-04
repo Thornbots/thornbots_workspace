@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcb_match drive-phase hits</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1><code>mcb_match</code> drive-phase hits</h1>
+<p class="meta">Investigation · 2026-12-03 · hosted headless sim, no physical robot</p>
+
+<p>We looked for why the Sentry's drive-phase shots miss in hosted <code>mcb_match</code>, and shipped one firmware change for it (<a href="https://github.com/Thornbots/MCBV3/pull/153">MCBV3 #153</a>): <a href="../../firmware/MCBV3/README.md#chase-jump-hold">MCBV3 chase-mode jump hold</a>. The base was workspace #254 (<code>e65ee3b1</code>, TARGET_STATE drift tolerance 20 mm). Runs used <code>detector_noise:=true</code> and recorded <code>uart.trace</code>. Same-seed runs gave byte-identical shots and traces.</p>
+<ul>
+<li>Tuning set: <code>red_delay_s</code> (i−1)/10 with seed i, for i = 1–16 except 15.</li>
+<li>Held-out set: <code>red_delay_s</code> 0.05 + 0.1j with seed 41 + j, for j = 0–14.</li>
+</ul>
+<h2 id="where-drive-shots-miss">Where drive shots miss</h2>
+<p>The drive segment is short: it starts with acquisition while both robots move, and the ghosts start spinning up within about half a second. On the tuning baseline, shots in the first 0.5 s after acquisition hit 11 of 51; later drive shots hit 87 of 102. Within that first window:</p>
+<dl class="claims">
+<dt>Estimates still converging.</dt>
+<dd>Each new TARGET_STATE moved the plan, often 1–3 cm (5–15 mrad) in the same direction. The head trailed the stepping plan by 20–40 mrad. The full-outline gate then fired at the plate edge, and the tracker's error, usually on the same side, made it a miss.</dd>
+<dt>Edge entry on the first shot.</dt>
+<dd>The first shot fired while the head slewed in: the predicted impact had just crossed into the outline.</dd>
+<dt>Vertical transient.</dt>
+<dd>The chassis rolls up to 4° while braking at acquisition. TF carries pitch (<a href="../../firmware/MCBV3/README.md#base-tilt">base tilt</a>), but not roll, so the tracker read 0.4–0.7 m/s of false vertical velocity from the target's off-axis position in the image.</dd>
+<dt>Spin-up lag.</dt>
+<dd>The tracker's spin estimate trailed the ghosts' 20 rad/s² ramp by 2–3.5 rad/s.</dd>
+</dl>
+<p>False yaw rate during pure translation is present but small. On non-spinning drive targets the tracker's yaw rate was rms 0.73 rad/s and p95 1.53 rad/s; parked, p95 was 0.35 rad/s. Its yaw sat about 0.3 rad off while only one panel was visible, because that panel was seen obliquely.</p>
+<h2 id="fire-timing-against-plan-jumps">Fire timing against plan jumps</h2>
+<p>A debug build logged the gate and the plan on every aim tick. The best predictor of a miss was whether a new state had just moved a chase-mode aim point, compared with the previous plan carried at its rates:</p>
+<table>
+<thead><tr><th>Aim jump &gt; 1 cm within the last 30 ms</th><th>Drive shots</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td>No</td><td class="n">30</td><td class="n">29</td></tr>
+<tr><td>Yes</td><td class="n">24</td><td class="n">4</td></tr>
+</tbody>
+</table>
+<p>With a 30 ms hold, shots fired just as it expired still missed while the head caught up: within 65 ms of a jump, 12 of 27 hit; after that, 16 of 16. The shipped hold lasts 60 ms. Spinning plans (hold the line) are exempt, and parked and spin shots were unaffected.</p>
+<h2 id="results">Results</h2>
+<p>Links are total Jetson→MCB bytes over 11,520 B/s. Kill time is total live time until both opponents fall, summed over the 15 encounters.</p>
+<table>
+<thead><tr><th>Build</th><th>Set</th><th>Drive</th><th>Drive hits/s</th><th>Parked</th><th>Spin</th><th>Spin hits/s</th><th>Kill time</th><th>Drive median / RMS right miss</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>tuning</td><td class="n">98/153 64.1%</td><td class="n">4.34</td><td class="n">102/107 95.3%</td><td class="n">386/430 89.8%</td><td class="n">4.05</td><td class="n">135.5 s</td><td class="n">4.9 / 7.5 cm</td></tr>
+<tr><td>Hold 30 ms</td><td>tuning</td><td class="n">89/112 79.5%</td><td class="n">3.94</td><td class="n">101/105 96.2%</td><td class="n">396/455 87.0%</td><td class="n">3.72</td><td class="n">146.7 s</td><td class="n">3.9 / 5.1 cm</td></tr>
+<tr><td><strong>Hold 60 ms</strong></td><td>tuning</td><td class="n">55/62 88.7%</td><td class="n">2.43</td><td class="n">97/99 98.0%</td><td class="n">434/452 96.0%</td><td class="n">4.05</td><td class="n">147.4 s</td><td class="n">3.8 / 4.8 cm</td></tr>
+<tr><td>Baseline</td><td>held-out</td><td class="n">93/150 62.0%</td><td class="n">4.07</td><td class="n">96/101 95.0%</td><td class="n">399/473 84.4%</td><td class="n">3.37</td><td class="n">158.9 s</td><td class="n">4.5 / 8.7 cm</td></tr>
+<tr><td>Hold 30 ms</td><td>held-out</td><td class="n">85/115 73.9%</td><td class="n">3.72</td><td class="n">94/99 94.9%</td><td class="n">408/470 86.8%</td><td class="n">3.57</td><td class="n">155.1 s</td><td class="n">3.9 / 10.2 cm</td></tr>
+<tr><td><strong>Hold 60 ms</strong></td><td>held-out</td><td class="n">59/65 90.8%</td><td class="n">2.58</td><td class="n">90/92 97.8%</td><td class="n">438/494 88.7%</td><td class="n">3.58</td><td class="n">163.0 s</td><td class="n">2.7 / 4.2 cm</td></tr>
+</tbody>
+</table>
+<p>The tradeoff: drive accuracy rises because the Sentry fires less while its estimate is unsettled. Drive hits/s fall, the remaining work moves to the parked and spin segments, and kill time rises 8.8% (tuning) and 2.6% (held-out). Over the tuning set the hold made 613 attempts against 690 for the same 586 hits. Heat and ammunition are not modelled in sim, so fewer wasted shots do not yet count there.</p>
+<p>TARGET_STATE traffic is unchanged: drive averages 34.0% of the link. The worst second was 47.2% at baseline and 46.4% with the hold, and the worst 100 ms 57.0% for both.</p>
+<h2 id="tried-not-shipped">Tried, not shipped</h2>
+<table>
+<thead><tr><th>Variant (tuning set)</th><th>Drive</th><th>Parked</th><th>Spin</th><th>Why not</th></tr></thead>
+<tbody>
+<tr><td>Vertical process noise ×0.2</td><td class="n">68.6%</td><td class="n">90.5%</td><td class="n">70.1%</td><td>Spin's up error rose from 2.7 to 7.6 cm RMS</td></tr>
+<tr><td>Vertical velocity/acceleration prior ×0.2</td><td class="n">66.9%</td><td class="n">92.4%</td><td class="n">72.9%</td><td>Same</td></tr>
+<tr><td>Vertical prior ×0.2, fresh track only</td><td class="n">66.9%</td><td class="n">92.4%</td><td class="n">86.4%</td><td>Parked and spin below baseline</td></tr>
+<tr><td>Facing update without spin gain (7 enc.)</td><td class="n">61.8%</td><td class="n">100%</td><td class="n">84.0%</td><td>False yaw rate rose to rms 0.73</td></tr>
+<tr><td><code>process_noise_yaw_accel</code> 20</td><td class="n">64.3%</td><td class="n">94.3%</td><td class="n">91.0%</td><td>No drive gain; kill time +3.6%</td></tr>
+<tr><td>Outline margin of 3 × recent jump (9 enc.)</td><td class="n">57.6%</td><td class="n">100%</td><td class="n">86.6%</td><td>Fired as the margin lapsed between jumps</td></tr>
+</tbody>
+</table>
+<h2 id="open">Open</h2>
+<ul>
+<li>The firing gate predicts impacts about 2 cm right of and 1 cm above where sim shots land, at every range we sampled (median parked range under 2 m). This matches the open ball-exit-position question in the <a href="sentry-shot-accuracy-2026-11-26.html#open">shot-accuracy study</a>. It needs a robot measurement before either side changes.</li>
+<li>Chassis roll is not carried in POSE or TF. Carrying it would remove the acquisition-time vertical transient; it is a wire change.</li>
+<li>The tracker's spin estimate still lags the ghosts' spin-up.</li>
+</ul>
+<p>Evidence: <code>~/Movies/sim-demo-2026-11-21/drive-80</code> (<code>RESULT.md</code>, <code>runs/</code>, analysis scripts, the tracker and margin patches).</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcb_match drive-phase tracker velocity</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1><code>mcb_match</code> drive-phase tracker velocity</h1>
+<p class="meta">Investigation · 2026-11-27 · hosted headless sim, no physical robot</p>
+
+<p>The <a href="drive-wallclock-2026-11-27.html#open">drive wall-clock investigation</a> found that, in the opening drive misses, the tracker estimated the target at 1.0–1.7 m/s while it moved at 0–0.5 m/s. Fix: <a href="https://github.com/Thornbots/MCBV3/pull/151">MCBV3 #151</a>, with protocol docs in <a href="https://github.com/Thornbots/ros2_dji_serial_bridge/pull/55">ros2_dji_serial_bridge #55</a>.</p>
+<h2 id="cause">Cause</h2>
+<p>The problem is chassis tilt. It is not horizontal ego-motion, a TF stamp or odometry latency.</p>
+<ul>
+<li>In seed 1 the velocity error is mostly vertical. At 18.66–18.76 s, the estimate is 1.6 m/s, <code>vel_err</code> is (0.0, −0.3, −1.6) m/s and the true target speed is 0.06–0.23 m/s.</li>
+<li>Over the same frames, the sentry brakes and re-accelerates (1.7 → 1.1 → 1.7 m/s), and its chassis pitches up to 3.9° on the sprung carriers. The camera TF's pitch error against truth follows that tilt (+0.04 rad at 18.64–18.81 s). The head yaw error stays under 0.005 rad, and TF translation error under 3 cm.</li>
+<li>POSE <code>head_pitch</code> was the encoder angle relative to the yaw link, and nothing else carried tilt. <code>root</code> is heading-fixed with level axes, so the <code>headpitch</code> joint left the camera off by the tilt. A changing tilt of about 0.04 rad over 2 m moves panels vertically at about 1–1.5 m/s, and the tracker took that as target motion. The firmware's planner also aimed with the encoder pitch. The first drive shots landed 21 cm low (<code>panel_up_m</code> −0.21), then 12–20 cm to the side.</li>
+<li>Horizontal ego-motion is already handled: the filter runs in <code>odom</code>, and the lookup at capture time takes the moving camera into account. The median horizontal velocity error stayed about 0.3 m/s before and after the fix.</li>
+</ul>
+<h2 id="fix">Fix</h2>
+<p>The sentry firmware propagates world up through the yaw-link gyro (no accelerometer, since acceleration causes the tilt). It projects that on the barrel and high-passes it over 2 s, then adds it to the aim pitch. That aim pitch drives the pitch controller and the planner's measured gate, and goes out as sentry POSE <code>head_pitch</code>. Design: <a href="../../firmware/MCBV3/README.md#base-tilt">MCBV3 base tilt</a>.</p>
+<h2 id="result">Result</h2>
+<p>The table covers hosted <code>mcb_match</code>, <code>amcl_seed:=1..12</code>, alternating before and after per seed in one container at 5 CPUs, on workspace #244. Three baseline seeds (2, 5, 10) hit the known bring-up <code>nav_goal</code> ack timeout. Only the 9 seeds accepted in both builds count.</p>
+<table>
+<thead><tr><th>Build</th><th>Drive</th><th>Parked</th><th>Spin</th></tr></thead>
+<tbody>
+<tr><td>Before</td><td class="n">26/71 36.6%, 1.70 hits/s</td><td class="n">62/62 100%</td><td class="n">263/271 97.0%</td></tr>
+<tr><td>After</td><td class="n">36/81 44.4%, 2.38 hits/s</td><td class="n">52/52 100%</td><td class="n">272/274 99.3%</td></tr>
+</tbody>
+</table>
+<ul>
+<li>With AMCL deterministic, every seed takes the same route, so the 9 pairs are near-replicas. Every seed went from 3/8 (one 2/7) to 4/9. Parked had fewer shots because opponents fell earlier, and its live time fell from 10.0 to 9.15 s.</li>
+<li>Drive TF pitch error p95 fell from 0.044 to 0.005 rad. Tracker |vz| p90 fell from 1.20 to 0.32 m/s, and the median velocity error from 0.71 to 0.40 m/s.</li>
+<li>The drive misses that remain are lateral. They come with the <a href="sentry-shot-accuracy-2026-11-26.html#causes">spin-up lag</a>: the yaw-rate error is −3 to −4.5 rad/s while the ghost spins up.</li>
+</ul>
+<p>Evidence: <code>~/Movies/sim-demo-2026-11-21/drive-tracker</code> (<code>RESULT.md</code>, <code>runs/</code>, <code>agg.py</code>).</p>
+<h2 id="robot">Robot</h2>
+<p>The robot is affected: sentry pitch control and POSE change. The real chassis also pitches under acceleration, but its tilt is unmeasured. The board IMU's axes (<code>IMU_BARREL_FORWARD</code>, <code>PITCH_UP_SIGN</code>) are assumed to match sim's yaw-link frame. Verify them with the <a href="../ROBOT_TESTS.md#consolidated-hardware-checks">base tilt check</a> before a match.</p>
+</main>
+</body>
+</html>
