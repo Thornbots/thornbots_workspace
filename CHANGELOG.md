@@ -133,7 +133,9 @@ a dated release section when promoting the workspace to main.
   where `roi_depth_node` reports up to pi) no longer replaces the facing
   update, so a still head-on plate keeps its yaw constraint. The estimation
   bench's emulated normals now use `roi_depth_node`'s pixel-noise model
-  (`normal_keypoint_px_std`, replacing `normal_yaw_noise_rad`).
+  (`normal_keypoint_px_std`, replacing `normal_yaw_noise_rad`)
+  ([thornbots_pkg #85](https://github.com/Thornbots/thornbots_pkg/pull/85),
+  [sim #126](https://github.com/Thornbots/sim/pull/126)).
   Plate geometry is still the old small-armor placeholder until the new
   panels' CAD exists, so PnP range and normals are unvalidated on a robot
   ([messages #53](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/53),
