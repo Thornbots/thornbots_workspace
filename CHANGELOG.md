@@ -161,6 +161,16 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Make same-seed CV estimation runs byte-identical, also under host load:
+  `estimation.jsonl`, `estimation_states.jsonl` and `summary.json` now match
+  between an unloaded and a loaded run. Cases had started 0.1–1.6 s apart and
+  three ungated paths varied: `target_manager`'s timer sends, the aim stand-in's
+  clock order, and head TF that `robot_state_publisher` dropped under load.
+  `bench_world` now holds each handoff at a sim time and gates on all three
+  (the manager's `tick_ack_topic`, a stand-in clock and `/tf`). `mcb_match` also waits up to
+  120 s, not 10 s, for Renode to start
+  ([sim #133](https://github.com/Thornbots/sim/pull/133),
+  [thornbots_pkg #89](https://github.com/Thornbots/thornbots_pkg/pull/89)).
 - Add an image-in-the-loop CV estimation bench: `estimation.launch.py
   cv_source:=images model_onnx:=<path>` renders armor panels, runs a YOLO26-pose
   ONNX model on the CPU and feeds the real `roi_depth_node` keypoint chain;
