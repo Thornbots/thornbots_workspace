@@ -161,6 +161,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Give all four `mcb_match` robots team-colour sentry models with role stickers,
+  chassis-mounted Light Indicators, and Gazebo role badges with live referee
+  HP ([sim #134](https://github.com/Thornbots/sim/pull/134)).
 - Add an image-in-the-loop CV estimation bench: `estimation.launch.py
   cv_source:=images model_onnx:=<path>` renders armor panels, runs a YOLO26-pose
   ONNX model on the CPU and feeds the real `roi_depth_node` keypoint chain;
