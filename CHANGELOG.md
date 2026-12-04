@@ -12,6 +12,18 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** The sentry aims pitch against chassis tilt. Firmware
+  propagates world up through the yaw-link gyro, high-passes it over 2 s and
+  adds it to the aim pitch, the pitch controller and POSE `head_pitch`.
+  Previously the encoder-only pitch left the camera TF off by the
+  suspension's tilt (up to 4°), and the tracker read that as 1–3 m/s of target
+  velocity. In 9 paired hosted `mcb_match` runs, drive valid contacts rose
+  from 36.6% to 44.4%, parked stayed at 100% and spin went from 97.0% to 99.3%.
+  The board IMU axes are unverified on the robot; run the
+  [base tilt check](docs/ROBOT_TESTS.md#consolidated-hardware-checks) first
+  ([investigation](docs/investigations/drive-tracker-2026-11-27.html),
+  [MCBV3 #151](https://github.com/Thornbots/MCBV3/pull/151),
+  [bridge #55](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/55)).
 - **Real-robot behavior (sentry):** a stalled STM32 I2C bus recovery no longer leaves the Pico odometry read
   running forever at startup, and an active mapping (MMM) session latches into OdomFault, stops drive and saves,
   and sounds a repeating double beep whenever pod reads are stale
