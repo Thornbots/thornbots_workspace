@@ -161,6 +161,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Show fluorescent projectile balls in the MCB Gazebo suites and briefly dim
+  the armor panel on each credited hit
+  ([sim #135](https://github.com/Thornbots/sim/pull/135)).
 - Give all four `mcb_match` robots team-colour sentry models with role stickers,
   chassis-mounted Light Indicators, and Gazebo role badges with live referee
   HP ([sim #134](https://github.com/Thornbots/sim/pull/134)).
