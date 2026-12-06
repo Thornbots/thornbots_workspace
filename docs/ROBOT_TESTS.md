@@ -132,9 +132,14 @@ UART/camera delay on the robot before selecting physical latency compensation.
   clock-validation artifacts. [Run artifacts](../isaac-ros-startup/README.md#use),
   [map persistence](../sentry_localization/README.md#launchlocalizationlaunchpy).
 - **MCB-I2C — MCBV3 sentry — unverified on hardware:** Flash the sentry with the I2C startup-stall fix
-  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152)) and the mapping odometry-fault latch
+  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152)), the I2C2 IRQ-starvation / stuck-bus recovery fix
+  ([MCBV3 #158](https://github.com/Thornbots/MCBV3/pull/158),
+  [investigation](investigations/mcb-i2c-irq-starvation-2026-12-06.html)), and the mapping odometry-fault latch
   ([MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116)). Cold-boot repeatedly and confirm POSE `odom_status`
-  reaches 0 (pods) within 1 s every time. Hold SDA low and confirm the STM32 bus recovery restores the Pico read.
+  reaches 0 (pods) within 1 s every time. Run separate SDA-low and SCL-low fault-and-release tests while streaming
+  continuous UART traffic; verify an `USART1` ISR-entry `ORE` counter or SWD trace (since the ISR clears `SR.ORE`)
+  records zero overruns and reconcile sent `PING` frames with their echoes across each fault window (since entire
+  dropped frames leave CRC error counters unchanged) while `odom_status` returns to 0 (`ODOM_PODS`).
   Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
   LEDs, repeating double beep every 1 s after the 3 s boot grace while the controller is connected, silenced on
   controller disconnect) and that fresh reads clear the alarm without clearing the latch. Sim and hosted tests do

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCB I2C2 crash and UART RX starvation</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1>MCB <code>I2C2</code> crash and UART RX starvation</h1>
+<p class="meta">Investigation · 2026-12-06 · sentry hardware SWD capture, CMSIS-DAP</p>
+
+<p>While diagnosing dropped serial traffic on <code>ts-nano-sentry</code> (Jetson <code>run 293</code>), an SWD snapshot captured a live <code>I2C2</code> fault together with the Jetson serial bridge log. The capture explains both the permanent <code>odom_status=2</code> outage and why UART RX overruns occurred under bus faults.</p>
+
+<h2 id="capture">Hardware state during the fault</h2>
+<dl class="claims">
+<dt>SCL stuck low, SDA high.</dt>
+<dd>Across 200 fast polls of <code>GPIOF-&gt;IDR</code> (<code>0x0000fdb9</code>), <code>PF1</code> (<code>SCL</code>) read low in <code>200/200</code> samples and <code>PF0</code> (<code>SDA</code>) read low in <code>0/200</code> samples. <code>I2C2-&gt;SR2</code> reported <code>BUSY=1</code> (<code>0x0002</code>) in <code>200/200</code> samples with all <code>I2C2</code> interrupts disabled (<code>CR2=0x002a</code>) and <code>CR1=0x0001</code>.</dd>
+<dt>Master wedged after ArbitrationLost.</dt>
+<dd><code>modm::platform::I2cMaster2</code> held <code>error=1</code> (<code>ArbitrationLost</code>), <code>needsReinit=0</code>, active <code>transaction=&amp;drivers.i2c.encoder.transaction</code> (<code>0x20005c38</code>), and both <code>encoder</code> and <code>odom</code> queued.</dd>
+<dt>Odom stalled after 3.5 s.</dt>
+<dd><code>drivers.i2c.odom</code> recorded <code>everSucceeded=1</code>, <code>lastSuccessMs=3499</code>, and <code>waitSinceMs=1198613</code> (~20 min stalled), leaving <code>dji_serial_bridge</code> reporting <code>odom_status: 2 (i2c dead, no data)</code>.</dd>
+</dl>
+
+<table>
+<thead><tr><th>Signal / Register</th><th>Captured Value</th><th>Interpretation</th></tr></thead>
+<tbody>
+<tr><td><code>GPIOF_IDR</code> / 200 samples</td><td class="n"><code>0x0000fdb9</code></td><td><code>PF0=1</code> (<code>0/200</code> low), <code>PF1=0</code> (<code>200/200</code> low)</td></tr>
+<tr><td><code>I2C2_CR1</code> / <code>CR2</code></td><td class="n"><code>0x0001</code> / <code>0x002a</code></td><td>Peripheral enabled; EVT/BUF/ERR IRQs off</td></tr>
+<tr><td><code>I2C2_SR1</code> / <code>SR2</code></td><td class="n"><code>0x0000</code> / <code>0x0002</code></td><td>No error flags active; <code>BUSY=1</code> latched</td></tr>
+<tr><td><code>I2cMaster2::error</code> / <code>needsReinit</code></td><td class="n"><code>1</code> / <code>0</code></td><td><code>ArbitrationLost</code> with no deferred reinit flag</td></tr>
+<tr><td><code>odom</code> timestamps (ms)</td><td class="n"><code>3499</code> / <code>1198613</code></td><td>Last valid read at 3.5 s; waiting for recovery</td></tr>
+</tbody>
+</table>
+
+<h2 id="mechanism">Why I2C2 faults starved UART RX and prevented clean recovery</h2>
+<dl class="claims">
+<dt>NVIC priority inversion.</dt>
+<dd>Upstream modm initialized <code>I2C2_EV_IRQn</code> and <code>I2C2_ER_IRQn</code> at priority <code>10</code>, preempting <code>USART1</code>, <code>USART3</code>, and <code>USART6</code> at priority <code>12</code>.</dd>
+<dt>Interrupt-disabled STOP and start waits.</dt>
+<dd><code>MODM_ISR(I2C2_EV)</code> and <code>I2cMaster2::start()</code> held <code>atomic::Lock</code> across <code>CR1_STOP</code> and <code>SR2_BUSY</code> busy-waits, blocking all UART RX interrupts long enough to trigger overrun errors (<code>ORE</code>).</dd>
+<dt>Open-drain ODR reset default during recovery.</dt>
+<dd><code>I2cMaster2::connect()</code> switched <code>PF0</code>/<code>PF1</code> to open-drain output without setting <code>GPIOF-&gt;ODR</code> high first, driving <code>SDA</code> low during the 9 <code>SCL</code> recovery pulses and emitting no explicit <code>STOP</code> before re-enabling <code>AF4</code>.</dd>
+</dl>
+
+<p>Evidence: <code>~/logs/mcb-i2c-crash-2026-12-06/</code> (<code>SUMMARY.md</code>, <code>i2c_crash_sram.bin</code>, <code>i2c_crash_ccm.bin</code>, <code>i2c_crash_openocd.log</code>, <code>i2c_crash_decoded.txt</code>, <code>u1buf.bin</code>, <code>jetson_boot_journal.log</code>, <code>jetson_run293_bridge.log</code>).</p>
+</main>
+</body>
+</html>

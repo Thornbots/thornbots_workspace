@@ -12,6 +12,18 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry, infantry, hero):** `I2C2` bus faults and slow
+  slave responses no longer starve `USART1`/`3`/`6` RX interrupts or permanently
+  wedge odometry/encoder reads: `I2C2` IRQs now run at NVIC priority 14 (below
+  UART 12 and CAN 9/12), blocking STOP/BUSY waits are removed from `atomic::Lock`
+  and ISRs, task-context GPIO recovery presets open-drain `ODR` high and verifies
+  both lines release across 9 clocks + STOP with a 20 ms retry gate, and
+  `MT6701` transactions abort into deferred recovery after a 10 ms stall. Still
+  needs on-robot `MCB-I2C` hardware fault-injection acceptance
+  ([MCBV3 #158](https://github.com/Thornbots/MCBV3/pull/158),
+  [investigation](docs/investigations/mcb-i2c-irq-starvation-2026-12-06.html),
+  [ROBOT_TESTS MCB-I2C](docs/ROBOT_TESTS.md#robot-acceptance)).
+
 - **Real-robot behavior (sentry):** sentry buzzer output (pod-fault double beep,
   MMM Ready tone, and hit tone) now sounds only while the remote controller is
   connected, silencing bench alarms when the controller is off; `OdomFault`
