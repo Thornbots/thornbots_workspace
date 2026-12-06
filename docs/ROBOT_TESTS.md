@@ -158,6 +158,14 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T34 — startup — unmeasured:** Measure power-on to useful CV/localization on sentry, hero and standard, including
   UEFI/GPU recovery; target under one minute. [Boot instrumentation](../isaac-ros-startup/README.md#boot-time).
 
+### Sentry sawtooth spin
+
+- **Sentry chassis — pending:** With the
+  [sawtooth profile enabled](../firmware/MCBV3/README.md#sentry-sawtooth-spin),
+  record chassis yaw rate through several cycles and a stop and restart.
+  Check the measured speed range and period, the reset at minimum speed,
+  and tracking through the speed drop under the chassis power limit.
+
 ## Consolidated hardware checks
 
 - **Base tilt — firmware / aim:** With gimbal motors off, tip the sentry chassis a few degrees toward the barrel and

@@ -175,6 +175,13 @@ a dated release section when promoting the workspace to main.
   the wheel encoders read zero, so localization can follow a shove while
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
+### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- Add opt-in sawtooth chassis spin for the sentry. Configure the cycle time
+  and minimum and maximum angular speeds for manual, countdown and
+  waypoint spin ([firmware settings](firmware/MCBV3/README.md#sentry-sawtooth-spin),
+  [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
+
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
 - Add `mcb_chicken_suite`, a colcon gtest that pitches the hosted-firmware
