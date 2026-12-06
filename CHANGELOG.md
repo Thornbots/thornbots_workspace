@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** sentry buzzer output (pod-fault double beep,
+  MMM Ready tone, and hit tone) now sounds only while the remote controller is
+  connected, silencing bench alarms when the controller is off; `OdomFault`
+  latching and red LEDs stay active across disconnects
+  ([MCBV3 README](firmware/MCBV3/README.md#mcb-mapping-machine-sentry),
+  [ROBOT_TESTS MCB-I2C](docs/ROBOT_TESTS.md#robot-acceptance)).
+
 - **Real-robot behavior:** chicken mode now runs on every gimbal path. All pitch
   setpoints and `getPrevTargetPitch()` are world pitch, so leaving the aim
   planner (manual autoaim, then the mouse) no longer jumps the head by the base

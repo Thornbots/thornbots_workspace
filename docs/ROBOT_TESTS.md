@@ -136,8 +136,9 @@ UART/camera delay on the robot before selecting physical latency compensation.
   ([MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116)). Cold-boot repeatedly and confirm POSE `odom_status`
   reaches 0 (pods) within 1 s every time. Hold SDA low and confirm the STM32 bus recovery restores the Pico read.
   Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
-  LEDs, repeating double beep every 1 s after the 3 s boot grace) and that fresh reads clear the alarm without
-  clearing the latch. Sim and hosted tests do not model real bus hangs or I2C2 interrupt timing.
+  LEDs, repeating double beep every 1 s after the 3 s boot grace while the controller is connected, silenced on
+  controller disconnect) and that fresh reads clear the alarm without clearing the latch. Sim and hosted tests do
+  not model real bus hangs or I2C2 interrupt timing.
   [Odometry](../firmware/MCBV3/README.md#aim-and-navigation-odometry).
 - **CAM-hub — startup / hero — hero confirmed, others unmeasured:** The camera hub power-cycle
   ([startup #19](https://github.com/Thornbots/isaac-ros-startup/pull/19)) is off unless `CAMERA_POWER_HUBS` is set in
