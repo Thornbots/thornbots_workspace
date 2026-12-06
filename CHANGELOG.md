@@ -184,6 +184,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Add `LoopTimingTest` to `firmware/MCBV3` hosted C++ regression tests so CI
+  verifies every 1 kHz `SentryControl` cycle completes in under 1 ms (`1000 us`
+  thread CPU time) under active auto-drive, auto-aim/fire, serial polling, and
+  10-motor CAN feedback ([MCBV3 #157](https://github.com/Thornbots/MCBV3/pull/157)).
+
 - Run the image estimation bench at the robot’s 960×540 colour resolution
   using the deployed 960 px v4 armor model; derive letterboxing from the selected
   ONNX input and synchronize same-seed runs under load
