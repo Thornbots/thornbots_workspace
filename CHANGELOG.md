@@ -177,6 +177,13 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Add `mcb_chicken_suite`, a colcon gtest that pitches the hosted-firmware
+  sentry's chassis ±4° in gz while it aims through CV_TARGET and TARGET_STATE.
+  It checks that the barrel holds world pitch (peak 0.93° vs a 1.3° bound),
+  that `desired_head_pitch` stays in the world frame, and that POSE
+  `head_pitch` matches the barrel. It fails without tilt compensation (4.0°)
+  and on pre-#155 firmware (setpoint jumps 7.9°)
+  ([sim #136](https://github.com/Thornbots/sim/pull/136)).
 - Show fluorescent projectile balls in the MCB Gazebo suites and briefly dim
   the armor panel on each credited hit
   ([sim #135](https://github.com/Thornbots/sim/pull/135)).
