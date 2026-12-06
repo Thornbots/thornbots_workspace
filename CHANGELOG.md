@@ -184,6 +184,12 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Run the image estimation bench at the robot’s 960×540 colour resolution
+  using the deployed 960 px v4 armor model; derive letterboxing from the selected
+  ONNX input and synchronize same-seed runs under load
+  ([thornbots_pkg #89](https://github.com/Thornbots/thornbots_pkg/pull/89),
+  [sim #133](https://github.com/Thornbots/sim/pull/133)).
+
 - Add `mcb_chicken_suite`, a colcon gtest that pitches the hosted-firmware
   sentry's chassis ±4° in gz while it aims through CV_TARGET and TARGET_STATE.
   It checks that the barrel holds world pitch (peak 0.93° vs a 1.3° bound),
