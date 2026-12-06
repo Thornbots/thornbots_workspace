@@ -167,6 +167,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Add offline travel checks for the engineer arm's three bounded CAD joints
+  and document the proposed ROS 2 IK / MCB joint-control split
+  ([MCBV3](https://github.com/Thornbots/MCBV3/commit/7938d96418d62ad7efb24748ffe3b511684e9185),
+  [investigation](docs/investigations/engineer-arm-ik-2026-12-05.md)).
+
 - Show fluorescent projectile balls in the MCB Gazebo suites and briefly dim
   the armor panel on each credited hit
   ([sim #135](https://github.com/Thornbots/sim/pull/135)).

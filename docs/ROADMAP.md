@@ -17,6 +17,9 @@ landed.
 
 ## Short todos
 
+- **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
+  axes, coupling and tool frame, then define the joint-space control interface.
+  [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).
 - **T29 — workspace / common — publication and shipping validation open:** The coordinated fix passed
   image publication, package tests and the offline overlay gate on its draft branch, and the Mini
   emergency local image build passed. Validate publication on integrated `nightly` after the package

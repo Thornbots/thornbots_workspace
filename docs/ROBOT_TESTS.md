@@ -195,7 +195,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   speed under the existing <25 m/s stand/e-stop/eye-protection requirement. [Wire](../ros2_dji_serial_bridge/UART_PROTOCOL.md).
 - **MCB-engineer — firmware — calibration pending:** Calibrate engineer homing offset and power-limiter torque scaling
   before admitting engineer to CI; do not enable it from hosted fake-hardware tests.
-  [Owner](../firmware/MCBV3/AGENTS.md).
+  For arm commissioning, confirm the driven axes, coupling, tool frame, motor buses and IDs,
+  encoder signs, ratios and zeros, usable strokes and homing sensors. Measure scheduler timing
+  under load and verify the response to stale commands, lost feedback and faults on gravity-loaded axes.
+  [Owner](../firmware/MCBV3/AGENTS.md) · [Arm control design](investigations/engineer-arm-ik-2026-12-05.md).
 - **SIM-plant-calibration — sim / firmware:** Measure tire/braking/suspension and board gimbal/indexer response before
   treating simulated gains, feed geometry or timing as physical calibration. Subsequent model implementation and Mini
   regressions remain [SIM-plant-model](ROADMAP.md#additional-mini-work); keep current limits while unmeasured. [Plant limits](../sim/README.md#mcb-emulator).
