@@ -12,6 +12,12 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** boot the 960 px v4 armor model with a 960×540,
+  60 fps colour stream. Its synthetic gate recall is 0.909 (v3: 0.871),
+  precision 0.976 (0.971), and class accuracy 0.800 (0.795). Copy the ONNX
+  and update existing robot configuration before startup; engine build, 60 fps
+  inference and detection quality still need [T45](docs/ROBOT_TESTS.md#lidar-and-camera).
+
 - **Real-robot behavior:** `roi_depth_node` now publishes an empty
   `PanelDetectionArray` for every detection frame it cannot deproject (depth
   LUT not built yet or depth stale), so the tracker drops a target after its
