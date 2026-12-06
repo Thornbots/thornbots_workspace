@@ -81,10 +81,17 @@ UART/camera delay on the robot before selecting physical latency compensation.
   [ROADMAP](ROADMAP.md#j-lidar-and-camera).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
-- **T44 — 832 px v3 model — unmeasured:** Copy `yolo26s_26_midseason_v3.onnx` and update
-  `/etc/thornbots/launch.env` ([isaac-ros-startup](../isaac-ros-startup/launch.env)); confirm the first start
-  builds the 832×832 engine, the launch log shows `network: 832x832`, and inference keeps up at 60 fps on the
-  Orin. Retraining for the dot-matrix face follows
+- **T44 — 832 px v3 model — superseded:** Replaced by T45.
+- **T45 — 960 px v4 model — unmeasured:** Copy the square export
+  `scratch/armor-gen/runs/26-mid-season-model-v4/weights/best_960x960.onnx` from the Mac mini
+  to `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v4.onnx` in the robot workspace;
+  SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`.
+  The [training record](https://github.com/Thornbots/model-training/blob/cv-aiming/docs/26-mid-season-model-v4.md)
+  describes the export; it does not specify a publication location. Update the existing
+  `/etc/thornbots/launch.env` to the [startup defaults](../isaac-ros-startup/launch.env).
+  Confirm the first start builds the 960×960 engine, the launch log shows `network: 960x960`,
+  inference keeps up at 60 fps on the Orin, and detections look right. Verify the 960×540,
+  60 fps colour stream under load. Retraining for the dot-matrix face follows
   [new armor face](https://github.com/Thornbots/model-training/blob/cv-aiming/docs/new-armor-face.md).
 - **SENTRY-drift — robot run — open:** Angle compensation ([thornbots_pkg #18](https://github.com/Thornbots/thornbots_pkg/pull/18))
   and the RF2O scan-size guard ([rf2o #10](https://github.com/Thornbots/rf2o_laser_odometry/pull/10)) are merged; measure
@@ -100,7 +107,7 @@ UART/camera delay on the robot before selecting physical latency compensation.
   `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
   normal yaw error against a plate at known pose, and replace the placeholder `armor_geometry.yaml` from
   the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
-  Also dump one frame's 832x832 encoder tensor from Isaac's DnnImageEncoder and compare it with
+  Also dump one frame's 960x960 encoder tensor from Isaac's DnnImageEncoder and compare it with
   sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
   unverified on the Mac ([image bench](investigations/cv-image-bench-2026-11-28.md)).
 
