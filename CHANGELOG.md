@@ -12,6 +12,16 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** chicken mode now runs on every gimbal path. All pitch
+  setpoints and `getPrevTargetPitch()` are world pitch, so leaving the aim
+  planner (manual autoaim, then the mouse) no longer jumps the head by the base
+  tilt. Pitch feedback is the joint rate instead of rotor rate plus tilt rate,
+  which changes hero's pitch loop (velocity integrator). The planner's rate
+  feed-forward stops at a pitch limit. Infantry and hero POSE `head_pitch` now
+  includes IMU roll, so their camera TF matches the aim. Sentry aim in sim is
+  unchanged. Needs the [base tilt](docs/ROBOT_TESTS.md#consolidated-hardware-checks)
+  robot checks ([MCBV3 #155](https://github.com/Thornbots/MCBV3/pull/155),
+  [bridge #57](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/57)).
 - **Real-robot behavior:** boot the 960 px v4 armor model with a 960×540,
   60 fps colour stream. Its synthetic gate recall is 0.909 (v3: 0.871),
   precision 0.976 (0.971), and class accuracy 0.800 (0.795). Copy the ONNX
