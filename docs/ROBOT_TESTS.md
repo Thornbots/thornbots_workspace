@@ -182,8 +182,9 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **Base tilt — firmware / aim:** With gimbal motors off, tip the sentry chassis a few degrees toward the barrel and
   back. POSE `head_pitch` must change by about the barrel's world tilt (down positive) and return to the encoder
   value within a few seconds; tipping sideways must not change it. Otherwise `IMU_BARREL_FORWARD`/`PITCH_UP_SIGN`
-  do not match the board mount. Then compare drive-phase hits. With motors on and a held aim, tip it again: the
-  barrel must hold its world pitch (chicken mode). On infantry and hero, POSE `head_pitch` is now encoder plus IMU
+  do not match the board mount. Sentry chicken mode is off: its loop shook the head at about 9 Hz on 2026-12-13.
+  Re-enabling it ([MCBV3 #162](https://github.com/Thornbots/MCBV3/issues/162)) needs these axes, then a held aim
+  with motors on that holds world pitch while the chassis is tipped, and no 5–15 Hz shake in POSE `head_pitch`. On infantry and hero, POSE `head_pitch` is now encoder plus IMU
   roll: with the head level it must read about 0, and tipping the chassis must not move the camera TF off a static
   target. [Base tilt](../firmware/MCBV3/README.md#base-tilt).
 - **LIDAR-mount — bringup / localization:** Revalidate the restored upright mount translation and yaw with a head-turn fit, nose-up/down self-filter

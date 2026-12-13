@@ -12,6 +12,17 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** the pitch head no longer shakes at about
+  9 Hz when auto aim is on. Chicken mode is off on the sentry: its pitch loop
+  holds the joint again, while POSE `head_pitch` (the camera TF) and the fire
+  gate still include base tilt. With auto aim on and no target, the 5–15 Hz
+  pitch shake fell from 0.53° to 0.28° RMS and the 8 Hz peak went away. During
+  braking the barrel now tilts with the chassis again (up to ~4° in sim).
+  Infantry and hero keep chicken mode. The head is still a little shaky, at
+  about 5 Hz ([MCBV3 #164](https://github.com/Thornbots/MCBV3/issues/164))
+  ([MCBV3 #163](https://github.com/Thornbots/MCBV3/pull/163),
+  [sim #139](https://github.com/Thornbots/sim/pull/139); re-enabling is
+  [MCBV3 #162](https://github.com/Thornbots/MCBV3/issues/162)).
 - **Real-robot behavior (sentry):** aim no longer shakes when a tracked target
   briefly drops. Run 301 (2026-12-06) assigned and cleared the target 60 times
   in 50 s, and each clear pitched the head down to the 0.15 m idle height.
