@@ -12,6 +12,17 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** aim no longer shakes when a tracked target
+  briefly drops. Run 301 (2026-12-06) assigned and cleared the target 60 times
+  in 50 s, and each clear pitched the head down to the 0.15 m idle height.
+  `target_selector` now sends confidence 1.0 to the tracker (raw scores still
+  gate `min_score`), the tracker keeps the decayed peak, `confidence_decay_tau_s`
+  defaults to 0.60 s (clear about 550 ms after the last accepted capture), and
+  the last-enemy idle look keeps the enemy's height. Needs
+  [B-shaky-aim](docs/ROBOT_TESTS.md#moving-aim) on the robot
+  ([thornbots_pkg #90](https://github.com/Thornbots/thornbots_pkg/pull/90),
+  [sim #138](https://github.com/Thornbots/sim/pull/138)).
+
 - **Real-robot behavior (sentry, infantry, hero):** `I2C2` bus faults and slow
   slave responses no longer starve `USART1`/`3`/`6` RX interrupts or permanently
   wedge odometry/encoder reads: `I2C2` IRQs now run at NVIC priority 14 (below

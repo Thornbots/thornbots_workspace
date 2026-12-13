@@ -26,6 +26,11 @@ and the linked package procedures before running hardware.
 
 ## Moving aim
 
+- **B-shaky-aim — thornbots_pkg — pending:** Sentry parked, plate at 2–3 m held then moved, then
+  covered/uncovered five times. Compare against run 301 (60 assign/clear cycles in 50 s, CVTarget `z`
+  dips to 0.15 m, 110/193 ms capture-to-update p50/p95): expect no clears while the plate is visible,
+  no idle-height dips, and a clear about 550 ms after covering. Repeat with `confidence_decay_tau_s:=0.30`
+  to see whether the 0.60 s default is needed. [Propagated confidence](../thornbots_pkg/README.md#propagated-yolo-confidence).
 - **B-hardware — thornbots_pkg / bridge / MCBV3 — pending:** Validate separate raw aim/navigation frames and RELOCALIZE
   [mailbox loss](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb-receive) under CV traffic. [Aim and navigation frames](../ros2_dji_serial_bridge/README.md#aim-and-navigation-frames).
 - **B-timing — bridge / thornbots_pkg — unmeasured:** Measure residual UART/camera delays, verify YOLO stamp propagation
