@@ -13,46 +13,6 @@
       "icon": "test"
     },
     {
-      "name": "Build",
-      "command": "isaac_ros_common/scripts/dexec.sh -- colcon build --symlink-install --packages-skip-regex '^isaac'",
-      "icon": "build"
-    },
-    {
-      "name": "Test",
-      "command": "isaac_ros_common/scripts/dexec.sh -- bash -c 'colcon test --packages-skip-regex ^isaac; for p in $(colcon list --names-only --packages-skip-regex ^isaac); do colcon test-result --verbose --test-result-base build/$p; done'",
-      "icon": "test"
-    },
-    {
-      "name": "Install sim",
-      "command": "isaac_ros_common/scripts/dexec.sh -r -- src/isaac_ros_common/docker/scripts/install-sim.sh",
-      "icon": "configure"
-    },
-    {
-      "name": "Sim: localization drift",
-      "command": "docker exec -it -u $(docker exec isaac_ros_jazzy_container id -un admin 2>/dev/null || echo root) -w /workspaces/isaac_ros-dev isaac_ros_jazzy_container bash -ic 'source install/setup.bash && src/sim/tools/run_suite.sh localization_drift'",
-      "icon": "test"
-    },
-    {
-      "name": "Sim: aim",
-      "command": "docker exec -it -u $(docker exec isaac_ros_jazzy_container id -un admin 2>/dev/null || echo root) -w /workspaces/isaac_ros-dev isaac_ros_jazzy_container bash -ic 'source install/setup.bash && src/sim/tools/run_suite.sh aim'",
-      "icon": "test"
-    },
-    {
-      "name": "Sim: tracking",
-      "command": "docker exec -it -u $(docker exec isaac_ros_jazzy_container id -un admin 2>/dev/null || echo root) -w /workspaces/isaac_ros-dev isaac_ros_jazzy_container bash -ic 'source install/setup.bash && src/sim/tools/run_suite.sh tracking'",
-      "icon": "test"
-    },
-    {
-      "name": "Container shell",
-      "command": "docker exec -it -u $(docker exec isaac_ros_jazzy_container id -un admin 2>/dev/null || echo root) -w /workspaces/isaac_ros-dev isaac_ros_jazzy_container bash -c 'exec bash --rcfile <(echo \"source install/setup.bash\")'",
-      "icon": "debug"
-    },
-    {
-      "name": "Launches",
-      "command": "isaac_ros_common/scripts/kill_launch.sh -l",
-      "icon": "lint"
-    },
-    {
       "name": "Submodules",
       "command": "git submodule foreach --quiet 'b=$(git config -f $toplevel/.gitmodules submodule.$name.branch); printf \"%-32s %-6s on %-10s %s dirty, %s unpushed\\n\" $name $b \"$(git branch --show-current || true)\" $(git status --porcelain | wc -l) $(git rev-list --count @{u}..HEAD 2>/dev/null || echo ?)'",
       "icon": "lint"

@@ -10,6 +10,11 @@ a dated release section when promoting the workspace to main.
 
 ## Unreleased
 
+### Low — internal tooling
+
+- Trim the T3 Code action menu to MCB: run firmware, Smoke and Submodules.
+  The underlying scripts remain available from the terminal.
+
 ## 2026-11-20
 
 Promoted from `nightly` 073cbb7a. Validated by workspace and package CI and the
