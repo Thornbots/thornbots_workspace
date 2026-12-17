@@ -10,11 +10,6 @@ a dated release section when promoting the workspace to main.
 
 ## Unreleased
 
-### Medium — operator tools and opt-in features
-
-- Pin `engineer_description` in the workspace so fresh checkouts include
-  the engineer URDF, meshes and RViz display.
-
 ### Low — internal tooling
 
 - New T3 Code threads default to isolated worktrees with the workspace's
