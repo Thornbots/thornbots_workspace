@@ -50,3 +50,7 @@
 	path = robot_localization
 	url = https://github.com/Thornbots/robot_localization.git
 	branch = main
+[submodule "engineer_description"]
+	path = engineer_description
+	url = https://github.com/Thornbots/engineer_description.git
+	branch = main

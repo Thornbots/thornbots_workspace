@@ -10,6 +10,11 @@ a dated release section when promoting the workspace to main.
 
 ## Unreleased
 
+### Medium — operator tools and opt-in features
+
+- Pin `engineer_description` in the workspace so fresh checkouts include
+  the engineer URDF, meshes and RViz display.
+
 ### Low — internal tooling
 
 - T3 Code worktrees now defer nested firmware dependencies. The MCB action
