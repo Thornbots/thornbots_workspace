@@ -12,6 +12,8 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal tooling
 
+- T3 Code worktrees now defer nested firmware dependencies. The MCB action
+  initializes its build tools on demand.
 - Trim the T3 Code action menu to MCB: run firmware, Smoke and Submodules.
   The underlying scripts remain available from the terminal.
 

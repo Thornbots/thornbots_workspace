@@ -1,10 +1,11 @@
 {
   "$schema": "https://t3.codes/schema/t3.json",
   "defaultThreadEnvMode": "local",
+  "worktreeSubmodules": "top-level",
   "scripts": [
     {
       "name": "MCB: run firmware",
-      "command": "sim/tools/run_mcb_firmware.sh",
+      "command": "(test -d firmware/MCBV3/taproot-scripts/scons-tools || git -C firmware/MCBV3 submodule update --init -- taproot-scripts) && sim/tools/run_mcb_firmware.sh",
       "icon": "debug"
     },
     {

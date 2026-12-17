@@ -79,6 +79,10 @@ identifies where shared information belongs; link there instead of copying it.
 
 `firmware/MCBV3` is a standard workspace submodule, so a wire change and its firmware half can be checked together. `clone --recurse-submodules` and `submodule update --init --recursive` fetch it with its taproot submodules like any other package. Workspace CI and nightly tests build its hosted firmware for native UART and simulation tests. `firmware/COLCON_IGNORE` and `.dockerignore` keep firmware sources out of colcon and the ROS image.
 
+T3 Code worktrees check out the top-level packages only. **MCB: run firmware**
+fetches the hosted build tools on demand. For the full firmware dependency
+tree, run `git -C firmware/MCBV3 submodule update --init --recursive`.
+
 If an existing checkout used the former firmware opt-out, remove that local setting before updating:
 
 ```sh
