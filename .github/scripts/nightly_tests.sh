@@ -10,7 +10,8 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 ROOT="${NIGHTLY_CI_ROOT:-$HOME/ros2_ws/nightly-ci}"
 REF="${NIGHTLY_REF:-nightly}"
-URL="${NIGHTLY_URL:-https://github.com/Thornbots/thornbots_workspace.git}"
+DEFAULT_URL=https://github.com/Thornbots/thornbots_workspace.git
+URL="${NIGHTLY_URL:-$DEFAULT_URL}"
 DISPATCH_REF="${NIGHTLY_DISPATCH_REF-nightly}"
 PUBLISH="${NIGHTLY_PUBLISH:-1}"
 GH=/opt/homebrew/bin/gh
@@ -191,9 +192,23 @@ run_locked() {
     [ "$verdict" = PASS ]
 }
 
+# True if the URL may hold a token or password. An ssh user name is not one.
+url_has_secret() {
+    case "$1" in
+        ssh://*:*@* | git+ssh://*:*@* | ssh+git://*:*@*) return 0 ;;
+        ssh://* | git+ssh://* | ssh+git://*) return 1 ;;
+        *://*@* | *://*\?*) return 0 ;;
+    esac
+    return 1
+}
+
 cmd_install() {
     local plist="$HOME/Library/LaunchAgents/$LABEL.plist" script
     script="$SRC/.github/scripts/nightly_tests.sh"
+    if url_has_secret "$URL"; then
+        echo "install refused: NIGHTLY_URL has embedded credentials; use a git credential helper" >&2
+        return 1
+    fi
     mkdir -p "$ROOT/results" "$(dirname "$plist")"
     {
         cat <<EOF
@@ -210,6 +225,8 @@ cmd_install() {
 		<key>NIGHTLY_CI_ROOT</key><string>$ROOT</string>
 EOF
         [ "$PUBLISH" = 1 ] || printf '\t\t<key>NIGHTLY_PUBLISH</key><string>%s</string>\n' "$PUBLISH"
+        [ "$URL" = "$DEFAULT_URL" ] || printf '\t\t<key>NIGHTLY_URL</key><string>%s</string>\n' \
+            "$(printf '%s' "$URL" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
         [ "$REF" = nightly ] || echo "		<key>NIGHTLY_REF</key><string>$REF</string>"
         [ "$DISPATCH_REF" = nightly ] || echo "		<key>NIGHTLY_DISPATCH_REF</key><string>$DISPATCH_REF</string>"
         cat <<EOF

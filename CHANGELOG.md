@@ -225,6 +225,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `nightly_tests.sh install` keeps a non-default `NIGHTLY_URL` in the
+  [LaunchAgent](docs/CI.md#nightly-tests) and refuses one with embedded
+  credentials ([#275](https://github.com/Thornbots/thornbots_workspace/issues/275)).
+
 - Two [nightly runs](docs/CI.md#nightly-tests) can no longer both take the lock
   and clean the same checkout; the kernel releases it when its owner exits
   ([#274](https://github.com/Thornbots/thornbots_workspace/issues/274)).

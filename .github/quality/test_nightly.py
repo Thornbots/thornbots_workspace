@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import plistlib
 import shutil
 import signal
 import subprocess
@@ -12,6 +13,7 @@ import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 BASE_TAG = 'ghcr.io/thornbots/isaac-ros:base-layer'
+DEFAULT_URL = 'https://github.com/Thornbots/thornbots_workspace.git'
 
 # Loaded through BASH_ENV: functions win over the PATH the scripts set.
 # Linux has no lockf(1), so flock(1) takes the same lock on the descriptor there.
@@ -181,6 +183,56 @@ class LockTests(NightlySandbox):
         self.touch('release.A')
         owner.wait(timeout=20)
         self.assert_acquires('C')
+
+
+class InstallTests(NightlySandbox):
+    def install(self, **extra):
+        env = self.environment('', NIGHTLY_CI_ROOT=str(self.root), **extra)
+        result = subprocess.run(['/bin/bash', str(self.script), 'install'], env=env,
+                                capture_output=True, text=True, timeout=30)
+        plist = self.home / 'Library/LaunchAgents/test.invalid.nightly.plist'
+        return result, plist
+
+    def test_custom_url_reaches_the_scheduled_fetch(self):
+        url = 'https://example.com/a&b<c>/alternate.git'
+        result, plist = self.install(NIGHTLY_URL=url, NIGHTLY_REF='fork-only',
+                                     NIGHTLY_PUBLISH='0')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        job = plistlib.loads(plist.read_bytes())['EnvironmentVariables']
+        self.assertEqual(job.get('NIGHTLY_URL'), url)
+        self.touch('release.J')
+        env = self.environment(NIGHTLY_GIT, WHO='J', COLIMA_RC='1', **job)
+        env['NIGHTLY_DISPATCH_REF'] = ''
+        subprocess.run(['/bin/bash', str(self.script), 'run'], env=env,
+                       capture_output=True, timeout=30)
+        self.assertEqual((self.t / 'origin.J').read_text().strip(), url)
+
+    def test_default_install_has_no_url(self):
+        for extra in ({}, {'NIGHTLY_URL': DEFAULT_URL}):
+            result, plist = self.install(**extra)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            job = plistlib.loads(plist.read_bytes())['EnvironmentVariables']
+            self.assertEqual(sorted(job), ['NIGHTLY_CI_ROOT', 'PATH'])
+
+    def test_url_with_credentials_is_refused_unwritten(self):
+        for url in ('https://user:s3cret@example.com/r.git',
+                    'https://s3cret@example.com/r.git',
+                    'https://example.com/r.git?access_token=s3cret',
+                    'ssh://git:s3cret@example.com/r.git'):
+            with self.subTest(url=url):
+                result, plist = self.install(NIGHTLY_URL=url)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(plist.exists())
+                self.assertFalse((self.t / 'launchctl.log').exists())
+                self.assertNotIn('s3cret', result.stdout + result.stderr)
+
+    def test_ssh_user_names_are_not_credentials(self):
+        for url in ('ssh://git@example.com/r.git', 'git@example.com:org/r.git'):
+            with self.subTest(url=url):
+                result, plist = self.install(NIGHTLY_URL=url)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                job = plistlib.loads(plist.read_bytes())['EnvironmentVariables']
+                self.assertEqual(job.get('NIGHTLY_URL'), url)
 
 
 class BasePublishTests(Sandbox):

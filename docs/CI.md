@@ -72,7 +72,9 @@ Push-time [policy hooks](#repository-policy) still check commits and gitlinks.
 (`blaises-mini`) at 02:17 local from a launchd LaunchAgent
 (`~/Library/LaunchAgents/com.thornbots.nightly-ci.plist`, written and loaded by
 `nightly_tests.sh install`). It lives here, not in a package, because it tests
-the workspace's pins and drives `agent_container.sh`.
+the workspace's pins and drives `agent_container.sh`. `install` keeps non-default
+`NIGHTLY_*` settings in the job and refuses a `NIGHTLY_URL` holding a token or
+password.
 
 - It updates `~/ros2_ws/nightly-ci/src` to `origin/nightly` (public https, the
   portable packages, `isaac_ros_common` and MCBV3) and starts one
