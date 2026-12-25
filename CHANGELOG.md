@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The opt-in branch-protection policy requires the workspace ROS build on
+  `nightly` and covers `nav_pkg`; nothing was applied to GitHub
+  ([#297](https://github.com/Thornbots/thornbots_workspace/issues/297)).
+
 - `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
   image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 
