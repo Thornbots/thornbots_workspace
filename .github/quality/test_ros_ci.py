@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import ros_ci  # noqa: E402
 
@@ -138,6 +140,23 @@ class PlannerTests(unittest.TestCase):
         self.assertIn('<depend>rclcpp</depend>', text)
         self.assertIn('<depend>eigen</depend>', text)
         self.assertNotIn('<depend>base</depend>', text)
+
+
+class GpuWorkflowTests(unittest.TestCase):
+    def test_self_hosted_job_starts_from_an_empty_workspace(self):
+        workflow = Path(__file__).parents[1] / 'workflows/ros.yml'
+        first = yaml.safe_load(workflow.read_text())['jobs']['isaac']['steps'][0]
+        with tempfile.TemporaryDirectory() as runner:
+            stale = [Path(runner, 'ws', name) for name in
+                     ('build/pkg/result.xml', 'install/setup.bash', 'log/latest',
+                      'src/other/file', 'ros-jazzy-install.tar.gz')]
+            for path in stale:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('earlier run')
+            subprocess.run(['bash', '-euo', 'pipefail', '-c', first['run']], cwd=runner,
+                           env={'PATH': '/usr/bin:/bin', 'GITHUB_WORKSPACE': runner},
+                           check=True)
+            self.assertEqual([], [str(path) for path in stale if path.exists()])
 
 
 if __name__ == '__main__':
