@@ -81,6 +81,15 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Lidar and camera
 
+- **ENGINE-plan — isaac-ros-startup — pending:** With the ONNX present, re-run `install.sh` and start: the log
+  should show `engine plan loaded and marked complete` with no rebuild. Then stop, delete the plan's `.sha256`,
+  run `truncate -s 1M` on the plan and start: expect one restart, a rebuild, then detections
+  ([startup #43](https://github.com/Thornbots/isaac-ros-startup/pull/43)).
+- **YOLO-exit — realsense-yolov8-nitros-bridge — pending:** Start with the camera unplugged and kill
+  `component_container_mt`: the stack should restart after about 5 s. `systemctl stop thornbots` must stay stopped
+  with no failure ([YOLO bridge #28](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/28)).
+- **LIDAR-unplug — sllidar_ros2 — pending:** Unplug the lidar for 10 s while running, then replug it: expect
+  `Lidar scans lost`, then `/scan` and `/scan_odom` again ([sllidar #22](https://github.com/Thornbots/sllidar_ros2/pull/22)).
 - **ROI-range — Realsense_ROI_Depth_Rectifier — unmeasured:** Compare `depth_m` with a tape measure at 1, 3 and
   5 m with a wall behind the plate, and confirm 60 Hz on the Orin
   ([ROI depth #30](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/30)).
@@ -126,6 +135,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **MMM-incomplete-save — thornbots_pkg — pending:** Reach Ready, leave and return, nudge the robot about 4 cm and
+  save within 5 s. After the save it should drive and beep Ready again
+  ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113)).
+- **IDLE-boot — thornbots_pkg — pending:** Restart the Jetson stack away from the boot spot; the head must not turn
+  back toward it or pitch at the floor ([thornbots_pkg #108](https://github.com/Thornbots/thornbots_pkg/pull/108)).
 - **MUZZLE-speed — MCBV3 — pending:** Before shooting at robots, chronograph 10 sentry shots: the first at about
   22 m/s, all below 25 m/s. Then check impacts at 2, 4 and 6 m ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
 - **UART-cold-boot — bridge — pending:** Cold-boot the sentry at least three times with the MCB connected. If the
