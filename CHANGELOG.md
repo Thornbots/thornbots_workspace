@@ -315,6 +315,11 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `ENABLE_BAG`, `ENABLE_VIDEO` and `ENABLE_SNAPSHOT` accept `true`/`false` in
+  any case and `1`/`0`. `ENABLE_BAG=True` used to record nothing. A typo warns
+  and keeps recording, with snapshots off; re-run `install.sh`
+  ([startup #45](https://github.com/Thornbots/isaac-ros-startup/pull/45)).
+
 - A rejected Ready save no longer invalidates or moves an earlier save
   directory ([thornbots_pkg #114](https://github.com/Thornbots/thornbots_pkg/pull/114)).
 
