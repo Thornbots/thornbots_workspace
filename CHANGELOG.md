@@ -225,6 +225,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The Mac mini's [nightly publisher](docs/CI.md#robot-registry) pushes a shared
+  base tag only when ghcr reports it unknown. A timeout or registry error used
+  to count as absence and could overwrite the tag
+  ([#276](https://github.com/Thornbots/thornbots_workspace/issues/276)).
+
 - Keep the firmware launcher and replace T3 maintenance shortcuts with one
   [video action](sim/README.md#record-a-suite-video) per sim suite. Each uses
   a disposable container and saves its take under `~/Movies/Thornbots`.
