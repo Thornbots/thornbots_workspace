@@ -12,6 +12,10 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** the YOLO launch exits when its perception container
+  dies, so systemd restarts the stack instead of leaving the robot without
+  vision ([YOLO bridge #28](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/28)).
+
 - **Re-run `install.sh` on each robot:** a power cut while the TensorRT engine
   is being saved no longer disables detection on later boots. A new engine is
   used only once it has loaded and its size matches; an empty, changed or
@@ -295,6 +299,11 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- `decoder:=yolov8` is refused at network sizes other than 640×640, where it
+  published false detections. The default YOLO26 decoder is unaffected
+  ([YOLO bridge #29](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/29),
+  [startup #44](https://github.com/Thornbots/isaac-ros-startup/pull/44)).
 
 - `target_selector` counts its switch delay per challenger, so alternating
   challengers can't add up to a switch. Detection dropouts can delay a switch
