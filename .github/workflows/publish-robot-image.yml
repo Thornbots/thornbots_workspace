@@ -73,10 +73,13 @@ jobs:
           echo "ROBOT_SOURCE_TAG=$source_tag" >> "$GITHUB_ENV"
       - name: Cache new base layers
         if: env.BASES_MISSING != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        working-directory: ws/src
         run: |
+          . .github/scripts/base_absent.sh
           for base in $BASES_MISSING; do
             name="${base##*/}"
             cache="ghcr.io/thornbots/isaac-ros:base-${name%:latest}"
+            base_absent "$cache" || continue
             docker tag "$base" "$cache"
             docker push -q "$cache"
           done

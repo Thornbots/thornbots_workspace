@@ -328,6 +328,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The `publish robot image` workflow no longer overwrites a shared base layer
+  when a pull fails: like the nightly publisher, it
+  [pushes a base only when the registry reports it absent](docs/CI.md#robot-registry)
+  ([#303](https://github.com/Thornbots/thornbots_workspace/issues/303)).
+
 - `mcb_drive` retries shots it cannot score yet and fails if scored shots
   do not equal launcher exits ([sim #159](https://github.com/Thornbots/sim/pull/159)).
 

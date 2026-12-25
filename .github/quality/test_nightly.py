@@ -10,6 +10,8 @@ import tempfile
 import time
 import unittest
 
+import yaml
+
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 BASE_TAG = 'ghcr.io/thornbots/isaac-ros:base-layer'
@@ -246,7 +248,8 @@ class BasePublishTests(Sandbox):
         }
         (repo / '.github/scripts').mkdir(parents=True)
         (repo / 'isaac_ros_common/scripts').mkdir(parents=True)
-        shutil.copy(SCRIPTS / 'nightly_publish.sh', repo / '.github/scripts')
+        for name in ('nightly_publish.sh', 'base_absent.sh'):
+            shutil.copy(SCRIPTS / name, repo / '.github/scripts')
         for name, body in fakes.items():
             path = repo / 'isaac_ros_common/scripts' / name
             path.write_text(f'#!/usr/bin/env bash\n{body}\n')
@@ -279,6 +282,53 @@ class BasePublishTests(Sandbox):
                 self.assertNotIn(BASE_TAG, pushed)
                 self.assertEqual(len(pushed), 2)
                 self.assertIn(f'cannot confirm {BASE_TAG} is absent: {error}', output)
+
+
+class WorkflowBasePublishTests(Sandbox):
+    """Run publish-robot-image.yml's own pull and push steps against stubs."""
+
+    def publish(self, manifest_error):
+        workflow = yaml.safe_load(
+            (SCRIPTS.parent / 'workflows/publish-robot-image.yml').read_text())
+        steps = {step.get('name'): step for step in workflow['jobs']['publish']['steps']}
+        src = self.t / 'src'
+        (src / '.github/scripts').mkdir(parents=True, exist_ok=True)
+        (src / 'isaac_ros_common/scripts').mkdir(parents=True, exist_ok=True)
+        shutil.copy(SCRIPTS / 'base_absent.sh', src / '.github/scripts')
+        (src / 'isaac_ros_common/scripts/build_robot_image.sh').write_text(
+            'printf "cli\\nnv/layer:latest\\n"\n')
+        (self.t / 'docker.log').unlink(missing_ok=True)
+        (self.t / 'github.env').write_text('')
+        env = self.environment(PUBLISH_STUBS, MANIFEST_ERROR=manifest_error,
+                               GITHUB_ENV=str(self.t / 'github.env'))
+
+        def run(name):
+            result = subprocess.run(
+                ['/bin/bash', '-e', '-c', steps[name]['run']], cwd=src, env=env,
+                capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(steps[name]['working-directory'], 'ws/src')
+            return result.stdout
+
+        run('Pull cached base layers')
+        env.update(line.split('=', 1) for line in
+                   (self.t / 'github.env').read_text().splitlines())
+        output = run('Cache new base layers')
+        calls = (self.t / 'docker.log').read_text().splitlines()
+        return output, [call for call in calls if call.split()[0] in ('tag', 'push')]
+
+    def test_absent_base_is_pushed(self):
+        self.assertEqual(self.publish('manifest unknown')[1],
+                         [f'tag nv/layer:latest {BASE_TAG}', f'push -q {BASE_TAG}'])
+
+    def test_failed_pull_never_replaces_the_shared_base(self):
+        for error in ('', 'received unexpected HTTP status: 503 Service Unavailable',
+                      'toomanyrequests: retry-after: 1s', 'denied'):
+            with self.subTest(error=error):
+                output, writes = self.publish(error)
+                self.assertEqual(writes, [])
+                if error:
+                    self.assertIn(f'cannot confirm {BASE_TAG} is absent: {error}', output)
 
 
 if __name__ == '__main__':
