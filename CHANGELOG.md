@@ -12,6 +12,11 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** `real_hardware` means the same thing everywhere in
+  `auto.launch.py` for `true`/`false`/`1`/`0` in any case. `1` used to start the
+  drivers but not `waypoint_nav`. Other values stop the launch
+  ([thornbots_pkg #103](https://github.com/Thornbots/thornbots_pkg/pull/103)).
+
 - **Real-robot behavior:** an empty first lidar sweep no longer makes rf2o
   reject every later scan ([sllidar #18](https://github.com/Thornbots/sllidar_ros2/pull/18),
   [rf2o #36](https://github.com/Thornbots/rf2o_laser_odometry/pull/36)).
@@ -281,6 +286,13 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- `target_selector` counts its switch delay per challenger, so alternating
+  challengers can't add up to a switch. Detection dropouts can delay a switch
+  ([thornbots_pkg #104](https://github.com/Thornbots/thornbots_pkg/pull/104)).
+
+- `room_check` reads YOLO26 keypoint frames as well as YOLOv8 boxes
+  ([thornbots_pkg #102](https://github.com/Thornbots/thornbots_pkg/pull/102)).
 
 - rf2o stamps the grade of a skipped scan with that scan's time
   ([rf2o #34](https://github.com/Thornbots/rf2o_laser_odometry/pull/34)).
