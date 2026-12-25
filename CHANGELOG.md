@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** a crashed serial bridge, relay, targeting or TF
+  node restarts by itself after 2 s, at most 100 times, while the rest keeps
+  running. `waypoint_nav` and `mmm` stay dead on purpose
+  ([Node failures](thornbots_pkg/README.md#node-failures),
+  [thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).
+
+- **Real-robot behavior:** in mapping and odometry-only modes the MCB gets its
+  field start with rf2o enabled. AMCL mode is unchanged ([thornbots_pkg #121](https://github.com/Thornbots/thornbots_pkg/pull/121)).
+
 - **Real-robot behavior (sentry):** the route restarts from home for each new
   game instead of driving straight from home to the last waypoint
   ([nav_pkg #13](https://github.com/Thornbots/nav_pkg/pull/13)).
@@ -325,6 +334,9 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Whole-number `CENTER_WEIGHT` and `PRIORITY_CLASS_BONUS` no longer crash
+  `target_selector` ([thornbots_pkg #118](https://github.com/Thornbots/thornbots_pkg/pull/118)).
+
 - Saved-map SLAM and mapping send the MCB the robot's position instead of
   the lidar's ([localization #67](https://github.com/Thornbots/sentry_localization/pull/67)).
 
@@ -392,6 +404,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- Practice with `seed_explicit_team:=blue` and no referee aims the idle look
+  at red's start ([thornbots_pkg #120](https://github.com/Thornbots/thornbots_pkg/pull/120)).
 
 - A target estimate stamped exactly at the manager's clock no longer clears
   the target ([thornbots_pkg #107](https://github.com/Thornbots/thornbots_pkg/pull/107)).
