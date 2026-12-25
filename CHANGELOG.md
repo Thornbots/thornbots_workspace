@@ -225,6 +225,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The `sim` unit suite takes about 77 s instead of 116 s. `ros2 run` behind an
+  `env` prefix now stops on SIGINT instead of waiting out a 15 s timeout, and
+  two tests wait less before they start measuring
+  ([sim #161](https://github.com/Thornbots/sim/pull/161)).
 - `nightly_tests.sh install` keeps a non-default `NIGHTLY_URL` in the
   [LaunchAgent](docs/CI.md#nightly-tests) and refuses one with embedded
   credentials ([#275](https://github.com/Thornbots/thornbots_workspace/issues/275)).
