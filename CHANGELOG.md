@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** the serial bridge reopens its port when transmit
+  data stops draining for 1 s, instead of needing a `thornbots` restart after a
+  cold boot. `/diagnostics` gains `tx_reopens` and `tx_short_writes`. The
+  boot-time cause is unknown; needs the
+  [cold-boot check](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).
+
 - **Real-robot behavior (sentry):** the flywheels run at 5100 RPM instead of
   6000, which measured about 26 m/s against the 25 m/s limit. The first shot
   should leave at about 22 m/s. On every robot, RPM now also follows the
