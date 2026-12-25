@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# Only PR runs supersede each other. A push run checks its own before..after,
+# and a shared group would also drop an older pending run.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   helpers:

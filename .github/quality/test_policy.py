@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 import install_policy_hooks  # noqa: E402
@@ -241,6 +243,15 @@ class CiTests(PolicyTestCase):
                 mock.patch.object(policy.Checker, 'moves', moves):
             policy.ci_errors(workspace)
         self.assertEqual([new], seen)
+
+    def test_push_runs_are_neither_cancelled_nor_queued_together(self):
+        # Each push run checks only before..after, so no other run may replace it.
+        workflow = Path(__file__).parents[1] / 'workflows/ci.yml'
+        concurrency = yaml.safe_load(workflow.read_text())['concurrency']
+        self.assertEqual("${{ github.event_name == 'pull_request' }}",
+                         concurrency['cancel-in-progress'])
+        self.assertIn("github.event_name == 'pull_request' && github.ref || github.run_id",
+                      concurrency['group'])
 
 
 class HookTests(PolicyTestCase):

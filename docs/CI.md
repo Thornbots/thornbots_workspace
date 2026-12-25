@@ -182,6 +182,8 @@ in the workspace and in package ranges its changed gitlinks newly cover:
   comment mentions `stamp`. Vendored and NVIDIA `isaac_ros_*_interfaces` are
   excluded. This is structural; runtime tests prove which stamp is carried.
 
+A newer PR run cancels the older one; push and dispatch runs all finish, so
+every pushed range is checked.
 Ranges are PR base to head and push `before` to `after`; new branches,
 manual runs and unreachable `before` check everything not on `origin/main`
 or `origin/nightly`. Pre-push checks commits absent from that remote.

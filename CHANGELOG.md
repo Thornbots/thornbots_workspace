@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- CI no longer cancels push or dispatch runs, so a quick second push can't
+  leave the first push's gitlink moves unchecked
+  ([#289](https://github.com/Thornbots/thornbots_workspace/issues/289)).
+
 - `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
   image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 
