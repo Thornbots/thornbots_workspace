@@ -1,5 +1,6 @@
 """Point this checkout's repositories at the shared policy hooks (local config only).
 
+The hooks are the main worktree's: linked worktrees share config and come and go.
 Refuses to replace another hooks path or unmanaged hooks; rerunning is a no-op.
 Also sets push.recurseSubmodules=check so the workspace cannot push gitlinks to
 unpushed package commits. See docs/CI.md#repository-policy.
@@ -28,14 +29,27 @@ def submodules(workspace):
     return [workspace / p for p in paths if p]
 
 
-def plan(repo, hooks):
+def worktrees(workspace):
+    """The workspace's checkouts, main worktree first."""
+    listing = git(workspace, 'worktree', 'list', '--porcelain', '-z').split('\0')
+    return [Path(line.removeprefix('worktree ')) for line in listing
+            if line.startswith('worktree ')]
+
+
+def plan(repo, hooks, checkouts=()):
     """Local config changes needed for one repository, or ValueError if unsafe."""
     current = git(repo, 'config', '--path', '--get', 'core.hooksPath', allowed=(0, 1))
     if current:
         resolved = Path(current) if Path(current).is_absolute() else repo / current
-        if resolved.resolve() != hooks.resolve():
+        if resolved.resolve() == hooks.resolve():
+            return []
+        # Ours, but left in a linked or removed worktree.
+        stale = resolved.name == '.githooks' and (
+            not resolved.exists() or resolved.parent.resolve() in
+            {checkout.resolve() for checkout in checkouts})
+        if not stale:
             raise ValueError(f'{repo}: core.hooksPath is {current}; refusing to replace it')
-        return []
+        return [('core.hooksPath', str(hooks))]
     directory = Path(git(repo, 'rev-parse', '--path-format=absolute', '--git-path', 'hooks'))
     existing = sorted(p.name for p in directory.glob('*')
                       if p.is_file() and not p.name.endswith('.sample'))
@@ -46,7 +60,9 @@ def plan(repo, hooks):
 
 
 def install(workspace, repos, hooks, dry_run=False):
-    changes = {repo: plan(repo, hooks) for repo in repos}  # validate all before changing any
+    checkouts = worktrees(workspace)
+    # Validate all before changing any.
+    changes = {repo: plan(repo, hooks, checkouts) for repo in repos}
     recurse = git(workspace, 'config', '--get', 'push.recurseSubmodules', allowed=(0, 1))
     if not recurse:
         changes[workspace] = changes.get(workspace, []) + [('push.recurseSubmodules', 'check')]
@@ -68,7 +84,10 @@ def main():
     args = parser.parse_args()
     repos = [WORKSPACE] + (submodules(WORKSPACE) if args.recursive else [])
     try:
-        install(WORKSPACE, repos, WORKSPACE / '.githooks', args.dry_run)
+        hooks = worktrees(WORKSPACE)[0] / '.githooks'
+        if not hooks.is_dir():
+            raise ValueError(f'{hooks} is missing; check out a branch with it in the main worktree')
+        install(WORKSPACE, repos, hooks, args.dry_run)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1

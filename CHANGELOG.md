@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The policy hook installer uses the main worktree's `.githooks`, so removing
+  a linked worktree no longer disables hooks, and repairs a path left in one
+  ([#290](https://github.com/Thornbots/thornbots_workspace/issues/290)).
+
 - `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
   image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 
