@@ -430,6 +430,10 @@ a dated release section when promoting the workspace to main.
   reusing its runner's earlier build, install and test results
   ([#294](https://github.com/Thornbots/thornbots_workspace/issues/294)).
 
+- `agent_job.sh wait -m` no longer reports failure when the job prints the match
+  just before it exits
+  ([#298](https://github.com/Thornbots/thornbots_workspace/issues/298)).
+
 - `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
   image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 
