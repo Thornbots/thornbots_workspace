@@ -96,8 +96,15 @@ push_tag() {
 for base in $missing_bases; do
     name="${base##*/}"
     cache="ghcr.io/thornbots/isaac-ros:base-${name%:latest}"
-    # A failed pull is not proof of absence; never replace a shared base.
-    docker manifest inspect "$cache" >/dev/null 2>&1 && continue
+    # Never replace a shared base: push only when the registry says the tag does
+    # not exist (ghcr: "manifest unknown"). Any other error leaves it unknown.
+    rc=0
+    error="$(docker manifest inspect "$cache" 2>&1 >/dev/null)" || rc=$?
+    [ "$rc" -ne 0 ] || continue
+    if [ "$error" != 'manifest unknown' ] && [ "$error" != "no such manifest: $cache" ]; then
+        echo "Base push skipped, cannot confirm $cache is absent: $error"
+        continue
+    fi
     docker tag "$base" "$cache"
     push_tag "$cache"
 done

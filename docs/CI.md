@@ -72,7 +72,9 @@ Push-time [policy hooks](#repository-policy) still check commits and gitlinks.
 (`blaises-mini`) at 02:17 local from a launchd LaunchAgent
 (`~/Library/LaunchAgents/com.thornbots.nightly-ci.plist`, written and loaded by
 `nightly_tests.sh install`). It lives here, not in a package, because it tests
-the workspace's pins and drives `agent_container.sh`.
+the workspace's pins and drives `agent_container.sh`. `install` keeps non-default
+`NIGHTLY_*` settings in the job and refuses a `NIGHTLY_URL` holding a token or
+password.
 
 - It updates `~/ros2_ws/nightly-ci/src` to `origin/nightly` (public https, the
   portable packages, `isaac_ros_common` and MCBV3) and starts one
@@ -85,6 +87,8 @@ the workspace's pins and drives `agent_container.sh`.
   Gazebo E2E stages GitHub cannot run, `mcb_parked` and `mcb_drive` with
   `backend:=hosted`, headless, one at a time.
 - It skips, logging why, when another container on the mini runs a sim stack.
+- One run at a time: it holds a `lockf` lock on `~/ros2_ws/nightly-ci/.lockfile`
+  and a second run exits. The file stays; never delete it while a run is active.
 - Results: `~/ros2_ws/nightly-ci/results/<date>/` holds per-stage logs,
   `colcon-test-result.txt`, E2E logs, `shas.txt` and `summary.txt` (first line
   PASS/FAIL/SKIP per stage plus workspace and package SHAs); the newest 14 are
@@ -263,8 +267,9 @@ build only the thornbots layer. The mini and the workflow build on the same
 cached bases, so a robot pulls only the layers above them; independently built
 bases share no layers. Same-repository PRs can populate base caches;
 fork PRs only pull. The workflow publishes missing bases before package tests;
-the mini publishes them only after its tests pass, and never replaces one that
-exists. On the mini's Docker containerd image store, the publish helper also
+the mini publishes them only after its tests pass, and only those the registry
+reports unknown. Any other lookup error, including `denied`, logs
+`Base push skipped` in `publish.log` and leaves the tag alone. On the mini's Docker containerd image store, the publish helper also
 fetches each pulled base's digest with Colima's `ctr -n moby content fetch`.
 This direct content-store operation fills compressed blobs that Docker may skip
 when reusing snapshots; otherwise export can try the CLI's nvcr alias for blobs

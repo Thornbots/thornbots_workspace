@@ -10,7 +10,8 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 ROOT="${NIGHTLY_CI_ROOT:-$HOME/ros2_ws/nightly-ci}"
 REF="${NIGHTLY_REF:-nightly}"
-URL="${NIGHTLY_URL:-https://github.com/Thornbots/thornbots_workspace.git}"
+DEFAULT_URL=https://github.com/Thornbots/thornbots_workspace.git
+URL="${NIGHTLY_URL:-$DEFAULT_URL}"
 DISPATCH_REF="${NIGHTLY_DISPATCH_REF-nightly}"
 PUBLISH="${NIGHTLY_PUBLISH:-1}"
 GH=/opt/homebrew/bin/gh
@@ -105,18 +106,28 @@ validate_status() {
     ' "$1"
 }
 
-LOCK="$ROOT/.lock"
+LOCK="$ROOT/.lockfile"
 cmd_run() {
-    local day out n pid
+    local rc=0
     mkdir -p "$ROOT/results"
-    while ! mkdir "$LOCK" 2>/dev/null; do
-        pid="$(cat "$LOCK/pid" 2>/dev/null)"
-        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then log "another nightly run (pid $pid) is active"; exit 0; fi
-        rm -rf "$LOCK"
-    done
-    echo $$ >"$LOCK/pid"
-    trap 'rm -rf "$LOCK"' EXIT
+    # A kernel lock on fd 9: taken atomically and dropped when this shell exits.
+    # Never delete the file, or two runs could lock different inodes.
+    exec 9>>"$LOCK" || exit 1
+    lockf -s -t 0 9 || rc=$?
+    case "$rc" in
+        0) ;;
+        75) log "another nightly run is active"; exit 0 ;;
+        *) log "cannot lock $LOCK (lockf exit $rc)"; exit 1 ;;
+    esac
+    # Wait for the work before exiting on a signal, so the lock covers it.
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    # Without fd 9, so a daemon the work starts (Colima, git) cannot keep the lock.
+    (exec 9>&-; run_locked)
+}
 
+run_locked() {
+    local day out n
     day="$(date +%F)"; out="$ROOT/results/$day"
     [ ! -e "$out" ] || out="$ROOT/results/$day-$(date +%H%M)"
     mkdir -p "$out"
@@ -181,9 +192,23 @@ cmd_run() {
     [ "$verdict" = PASS ]
 }
 
+# True if the URL may hold a token or password. An ssh user name is not one.
+url_has_secret() {
+    case "$1" in
+        ssh://*:*@* | git+ssh://*:*@* | ssh+git://*:*@*) return 0 ;;
+        ssh://* | git+ssh://* | ssh+git://*) return 1 ;;
+        *://*@* | *://*\?*) return 0 ;;
+    esac
+    return 1
+}
+
 cmd_install() {
     local plist="$HOME/Library/LaunchAgents/$LABEL.plist" script
     script="$SRC/.github/scripts/nightly_tests.sh"
+    if url_has_secret "$URL"; then
+        echo "install refused: NIGHTLY_URL has embedded credentials; use a git credential helper" >&2
+        return 1
+    fi
     mkdir -p "$ROOT/results" "$(dirname "$plist")"
     {
         cat <<EOF
@@ -200,6 +225,8 @@ cmd_install() {
 		<key>NIGHTLY_CI_ROOT</key><string>$ROOT</string>
 EOF
         [ "$PUBLISH" = 1 ] || printf '\t\t<key>NIGHTLY_PUBLISH</key><string>%s</string>\n' "$PUBLISH"
+        [ "$URL" = "$DEFAULT_URL" ] || printf '\t\t<key>NIGHTLY_URL</key><string>%s</string>\n' \
+            "$(printf '%s' "$URL" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
         [ "$REF" = nightly ] || echo "		<key>NIGHTLY_REF</key><string>$REF</string>"
         [ "$DISPATCH_REF" = nightly ] || echo "		<key>NIGHTLY_DISPATCH_REF</key><string>$DISPATCH_REF</string>"
         cat <<EOF

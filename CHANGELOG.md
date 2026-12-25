@@ -225,6 +225,19 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `nightly_tests.sh install` keeps a non-default `NIGHTLY_URL` in the
+  [LaunchAgent](docs/CI.md#nightly-tests) and refuses one with embedded
+  credentials ([#275](https://github.com/Thornbots/thornbots_workspace/issues/275)).
+
+- Two [nightly runs](docs/CI.md#nightly-tests) can no longer both take the lock
+  and clean the same checkout; the kernel releases it when its owner exits
+  ([#274](https://github.com/Thornbots/thornbots_workspace/issues/274)).
+
+- The Mac mini's [nightly publisher](docs/CI.md#robot-registry) pushes a shared
+  base tag only when ghcr reports it unknown. A timeout or registry error used
+  to count as absence and could overwrite the tag
+  ([#276](https://github.com/Thornbots/thornbots_workspace/issues/276)).
+
 - Keep the firmware launcher and replace T3 maintenance shortcuts with one
   [video action](sim/README.md#record-a-suite-video) per sim suite. Each uses
   a disposable container and saves its take under `~/Movies/Thornbots`.
