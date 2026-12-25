@@ -328,6 +328,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Sentry firmware can low-pass the base tilt for chicken mode, which stays
+  off, so sentry behavior is unchanged ([MCBV3 #175](https://github.com/Thornbots/MCBV3/pull/175)).
+
 - `mcb_drive` retries shots it cannot score yet and fails if scored shots
   do not equal launcher exits ([sim #159](https://github.com/Thornbots/sim/pull/159)).
 
