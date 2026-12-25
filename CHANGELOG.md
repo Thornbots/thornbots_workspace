@@ -351,6 +351,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `exact_stamp_sync` recovers after a missing depth frame or late
+  calibration ([ROI depth #35](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/35)).
+
 - Sentry firmware can low-pass the base tilt for chicken mode, which stays
   off, so sentry behavior is unchanged ([MCBV3 #175](https://github.com/Thornbots/MCBV3/pull/175)).
 
