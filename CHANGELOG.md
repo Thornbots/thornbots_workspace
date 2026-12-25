@@ -12,6 +12,23 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** the flywheels run at 5100 RPM instead of
+  6000, which measured about 26 m/s against the 25 m/s limit. The first shot
+  should leave at about 22 m/s. On every robot, RPM now also follows the
+  referee's measured shot speeds (down by up to 30%, up by at most 5%), and the
+  aim planner uses the predicted muzzle speed. Not yet
+  [chronographed](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
+
+- **Real-robot behavior:** a NAV_GOAL or CV_TARGET can no longer erase an
+  unread RELOCALIZE on the MCB, or the reverse. Each message type has its own
+  [mailbox](ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb-receive); an unread
+  NAV_GOAL expires after 500 ms and a CV_TARGET after 200 ms
+  ([MCBV3 #174](https://github.com/Thornbots/MCBV3/pull/174)).
+
+- **Real-robot behavior (sentry):** lower yaw velocity gain to calm the
+  turret shake ([MCBV3 #167](https://github.com/Thornbots/MCBV3/pull/167)).
+
 - **Real-robot behavior (sentry):** the pitch head no longer shakes at about
   9 Hz when auto aim is on. Chicken mode is off on the sentry: its pitch loop
   holds the joint again, while POSE `head_pitch` (the camera TF) and the fire
