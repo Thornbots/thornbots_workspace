@@ -225,6 +225,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `agent_container.sh` leaves Colima running when `docker ps` fails, instead of
+  reading the error as "no containers" and stopping other agents' work
+  ([isaac_ros_common #28](https://github.com/Thornbots/isaac_ros_common/pull/28)).
 - The `sim` unit suite takes about 77 s instead of 116 s. `ros2 run` behind an
   `env` prefix now stops on SIGINT instead of waiting out a 15 s timeout, and
   two tests wait less before they start measuring
