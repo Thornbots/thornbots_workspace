@@ -12,6 +12,19 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** panel depth no longer picks up the wall behind a
+  small or distant plate. Depth pixels are matched to the colour box at their
+  own range instead of an assumed 1 m, and the camera transform is read in the
+  right order. A rendered plate at 5 m with a wall at 6.5 m read 5.73 m on the
+  keypoint path and now reads 5 m. Orin cost is
+  [unmeasured](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([ROI depth #30](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/30)).
+
+- **Real-robot behavior:** a slow boot no longer leaves the run without panel
+  detections. The extrinsics relay retries until the ROI node accepts the
+  calibration, and exits with an error after 300 s (`forward_timeout_s`)
+  ([ROI depth #29](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/29)).
+
 - **Check before deploying:** `USE_WS_OVERLAY` in `/etc/thornbots/launch.env`
   accepts only `true`/`false` (any case) or `1`/`0`; anything else stops the
   start. `True` and `1` used to run the baked image and now need a matching
@@ -250,6 +263,10 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `roi_depth_node` never pairs a depth frame with a mismatched
+  `camera_info`, rejects malformed extrinsics and noise settings, and waits for
+  both extrinsics parameters ([ROI depth #32](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/32)).
+
 - Robot bags record `/cv/armor_keypoints`, the default YOLO26 detector's
   output ([startup #39](https://github.com/Thornbots/isaac-ros-startup/pull/39)).
 
@@ -259,6 +276,10 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- The detection overlay never picks an invalid label, and uses
+  `is_blue_fallback` while the referee has assigned no team
+  ([ROI depth #33](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/33)).
 
 - `nightly_tests.sh install` keeps a non-default `NIGHTLY_URL` in the
   [LaunchAgent](docs/CI.md#nightly-tests) and refuses one with embedded
