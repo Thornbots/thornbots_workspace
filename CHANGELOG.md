@@ -328,6 +328,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `mcb_drive` retries shots it cannot score yet and fails if scored shots
+  do not equal launcher exits ([sim #159](https://github.com/Thornbots/sim/pull/159)).
+
 - rf2o refuses scan grids that are not centred on zero
   ([rf2o #35](https://github.com/Thornbots/rf2o_laser_odometry/pull/35)).
 
