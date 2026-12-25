@@ -12,7 +12,7 @@ initialized by normal submodule checkout, like the other packages.
 | Repositories | Automatic validation |
 | --- | --- |
 | Workspace and packages | Ruff, ShellCheck, targeted C++ lint, XML/YAML parsing, actionlint; [checker tests](../.github/quality/test_check.py) |
-| Workspace and seven portable ROS packages | Ubuntu 24.04/Jazzy build and registered colcon tests; logs and install artifact |
+| Workspace and eight portable ROS packages | Ubuntu 24.04/Jazzy build and registered colcon tests; logs and install artifact |
 | Workspace and isaac-ros-startup | Native CMake/CTest [log and CUDA-probe tests](../isaac-ros-startup/tests), with an error on empty discovery |
 | Workspace and isaac_ros_common | [Subprocess](../isaac_ros_common/isaac_common_py/tests) and [robot-image helper](../isaac_ros_common/tests) tests |
 | Workspace | Native arm64 robot-image build and package tests |
@@ -27,10 +27,10 @@ lists, so a robot keeps the apt 3.8.3.
 
 Portable packages are thornbots_pkg, sim, sentry_localization,
 rf2o_laser_odometry, ros2_dji_serial_bridge, Realsense_ROI_Depth_Rectifier,
-and sllidar_ros2. Package workflows pin reusable tooling to existing immutable
+sllidar_ros2, and nav_pkg. Package workflows pin reusable tooling to existing immutable
 workspace commits retained by `ci-tooling-884bfe6` and `ci-ros-58b7bf0` tags.
 Their `workspace-ref` independently pins the integrated dependency workspace.
-Refresh this immutable dependency pin across all seven portable package
+Refresh this immutable dependency pin across all eight portable package
 workflows when integrated interfaces change. Updating workspace nightly alone
 does not move package CI's dependency checkout. Keep the reusable tooling pins
 unchanged unless the tooling itself changes.
@@ -303,10 +303,12 @@ Usage:
 `configure_branch_protection.py` prints an opt-in policy requiring named CI
 checks and an up-to-date branch, blocking force pushes/deletion, applying to
 administrators, and requiring zero reviews. It leaves linear history optional
-so coordinated merges remain possible. `--branch nightly` selects integration
-protection, requiring checks that package PRs into `nightly` do not run, so do
-not apply it there; the default is `main`. MCBV3 is skipped for nightly because its
-policy targets only main.
+so coordinated merges remain possible. The default is `main`. `--branch nightly`
+selects integration protection: the workspace policy requires what its PRs into
+`nightly` run, including `ros / portable`. Apply it there with
+`--repo thornbots_workspace` only, because package PRs into `nightly` do not run
+their required checks. MCBV3 is skipped for nightly because its policy targets
+only main.
 
 Without `--apply` it changes no GitHub settings. `--apply` replaces the
 policy and requires repo admin access; review the printed payload and existing
