@@ -103,7 +103,8 @@ Run it before trusting any measurement in your container. It never creates
 one. Step 4 prints the package-resolution table through both entry points,
 the fastest way to see whether your edit is the code that will run; step 6
 refuses to launch on top of a session someone else started; `--sim` tears
-down with `kill_launch.sh`.
+down with `kill_launch.sh`. It exits 1, naming the launch log, unless `/clock`
+publishes and the launch is still running.
 
 `--sim` passes `gui:=false`, which drops only the gz window. **rviz** has its
 own `rviz:=` argument, on by default when a display is reachable, so a window
