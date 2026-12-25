@@ -218,6 +218,7 @@ is applied.
 
 The quality gate checks tracked first-party files, excluding vendored
 Taproot/modm/SDK, build/install/log artifacts, symlinks and nested gitlinks.
+Scripts without a filename suffix are picked up by their Python or shell shebang.
 Ruff checks correctness (`E9,F`, except star-import diagnostics), ShellCheck
 checks errors, and cpplint checks selected integer/printf/memset/constructor/
 string/cast pitfalls. Registered ament lint runs in the Jazzy tier too.

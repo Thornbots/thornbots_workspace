@@ -26,10 +26,27 @@ def tracked_files(root):
             and (root / p).is_file() and not (root / p).is_symlink()]
 
 
+SHEBANG = re.compile(
+    rb'#!\s*(?:\S*/env\s+(?:-\S+\s+|\w+=\S*\s+)*)?(?:\S*/)?'
+    rb'(python[0-9.]*|sh|bash|dash|ksh)(?=\s|$)')
+
+
+def language(path):
+    """Ruff or ShellCheck language of a script, by suffix or else by shebang."""
+    if path.suffix:
+        return {'.py': 'python', '.sh': 'shell'}.get(path.suffix)
+    with path.open('rb') as source:
+        match = SHEBANG.match(source.readline(256))
+    if match:
+        return 'python' if match[1].startswith(b'python') else 'shell'
+    return None
+
+
 def diagnostics(root):
     files = tracked_files(root)
     findings = []
-    python_files = [p for p in files if p.endswith('.py')]
+    languages = {p: language(root / p) for p in files}
+    python_files = [p for p in files if languages[p] == 'python']
     if python_files:
         result = run([sys.executable, '-m', 'ruff', 'check', '--isolated',
                       '--select', 'E9,F', '--ignore', 'F403,F405',
@@ -37,7 +54,7 @@ def diagnostics(root):
         for item in json.loads(result.stdout):
             path = str(Path(item['filename']).relative_to(root))
             findings.append((path, item['code'], item['message']))
-    shell_files = [p for p in files if p.endswith('.sh')]
+    shell_files = [p for p in files if languages[p] == 'shell']
     if shell_files:
         result = run(['shellcheck', '--severity=error', '--format=json',
                       *shell_files], (0, 1))

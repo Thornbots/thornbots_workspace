@@ -96,6 +96,22 @@ class QualityGateTests(unittest.TestCase):
                 self.assertNotEqual(0, result.returncode, result.stdout)
                 self.assertIn('cpplint failed', result.stderr)
 
+    def test_suffixless_scripts_are_classified_by_shebang(self):
+        for shebang, contents, rule in [
+                ('#!/usr/bin/env python3', 'def broken(:\n', 'invalid-syntax'),
+                ('#!/usr/bin/env -S python3 -u', 'print(missing)\n', 'F821'),
+                ('#!/usr/bin/python3', 'print(missing)\n', 'F821'),
+                ('#!/bin/sh', 'if true; then\n', 'SC1'),
+                ('#!/usr/bin/env bash', 'if true; then\n', 'SC1')]:
+            with self.subTest(shebang):
+                self.write('scripts/tool', f'{shebang}\n{contents}')
+                self.assertIn(rule, self.expect_status(1).stdout)
+
+    def test_other_suffixless_files_are_not_linted(self):
+        self.write('LICENSE', 'def broken(:\n')
+        self.write('tool', '#!/usr/bin/env ruby\ndef broken(:\n')
+        self.expect_status(0)
+
     def test_vendor_untracked_symlink_and_gitlink_files_are_excluded(self):
         self.write('sdk/vendor.py', 'def broken(:\n')
         (self.root / 'untracked.py').write_text('def broken(:\n')
