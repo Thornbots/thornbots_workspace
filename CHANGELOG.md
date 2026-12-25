@@ -12,6 +12,10 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** the route restarts from home for each new
+  game instead of driving straight from home to the last waypoint
+  ([nav_pkg #13](https://github.com/Thornbots/nav_pkg/pull/13)).
+
 - **Real-robot behavior:** restarting the Jetson stack more than 0.3 m from
   where the MCB booted no longer shuts everything down in a loop. CV and aiming
   stay up, navigation stays off and `NAVIGATION UNAVAILABLE` is logged. Return
