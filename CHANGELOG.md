@@ -12,6 +12,11 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry):** `waypoint_nav` ignores referee packets
+  with robot ID 0 and holds the first assigned team for the run. Without a
+  referee, `pipes` publishes no goals; `square` is unchanged
+  ([nav_pkg #12](https://github.com/Thornbots/nav_pkg/pull/12)).
+
 - **Real-robot behavior:** malformed YOLO26 boxes and classes are dropped
   before the detection cap, so they can't displace real plates. A model with
   more than 8 classes must set `num_classes`
