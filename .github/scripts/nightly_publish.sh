@@ -5,6 +5,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$SRC"
+# shellcheck source=.github/scripts/base_absent.sh
+. "$SRC/.github/scripts/base_absent.sh"
 ACM="$SRC/isaac_ros_common/scripts/agent_container.sh"
 # A unique task lets cleanup reuse ACM's locked, idle-only Colima shutdown.
 task_dir="$(mktemp -d /tmp/nightly-publish.XXXXXXXX)"
@@ -96,15 +98,7 @@ push_tag() {
 for base in $missing_bases; do
     name="${base##*/}"
     cache="ghcr.io/thornbots/isaac-ros:base-${name%:latest}"
-    # Never replace a shared base: push only when the registry says the tag does
-    # not exist (ghcr: "manifest unknown"). Any other error leaves it unknown.
-    rc=0
-    error="$(docker manifest inspect "$cache" 2>&1 >/dev/null)" || rc=$?
-    [ "$rc" -ne 0 ] || continue
-    if [ "$error" != 'manifest unknown' ] && [ "$error" != "no such manifest: $cache" ]; then
-        echo "Base push skipped, cannot confirm $cache is absent: $error"
-        continue
-    fi
+    base_absent "$cache" || continue
     docker tag "$base" "$cache"
     push_tag "$cache"
 done

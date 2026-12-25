@@ -18,6 +18,10 @@ and the linked package procedures before running hardware.
 
 ## Robot image workflow
 
+- **USB-install — isaac_ros_common — pending:** Build a stick, install a robot, and cut the network once during
+  the workspace clone. The next boot should clone again, then pull the image and build the overlay. After copying
+  the model and running `sudo systemctl start robot-firstboot`, `thornbots` should start; `sudo passwd -S "$USER"`
+  must show `P` ([common #29](https://github.com/Thornbots/isaac_ros_common/pull/29), [common #30](https://github.com/Thornbots/isaac_ros_common/pull/30), [common #31](https://github.com/Thornbots/isaac_ros_common/pull/31)).
 - **T29 — startup / common — hardware acceptance:** Registry bases plus offline source overlays are the supported
   [workflow](../isaac_ros_common/docker/README.md#building-the-robots-image); local image builds/shipping remain emergency fallback.
   Remaining: restart a fully equipped robot on the overlay and confirm a working `thornbots` stack; the dev board

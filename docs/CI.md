@@ -267,9 +267,10 @@ build only the thornbots layer. The mini and the workflow build on the same
 cached bases, so a robot pulls only the layers above them; independently built
 bases share no layers. Same-repository PRs can populate base caches;
 fork PRs only pull. The workflow publishes missing bases before package tests;
-the mini publishes them only after its tests pass, and only those the registry
-reports unknown. Any other lookup error, including `denied`, logs
-`Base push skipped` in `publish.log` and leaves the tag alone. On the mini's Docker containerd image store, the publish helper also
+the mini publishes them only after its tests pass. Both
+[push a base only when the registry reports it unknown](../.github/scripts/base_absent.sh);
+any other answer, including `denied`, logs `Base push skipped` (the mini's
+`publish.log`, or the workflow step) and leaves the tag alone. On the mini's Docker containerd image store, the publish helper also
 fetches each pulled base's digest with Colima's `ctr -n moby content fetch`.
 This direct content-store operation fills compressed blobs that Docker may skip
 when reusing snapshots; otherwise export can try the CLI's nvcr alias for blobs
