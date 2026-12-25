@@ -12,6 +12,12 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** restarting the Jetson stack more than 0.3 m from
+  where the MCB booted no longer shuts everything down in a loop. CV and aiming
+  stay up, navigation stays off and `NAVIGATION UNAVAILABLE` is logged. Return
+  the robot to that spot, or reboot the MCB at the team start
+  ([localization #65](https://github.com/Thornbots/sentry_localization/pull/65)).
+
 - **Real-robot behavior (sentry mapping):** an incomplete save taken from
   Ready no longer leaves drive disabled until an MCB restart; the Jetson sends
   [PING 4](ros2_dji_serial_bridge/UART_PROTOCOL.md#ping-id5--mcb-mapping-machine-and-link-check) once the
@@ -314,6 +320,13 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- Saved-map SLAM and mapping send the MCB the robot's position instead of
+  the lidar's ([localization #67](https://github.com/Thornbots/sentry_localization/pull/67)).
+
+- A power cut during a map autosave no longer destroys the previous pose
+  graph. `map.posegraph` and `map.data` are now links: copy the whole directory
+  ([localization #66](https://github.com/Thornbots/sentry_localization/pull/66)).
 
 - `ENABLE_BAG`, `ENABLE_VIDEO` and `ENABLE_SNAPSHOT` accept `true`/`false` in
   any case and `1`/`0`. `ENABLE_BAG=True` used to record nothing. A typo warns
