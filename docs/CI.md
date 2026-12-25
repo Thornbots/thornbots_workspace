@@ -245,7 +245,7 @@ physical motor dynamics, STM32 timing, camera capture or GPU inference.
 
 GPU/CUDA-dependent upstream Isaac packages and the YOLO bridge use the manual
 workspace `ROS Jazzy` workflow with a provisioned `isaac-ros-jazzy` runner and
-`isaac-ros-ci` environment. Set `ISAAC_ROS_CI_UNDERLAY` there to an Isaac ROS
+`isaac-ros-ci` environment. Each run first deletes the runner's `ws`. Set `ISAAC_ROS_CI_UNDERLAY` there to an Isaac ROS
 4.6 install directory containing `setup.bash`. Local results and exact test
 counts belong in commit messages; old PR results do not validate new pins.
 

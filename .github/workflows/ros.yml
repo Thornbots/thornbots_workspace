@@ -237,6 +237,10 @@ jobs:
       ISAAC_ROS_CI_UNDERLAY: ${{ vars.ISAAC_ROS_CI_UNDERLAY }}
       ROS_LOCALHOST_ONLY: '1'
     steps:
+      # The self-hosted runner keeps its workspace; earlier results, installs and
+      # archives must not count for this run.
+      - name: Remove the previous run's workspace
+        run: rm -rf -- "${GITHUB_WORKSPACE:?}/ws"
       - name: Checkout pinned workspace
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
