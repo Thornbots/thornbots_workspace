@@ -311,6 +311,47 @@ class HookTests(PolicyTestCase):
         self.commit(repo, 'unsigned')
         self.git(repo, 'push', '-q', 'origin', 'nightly')
 
+    def installer_workspace(self):
+        """A workspace holding the installer and a hook that rejects every commit."""
+        workspace = self.repo('ws')
+        installer = Path(install_policy_hooks.__file__).read_text()
+        self.commit(workspace, files={'scripts/install_policy_hooks.py': installer,
+                                      '.githooks/pre-commit': '#!/bin/sh\nexit 1\n'})
+        (workspace / '.githooks/pre-commit').chmod(0o755)
+        self.git(workspace, 'commit', '-qam', 'executable hook')
+        linked = self.tmp / 'linked'
+        self.git(workspace, 'worktree', 'add', '-q', '-b', 'task', str(linked))
+        return workspace, linked
+
+    def run_installer(self, checkout):
+        return subprocess.run([sys.executable, str(checkout / 'scripts/install_policy_hooks.py')],
+                              capture_output=True, text=True)
+
+    def assert_commit_rejected(self, repo):
+        result = subprocess.run(['git', '-C', str(repo), 'commit', '--allow-empty', '-qm', 'x'],
+                                capture_output=True, text=True)
+        self.assertNotEqual(0, result.returncode, 'the hook did not run')
+
+    def test_hooks_installed_from_a_linked_worktree_outlive_it(self):
+        workspace, linked = self.installer_workspace()
+        result = self.run_installer(linked)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.git(workspace, 'worktree', 'remove', str(linked))
+        self.assert_commit_rejected(workspace)
+
+    def test_installer_repairs_a_hooks_path_left_in_a_linked_worktree(self):
+        for removed in (False, True):
+            with self.subTest(removed=removed):
+                self.tmp = self.tmp / str(removed)
+                self.tmp.mkdir()
+                workspace, linked = self.installer_workspace()
+                self.git(workspace, 'config', 'core.hooksPath', str(linked / '.githooks'))
+                if removed:
+                    self.git(workspace, 'worktree', 'remove', str(linked))
+                result = self.run_installer(workspace)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assert_commit_rejected(workspace)
+
     def test_installer_is_idempotent_and_refuses_unmanaged_hooks(self):
         workspace = self.repo('ws')
         other = self.repo('other')

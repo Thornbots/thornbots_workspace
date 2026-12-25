@@ -204,13 +204,16 @@ package pins at introduction.
 `python3 scripts/install_policy_hooks.py --recursive`
 ([installer](../scripts/install_policy_hooks.py)) sets local `core.hooksPath`
 in the workspace and package checkouts, plus workspace
-`push.recurseSubmodules=check`. It refuses to replace other hooks paths or
-unmanaged hooks and leaves global config alone. Hooks check staged `.msg`
+`push.recurseSubmodules=check`. The path is the main worktree's `.githooks`,
+even when run from a linked worktree, so hooks run the main checkout's policy
+and survive the worktree's removal; rerun it to repair a path left in one. It
+refuses to replace other hooks paths or unmanaged hooks and leaves global
+config alone. Hooks check staged `.msg`
 files plus pushed ranges and their `.msg` files (merges and rebases skip
 pre-commit). Commit signing is optional; neither hooks nor CI check it.
 
 Limits: hooks are bypassable with `--no-verify` and absent while the
-workspace checks out a branch without `.githooks`. Pushes to an unnamed URL
+main worktree checks out a branch without `.githooks`. Pushes to an unnamed URL
 check everything outside reviewed history. Package CI does not run the
 policy (pinned tooling); package commits are checked when the workspace bumps
 them, after they are pushed to GitHub. The `policy` check is required only once [branch protection](#branch-protection)
