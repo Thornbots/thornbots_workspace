@@ -225,6 +225,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The [nightly tests](docs/CI.md#nightly-tests) no longer fail at checkout when
+  a submodule's old default branch is deleted. MCBV3's `newMain` removal had
+  blocked every run since 2026-12-17.
 - `agent_container.sh` leaves Colima running when `docker ps` fails, instead of
   reading the error as "no containers" and stopping other agents' work
   ([isaac_ros_common #28](https://github.com/Thornbots/isaac_ros_common/pull/28)).
