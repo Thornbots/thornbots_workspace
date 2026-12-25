@@ -81,6 +81,14 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Lidar and camera
 
+- **ROI-range — Realsense_ROI_Depth_Rectifier — unmeasured:** Compare `depth_m` with a tape measure at 1, 3 and
+  5 m with a wall behind the plate, and confirm 60 Hz on the Orin
+  ([ROI depth #30](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/30)).
+- **LIDAR-start — sllidar_ros2 / thornbots_pkg — pending:** Start with the lidar unplugged, then plug it in;
+  `/scan` and `/scan_odom` should recover without restarting the stack ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19)).
+- **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at several speeds,
+  record `/scan` and `/tf`, and fit heading error against pan speed to find the scan stamp's offset
+  ([#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
 - **T23 — sentry_localization / thornbots_pkg — hardware pending:** After merged stage 1 idle looks,
   measure robot rf2o steps with the head idle. Software stages 2–4 remain in
   [ROADMAP](ROADMAP.md#j-lidar-and-camera).
@@ -118,6 +126,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **MUZZLE-speed — MCBV3 — pending:** Before shooting at robots, chronograph 10 sentry shots: the first at about
+  22 m/s, all below 25 m/s. Then check impacts at 2, 4 and 6 m ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
+- **UART-cold-boot — bridge — pending:** Cold-boot the sentry at least three times with the MCB connected. If the
+  fault appears, the log shows `UART TX dead on`, then `UART TX is accepting and draining bytes again`, and the
+  MCB receives without a restart ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).
 - **Sentry match Wi-Fi acceptance:** eduroam (priority 20, ClearPass-registered)
   autoconnects on sentry, standard and dev; sentry rejoined after a reboot
   2026-10-30. Hero still needs it. Install the

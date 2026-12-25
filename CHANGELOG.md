@@ -12,6 +12,75 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** `real_hardware` means the same thing everywhere in
+  `auto.launch.py` for `true`/`false`/`1`/`0` in any case. `1` used to start the
+  drivers but not `waypoint_nav`. Other values stop the launch
+  ([thornbots_pkg #103](https://github.com/Thornbots/thornbots_pkg/pull/103)).
+
+- **Real-robot behavior:** an empty first lidar sweep no longer makes rf2o
+  reject every later scan ([sllidar #18](https://github.com/Thornbots/sllidar_ros2/pull/18),
+  [rf2o #36](https://github.com/Thornbots/rf2o_laser_odometry/pull/36)).
+
+- **Real-robot behavior:** `sllidar_node` tries a failed scan start three
+  times, then exits instead of running without scans; `auto.launch.py` restarts
+  it every 2 s. Needs the [unplugged-start check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19), [thornbots_pkg #106](https://github.com/Thornbots/thornbots_pkg/pull/106)).
+
+- **Real-robot behavior (sentry):** `waypoint_nav` ignores referee packets
+  with robot ID 0 and holds the first assigned team for the run. Without a
+  referee, `pipes` publishes no goals; `square` is unchanged
+  ([nav_pkg #12](https://github.com/Thornbots/nav_pkg/pull/12)).
+
+- **Real-robot behavior:** malformed YOLO26 boxes and classes are dropped
+  before the detection cap, so they can't displace real plates. A model with
+  more than 8 classes must set `num_classes`
+  ([YOLO bridge #26](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/26)).
+
+- **Real-robot behavior:** panel depth no longer picks up the wall behind a
+  small or distant plate. Depth pixels are matched to the colour box at their
+  own range instead of an assumed 1 m, and the camera transform is read in the
+  right order. A rendered plate at 5 m with a wall at 6.5 m read 5.73 m on the
+  keypoint path and now reads 5 m. Orin cost is
+  [unmeasured](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([ROI depth #30](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/30)).
+
+- **Real-robot behavior:** a slow boot no longer leaves the run without panel
+  detections. The extrinsics relay retries until the ROI node accepts the
+  calibration, and exits with an error after 300 s (`forward_timeout_s`)
+  ([ROI depth #29](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/29)).
+
+- **Check before deploying:** `USE_WS_OVERLAY` in `/etc/thornbots/launch.env`
+  accepts only `true`/`false` (any case) or `1`/`0`; anything else stops the
+  start. `True` and `1` used to run the baked image and now need a matching
+  overlay. Startup also restarts for a clock step at any time in the run,
+  recognises only real RealSense devices, warns when the snapshot directory is
+  not writable, and skips dotfiles without `ISAAC_ROS_WS`
+  ([startup #40](https://github.com/Thornbots/isaac-ros-startup/pull/40)).
+
+- **Real-robot behavior:** the serial bridge reopens its port when transmit
+  data stops draining for 1 s, instead of needing a `thornbots` restart after a
+  cold boot. `/diagnostics` gains `tx_reopens` and `tx_short_writes`. The
+  boot-time cause is unknown; needs the
+  [cold-boot check](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).
+
+- **Real-robot behavior (sentry):** the flywheels run at 5100 RPM instead of
+  6000, which measured about 26 m/s against the 25 m/s limit. The first shot
+  should leave at about 22 m/s. On every robot, RPM now also follows the
+  referee's measured shot speeds (down by up to 30%, up by at most 5%), and the
+  aim planner uses the predicted muzzle speed. Not yet
+  [chronographed](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
+
+- **Real-robot behavior:** a NAV_GOAL or CV_TARGET can no longer erase an
+  unread RELOCALIZE on the MCB, or the reverse. Each message type has its own
+  [mailbox](ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb-receive); an unread
+  NAV_GOAL expires after 500 ms and a CV_TARGET after 200 ms
+  ([MCBV3 #174](https://github.com/Thornbots/MCBV3/pull/174)).
+
+- **Real-robot behavior (sentry):** lower yaw velocity gain to calm the
+  turret shake ([MCBV3 #167](https://github.com/Thornbots/MCBV3/pull/167)).
+
 - **Real-robot behavior (sentry):** the pitch head no longer shakes at about
   9 Hz when auto aim is on. Chicken mode is off on the sentry: its pitch loop
   holds the joint again, while POSE `head_pitch` (the camera TF) and the fire
@@ -218,12 +287,62 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `target_selector` counts its switch delay per challenger, so alternating
+  challengers can't add up to a switch. Detection dropouts can delay a switch
+  ([thornbots_pkg #104](https://github.com/Thornbots/thornbots_pkg/pull/104)).
+
+- `room_check` reads YOLO26 keypoint frames as well as YOLOv8 boxes
+  ([thornbots_pkg #102](https://github.com/Thornbots/thornbots_pkg/pull/102)).
+
+- rf2o stamps the grade of a skipped scan with that scan's time
+  ([rf2o #34](https://github.com/Thornbots/rf2o_laser_odometry/pull/34)).
+
+- Lidar `scan_time` and `time_increment` come from the sample count, not
+  the time spent waiting for the read. The header stamp is unchanged
+  ([sllidar #20](https://github.com/Thornbots/sllidar_ros2/pull/20)).
+
+- `map_pose_publisher` ignores nonfinite backend poses, keeps a backend pose
+  that arrives before the first odometry tick, and rotates the whole pose
+  covariance into `map`. In lockstep sim it also holds ticks until the backend's
+  first answer ([localization #64](https://github.com/Thornbots/sentry_localization/pull/64)).
+
+- All camera launch flags accept `true`/`false`/`1`/`0` in any case; any
+  other value stops the launch and names the argument. Check `ENABLE_SNAPSHOT`
+  before deploying ([YOLO bridge #24](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/24)).
+
+- Snapshot encode, write and disk-check errors stay inside the snapshot node
+  instead of stopping the camera and detector
+  ([YOLO bridge #27](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/27)).
+
+- `roi_depth_node` never pairs a depth frame with a mismatched
+  `camera_info`, rejects malformed extrinsics and noise settings, and waits for
+  both extrinsics parameters ([ROI depth #32](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/32)).
+
+- Robot bags record `/cv/armor_keypoints`, the default YOLO26 detector's
+  output ([startup #39](https://github.com/Thornbots/isaac-ros-startup/pull/39)).
+
 - Add opt-in sawtooth chassis spin for the sentry. Configure the cycle time
   and minimum and maximum angular speeds for manual, countdown and
   waypoint spin ([firmware settings](firmware/MCBV3/README.md#sentry-sawtooth-spin),
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- `mcb_drive` retries shots it cannot score yet and fails if scored shots
+  do not equal launcher exits ([sim #159](https://github.com/Thornbots/sim/pull/159)).
+
+- rf2o refuses scan grids that are not centred on zero
+  ([rf2o #35](https://github.com/Thornbots/rf2o_laser_odometry/pull/35)).
+
+- The headless A2M8 launcher passes `scan_mode` to the driver
+  ([sllidar #21](https://github.com/Thornbots/sllidar_ros2/pull/21)).
+
+- The launch warns that the bench overlay has no input with
+  `decoder:=yolo26` ([YOLO bridge #25](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/25)).
+
+- The detection overlay never picks an invalid label, and uses
+  `is_blue_fallback` while the referee has assigned no team
+  ([ROI depth #33](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/33)).
 
 - The [nightly tests](docs/CI.md#nightly-tests) no longer fail at checkout when
   a submodule's old default branch is deleted. MCBV3's `newMain` removal had
