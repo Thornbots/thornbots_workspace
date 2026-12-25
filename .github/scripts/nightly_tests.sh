@@ -44,7 +44,9 @@ update_checkout() {
     fi
     cd "$SRC" || return 1
     git remote set-url origin "$URL"
-    git fetch -q origin "$REF" || return 1
+    # Recursing would fail on a submodule whose tracked branch was deleted
+    # upstream; `submodule update` below fetches the pinned SHAs itself.
+    git fetch -q --no-recurse-submodules origin "$REF" || return 1
     git checkout -q --force --detach FETCH_HEAD || return 1
     git submodule foreach --recursive --quiet 'git reset -q --hard; git clean -ffdxq' >/dev/null 2>&1
     git clean -ffdxq
