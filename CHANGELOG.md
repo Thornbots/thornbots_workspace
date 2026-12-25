@@ -12,6 +12,11 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** malformed YOLO26 boxes and classes are dropped
+  before the detection cap, so they can't displace real plates. A model with
+  more than 8 classes must set `num_classes`
+  ([YOLO bridge #26](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/26)).
+
 - **Real-robot behavior:** panel depth no longer picks up the wall behind a
   small or distant plate. Depth pixels are matched to the colour box at their
   own range instead of an assumed 1 m, and the camera transform is read in the
@@ -263,6 +268,14 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- All camera launch flags accept `true`/`false`/`1`/`0` in any case; any
+  other value stops the launch and names the argument. Check `ENABLE_SNAPSHOT`
+  before deploying ([YOLO bridge #24](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/24)).
+
+- Snapshot encode, write and disk-check errors stay inside the snapshot node
+  instead of stopping the camera and detector
+  ([YOLO bridge #27](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/27)).
+
 - `roi_depth_node` never pairs a depth frame with a mismatched
   `camera_info`, rejects malformed extrinsics and noise settings, and waits for
   both extrinsics parameters ([ROI depth #32](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/32)).
@@ -276,6 +289,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- The launch warns that the bench overlay has no input with
+  `decoder:=yolo26` ([YOLO bridge #25](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/25)).
 
 - The detection overlay never picks an invalid label, and uses
   `is_blue_fallback` while the referee has assigned no team
