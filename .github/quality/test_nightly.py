@@ -3,8 +3,10 @@
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
 
 
@@ -31,6 +33,22 @@ mkdir() {
 colima() { return "${COLIMA_RC:-0}"; }
 launchctl() { echo "$*" >>"$T/launchctl.log"; }
 plutil() { :; }
+'''
+
+NIGHTLY_GIT = r'''
+git() {
+    case "$1" in
+        remote) echo "$4" >"$T/origin.$WHO" ;;
+        fetch)
+            : >"$T/checkout.$WHO"
+            if [ "${DAEMON:-}" = 1 ]; then
+                command sleep 60 >/dev/null 2>&1 &
+                echo $! >"$T/daemon.pid"
+            fi
+            while [ ! -e "$T/release.$WHO" ]; do command sleep 0.05; done
+            return 1 ;;
+    esac
+}
 '''
 
 PUBLISH_STUBS = r'''
@@ -65,6 +83,104 @@ class Sandbox(unittest.TestCase):
         path.write_text(STUBS + stubs)
         return {'PATH': os.environ['PATH'], 'HOME': str(self.home), 'T': str(self.t),
                 'BASH_ENV': str(path), 'COLIMA_RC': '0', **extra}
+
+
+class NightlySandbox(Sandbox):
+    def setUp(self):
+        super().setUp()
+        self.root = self.t / 'ci'
+        (self.root / 'src/.git').mkdir(parents=True)
+        # A test label, so no stub failure could reach the real LaunchAgent.
+        text = (SCRIPTS / 'nightly_tests.sh').read_text()
+        self.script = self.t / 'nightly_tests.sh'
+        self.script.write_text(text.replace('com.thornbots.nightly-ci', 'test.invalid.nightly'))
+        self.processes = []
+        self.addCleanup(self.stop)
+
+    def stop(self):
+        for process in self.processes:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            process.wait(timeout=10)
+
+    def start(self, who, **extra):
+        env = self.environment(NIGHTLY_GIT, WHO=who, COLIMA_RC='1',
+                               NIGHTLY_CI_ROOT=str(self.root), NIGHTLY_DISPATCH_REF='', **extra)
+        with (self.t / f'output.{who}').open('w') as output:
+            process = subprocess.Popen(
+                ['/bin/bash', str(self.script), 'run'], env=env, stdout=output,
+                stderr=subprocess.STDOUT, start_new_session=True)
+        self.processes.append(process)
+        return process
+
+    def wait_for(self, condition):
+        deadline = time.monotonic() + 20
+        while not condition():
+            self.assertLess(time.monotonic(), deadline, 'timed out')
+            time.sleep(0.02)
+
+    def touch(self, name):
+        (self.t / name).touch()
+
+    def reached_checkout(self):
+        return sorted(path.suffix[1:] for path in self.t.glob('checkout.*'))
+
+
+class LockTests(NightlySandbox):
+    def assert_refused(self, who):
+        self.touch(f'release.{who}')
+        self.assertEqual(self.start(who).wait(timeout=20), 0)
+        self.assertIn('another nightly run', (self.t / f'output.{who}').read_text())
+        self.assertNotIn(who, self.reached_checkout())
+
+    def assert_acquires(self, who):
+        self.touch(f'release.{who}')
+        self.start(who).wait(timeout=20)
+        self.assertIn(who, self.reached_checkout())
+
+    def test_contender_between_acquisition_and_first_write(self):
+        first = self.start('A', PAUSE='1')
+        self.wait_for((self.t / 'paused.A').exists)
+        self.assert_refused('B')
+        self.touch('resume.A')
+        self.wait_for((self.t / 'checkout.A').exists)
+        self.assert_refused('C')
+        self.touch('release.A')
+        first.wait(timeout=20)
+
+    def test_two_contenders_on_a_stale_lock(self):
+        (self.root / '.lock').mkdir()
+        (self.root / '.lock/pid').write_text('99999999\n')
+        (self.root / '.lockfile').write_text('99999999\n')
+        both = [self.start('A'), self.start('B')]
+        self.wait_for(lambda: self.reached_checkout()
+                      and any(process.poll() is not None for process in both))
+        self.assertEqual(len(self.reached_checkout()), 1)
+
+    def test_recovery_after_the_owner_dies(self):
+        owner = self.start('A')
+        self.wait_for((self.t / 'checkout.A').exists)
+        os.killpg(owner.pid, signal.SIGKILL)
+        owner.wait(timeout=10)
+        self.assert_acquires('B')
+
+    def test_surviving_daemon_does_not_keep_the_lock(self):
+        self.touch('release.A')
+        self.start('A', DAEMON='1').wait(timeout=20)
+        os.kill(int((self.t / 'daemon.pid').read_text()), 0)
+        self.assert_acquires('B')
+
+    def test_terminated_owner_keeps_the_lock_while_its_work_runs(self):
+        owner = self.start('A')
+        self.wait_for((self.t / 'checkout.A').exists)
+        os.kill(owner.pid, signal.SIGTERM)
+        time.sleep(0.2)
+        self.assert_refused('B')
+        self.touch('release.A')
+        owner.wait(timeout=20)
+        self.assert_acquires('C')
 
 
 class BasePublishTests(Sandbox):

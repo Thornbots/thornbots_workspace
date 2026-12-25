@@ -225,6 +225,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Two [nightly runs](docs/CI.md#nightly-tests) can no longer both take the lock
+  and clean the same checkout; the kernel releases it when its owner exits
+  ([#274](https://github.com/Thornbots/thornbots_workspace/issues/274)).
+
 - The Mac mini's [nightly publisher](docs/CI.md#robot-registry) pushes a shared
   base tag only when ghcr reports it unknown. A timeout or registry error used
   to count as absence and could overwrite the tag

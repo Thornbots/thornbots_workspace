@@ -105,18 +105,28 @@ validate_status() {
     ' "$1"
 }
 
-LOCK="$ROOT/.lock"
+LOCK="$ROOT/.lockfile"
 cmd_run() {
-    local day out n pid
+    local rc=0
     mkdir -p "$ROOT/results"
-    while ! mkdir "$LOCK" 2>/dev/null; do
-        pid="$(cat "$LOCK/pid" 2>/dev/null)"
-        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then log "another nightly run (pid $pid) is active"; exit 0; fi
-        rm -rf "$LOCK"
-    done
-    echo $$ >"$LOCK/pid"
-    trap 'rm -rf "$LOCK"' EXIT
+    # A kernel lock on fd 9: taken atomically and dropped when this shell exits.
+    # Never delete the file, or two runs could lock different inodes.
+    exec 9>>"$LOCK" || exit 1
+    lockf -s -t 0 9 || rc=$?
+    case "$rc" in
+        0) ;;
+        75) log "another nightly run is active"; exit 0 ;;
+        *) log "cannot lock $LOCK (lockf exit $rc)"; exit 1 ;;
+    esac
+    # Wait for the work before exiting on a signal, so the lock covers it.
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    # Without fd 9, so a daemon the work starts (Colima, git) cannot keep the lock.
+    (exec 9>&-; run_locked)
+}
 
+run_locked() {
+    local day out n
     day="$(date +%F)"; out="$ROOT/results/$day"
     [ ! -e "$out" ] || out="$ROOT/results/$day-$(date +%H%M)"
     mkdir -p "$out"

@@ -85,6 +85,8 @@ the workspace's pins and drives `agent_container.sh`.
   Gazebo E2E stages GitHub cannot run, `mcb_parked` and `mcb_drive` with
   `backend:=hosted`, headless, one at a time.
 - It skips, logging why, when another container on the mini runs a sim stack.
+- One run at a time: it holds a `lockf` lock on `~/ros2_ws/nightly-ci/.lockfile`
+  and a second run exits. The file stays; never delete it while a run is active.
 - Results: `~/ros2_ws/nightly-ci/results/<date>/` holds per-stage logs,
   `colcon-test-result.txt`, E2E logs, `shas.txt` and `summary.txt` (first line
   PASS/FAIL/SKIP per stage plus workspace and package SHAs); the newest 14 are
