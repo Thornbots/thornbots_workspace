@@ -12,6 +12,16 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry mapping):** an incomplete save taken from
+  Ready no longer leaves drive disabled until an MCB restart; the Jetson sends
+  [PING 4](ros2_dji_serial_bridge/UART_PROTOCOL.md#ping-id5--mcb-mapping-machine-and-link-check) once the
+  save finishes ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113),
+  [bridge #61](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/61)).
+
+- **Real-robot behavior:** at boot, or after a team change without muzzle TF,
+  no idle `CV_TARGET` is sent until the muzzle pose is known. The head used to
+  aim at the boot origin ([thornbots_pkg #108](https://github.com/Thornbots/thornbots_pkg/pull/108)).
+
 - **Real-robot behavior:** `sllidar_node` exits after three failed reads in a
   row (about 6 s) and is restarted, so `/scan` returns after the lidar
   reconnects. Needs the [unplug check](docs/ROBOT_TESTS.md#lidar-and-camera)
@@ -305,6 +315,16 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- A rejected Ready save no longer invalidates or moves an earlier save
+  directory ([thornbots_pkg #114](https://github.com/Thornbots/thornbots_pkg/pull/114)).
+
+- `room_check` no longer counts manager refreshes and clears as tracker
+  updates. Its latency now ends at the tracker output, so it can't be compared
+  with older runs ([thornbots_pkg #116](https://github.com/Thornbots/thornbots_pkg/pull/116)).
+
+- Room-mode `localize` seeds AMCL at the room boot pose and defaults to
+  `idle_direction:=hold` ([thornbots_pkg #117](https://github.com/Thornbots/thornbots_pkg/pull/117)).
+
 - `decoder:=yolov8` is refused at network sizes other than 640×640, where it
   published false detections. The default YOLO26 decoder is unaffected
   ([YOLO bridge #29](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/29),
@@ -350,6 +370,12 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- A target estimate stamped exactly at the manager's clock no longer clears
+  the target ([thornbots_pkg #107](https://github.com/Thornbots/thornbots_pkg/pull/107)).
+
+- Overriding `target_state_topic` or `aim_frame` reaches every node that uses
+  it ([thornbots_pkg #115](https://github.com/Thornbots/thornbots_pkg/pull/115)).
 
 - `exact_stamp_sync` recovers after a missing depth frame or late
   calibration ([ROI depth #35](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/35)).
