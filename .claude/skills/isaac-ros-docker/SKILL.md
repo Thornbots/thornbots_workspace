@@ -32,8 +32,8 @@ $ACM run my-task -- bash my-script.sh                     # up + run + down, eve
 Use `run` for anything scripted: its trap removes the container on failure or
 SIGTERM. With separate `up`/`down` calls, `down` is yours even after errors.
 Stale ones: `$ACM ls`, and `$ACM clean -t 6 [-n]` removes only labelled
-containers older than 6 hours whose processes are just init, `sleep` and a
-ros2 daemon (`-n` previews).
+containers older than 6 hours that are stopped, or whose processes are just
+init, `sleep` and a ros2 daemon (`-n` previews).
 
 What the script refuses or guarantees, so you do not have to:
 

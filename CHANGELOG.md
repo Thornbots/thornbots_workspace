@@ -417,6 +417,13 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The agent container lock is a kernel lock, so two tasks can't both hold it and
+  a killed owner can't block others. Checkouts with the old script don't share
+  it. `agent_container.sh clean` also removes stopped agent containers and their
+  volumes ([#291](https://github.com/Thornbots/thornbots_workspace/issues/291),
+  [#292](https://github.com/Thornbots/thornbots_workspace/issues/292),
+  [common #33](https://github.com/Thornbots/isaac_ros_common/pull/33)).
+
 - The lint gate fails when cpplint crashes, is missing or prints anything that
   is not a diagnostic, and lints suffixless Python and shell scripts by their
   shebang ([#295](https://github.com/Thornbots/thornbots_workspace/issues/295),
