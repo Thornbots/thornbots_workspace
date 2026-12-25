@@ -268,6 +268,11 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `map_pose_publisher` ignores nonfinite backend poses, keeps a backend pose
+  that arrives before the first odometry tick, and rotates the whole pose
+  covariance into `map`. In lockstep sim it also holds ticks until the backend's
+  first answer ([localization #64](https://github.com/Thornbots/sentry_localization/pull/64)).
+
 - All camera launch flags accept `true`/`false`/`1`/`0` in any case; any
   other value stops the launch and names the argument. Check `ENABLE_SNAPSHOT`
   before deploying ([YOLO bridge #24](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/24)).
