@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** an empty first lidar sweep no longer makes rf2o
+  reject every later scan ([sllidar #18](https://github.com/Thornbots/sllidar_ros2/pull/18),
+  [rf2o #36](https://github.com/Thornbots/rf2o_laser_odometry/pull/36)).
+
+- **Real-robot behavior:** `sllidar_node` tries a failed scan start three
+  times, then exits instead of running without scans; `auto.launch.py` restarts
+  it every 2 s. Needs the [unplugged-start check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19), [thornbots_pkg #106](https://github.com/Thornbots/thornbots_pkg/pull/106)).
+
 - **Real-robot behavior (sentry):** `waypoint_nav` ignores referee packets
   with robot ID 0 and holds the first assigned team for the run. Without a
   referee, `pipes` publishes no goals; `square` is unchanged
@@ -273,6 +282,10 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Lidar `scan_time` and `time_increment` come from the sample count, not
+  the time spent waiting for the read. The header stamp is unchanged
+  ([sllidar #20](https://github.com/Thornbots/sllidar_ros2/pull/20)).
+
 - `map_pose_publisher` ignores nonfinite backend poses, keeps a backend pose
   that arrives before the first odometry tick, and rotates the whole pose
   covariance into `map`. In lockstep sim it also holds ticks until the backend's
@@ -299,6 +312,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- The headless A2M8 launcher passes `scan_mode` to the driver
+  ([sllidar #21](https://github.com/Thornbots/sllidar_ros2/pull/21)).
 
 - The launch warns that the bench overlay has no input with
   `decoder:=yolo26` ([YOLO bridge #25](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/25)).
