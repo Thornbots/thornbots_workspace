@@ -344,6 +344,16 @@ a dated release section when promoting the workspace to main.
   `is_blue_fallback` while the referee has assigned no team
   ([ROI depth #33](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/33)).
 
+- The [nightly tests](docs/CI.md#nightly-tests) no longer fail at checkout when
+  a submodule's old default branch is deleted. MCBV3's `newMain` removal had
+  blocked every run since 2026-12-17.
+- `agent_container.sh` leaves Colima running when `docker ps` fails, instead of
+  reading the error as "no containers" and stopping other agents' work
+  ([isaac_ros_common #28](https://github.com/Thornbots/isaac_ros_common/pull/28)).
+- The `sim` unit suite takes about 77 s instead of 116 s. `ros2 run` behind an
+  `env` prefix now stops on SIGINT instead of waiting out a 15 s timeout, and
+  two tests wait less before they start measuring
+  ([sim #161](https://github.com/Thornbots/sim/pull/161)).
 - `nightly_tests.sh install` keeps a non-default `NIGHTLY_URL` in the
   [LaunchAgent](docs/CI.md#nightly-tests) and refuses one with embedded
   credentials ([#275](https://github.com/Thornbots/thornbots_workspace/issues/275)).
