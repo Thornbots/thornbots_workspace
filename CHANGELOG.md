@@ -12,6 +12,11 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** `sllidar_node` exits after three failed reads in a
+  row (about 6 s) and is restarted, so `/scan` returns after the lidar
+  reconnects. Needs the [unplug check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([sllidar #22](https://github.com/Thornbots/sllidar_ros2/pull/22)).
+
 - **Real-robot behavior:** the YOLO launch exits when its perception container
   dies, so systemd restarts the stack instead of leaving the robot without
   vision ([YOLO bridge #28](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/28)).
