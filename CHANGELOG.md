@@ -12,6 +12,18 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Rebuild robot USB sticks and check robot passwords:** a stick built with
+  macOS's system `openssl` created a sudo user with an empty password. On each
+  robot, `sudo passwd -S "$USER"` must show `P`, not `NP`. The builder and the
+  installer now stop without a SHA-512 password hash and an SSH key
+  ([common #29](https://github.com/Thornbots/isaac_ros_common/pull/29)).
+
+- **USB installs:** first boot pulls the robot image and builds the overlay,
+  and restarts an interrupted workspace clone. Until the detection model is
+  copied in, `robot-firstboot` fails and says what is missing
+  ([First boot](isaac_ros_common/scripts/usb_installer/README.md#first-boot),
+  [common #30](https://github.com/Thornbots/isaac_ros_common/pull/30), [common #31](https://github.com/Thornbots/isaac_ros_common/pull/31)).
+
 - **Real-robot behavior:** a crashed serial bridge, relay, targeting or TF
   node restarts by itself after 2 s, at most 100 times, while the rest keeps
   running. `waypoint_nav` and `mmm` stay dead on purpose
@@ -404,6 +416,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
+  image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 
 - The `publish robot image` workflow no longer overwrites a shared base layer
   when a pull fails: like the nightly publisher, it
