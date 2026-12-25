@@ -38,6 +38,7 @@ class NightlyVerdictTest(unittest.TestCase):
             publisher.parent.mkdir(parents=True)
             publisher.write_text('#!/bin/bash\necho publish-fixture\nexit "$PUBLISH_RC"\n')
             mocks = '''
+lockf() { :; }  # macOS only; locking is covered in .github/quality
 other_stack() { return 1; }
 update_checkout() { return 0; }
 shas() { echo 'workspace fixture'; }
