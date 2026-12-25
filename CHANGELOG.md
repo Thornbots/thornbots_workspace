@@ -282,6 +282,9 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- rf2o stamps the grade of a skipped scan with that scan's time
+  ([rf2o #34](https://github.com/Thornbots/rf2o_laser_odometry/pull/34)).
+
 - Lidar `scan_time` and `time_increment` come from the sample count, not
   the time spent waiting for the read. The header stamp is unchanged
   ([sllidar #20](https://github.com/Thornbots/sllidar_ros2/pull/20)).
@@ -312,6 +315,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- rf2o refuses scan grids that are not centred on zero
+  ([rf2o #35](https://github.com/Thornbots/rf2o_laser_odometry/pull/35)).
 
 - The headless A2M8 launcher passes `scan_mode` to the driver
   ([sllidar #21](https://github.com/Thornbots/sllidar_ros2/pull/21)).
