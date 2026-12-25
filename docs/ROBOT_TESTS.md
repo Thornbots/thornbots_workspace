@@ -63,6 +63,12 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Parked localization
 
+- **DISPLACED-restart — sentry_localization — pending:** Assign a team, let it start, drive 2 m and restart
+  `thornbots`. CV must stay up with `NAVIGATION UNAVAILABLE` logged; back at the start, navigation should resume
+  ([localization #65](https://github.com/Thornbots/sentry_localization/pull/65)).
+- **LATE-scan — sentry_localization — unmeasured:** Bag straight 2 m legs both ways at 2 m/s or more, head still.
+  Fit the time shift that best aligns `/scan_odom` with `/odom` and set `scan_pose_time_offset_s` to it. Needed
+  before merging [localization #68](https://github.com/Thornbots/sentry_localization/pull/68).
 - **T39 — rf2o / sentry_localization — open; references enabled by default, robot run confirms:** Bound parked rf2o drift. Parked, rf2o
   integrated scan-to-scan match noise (about 0.55 mm/s, head still or slewing) and the EKF follows its x/y; wheels held
   still. `reference_scans` is now on by default in `sentry_localization`'s `rf2o.yaml` (enabled before this robot run by user
@@ -135,6 +141,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **NODE-respawn — thornbots_pkg — pending:** Parked, run `sudo pkill -KILL -x dji_serial_brid`: POSE should
+  return in about 2 s. Repeat with `mcb_relay` and `target_tracker`. Kill one again and run
+  `systemctl stop thornbots` within 2 s: it must stay stopped with no failure ([thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).
+- **ROUTE-second-game — nav_pkg — pending:** Run two games without restarting; the second should leave through the
+  doorway ([nav_pkg #13](https://github.com/Thornbots/nav_pkg/pull/13)).
 - **MMM-incomplete-save — thornbots_pkg — pending:** Reach Ready, leave and return, nudge the robot about 4 cm and
   save within 5 s. After the save it should drive and beep Ready again
   ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113)).
