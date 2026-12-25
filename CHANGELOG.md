@@ -12,6 +12,53 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** a crashed serial bridge, relay, targeting or TF
+  node restarts by itself after 2 s, at most 100 times, while the rest keeps
+  running. `waypoint_nav` and `mmm` stay dead on purpose
+  ([Node failures](thornbots_pkg/README.md#node-failures),
+  [thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).
+
+- **Real-robot behavior:** in mapping and odometry-only modes the MCB gets its
+  field start with rf2o enabled. AMCL mode is unchanged ([thornbots_pkg #121](https://github.com/Thornbots/thornbots_pkg/pull/121)).
+
+- **Real-robot behavior (sentry):** the route restarts from home for each new
+  game instead of driving straight from home to the last waypoint
+  ([nav_pkg #13](https://github.com/Thornbots/nav_pkg/pull/13)).
+
+- **Real-robot behavior:** restarting the Jetson stack more than 0.3 m from
+  where the MCB booted no longer shuts everything down in a loop. CV and aiming
+  stay up, navigation stays off and `NAVIGATION UNAVAILABLE` is logged. Return
+  the robot to that spot, or reboot the MCB at the team start
+  ([localization #65](https://github.com/Thornbots/sentry_localization/pull/65)).
+
+- **Real-robot behavior (sentry mapping):** an incomplete save taken from
+  Ready no longer leaves drive disabled until an MCB restart; the Jetson sends
+  [PING 4](ros2_dji_serial_bridge/UART_PROTOCOL.md#ping-id5--mcb-mapping-machine-and-link-check) once the
+  save finishes ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113),
+  [bridge #61](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/61)).
+
+- **Real-robot behavior:** at boot, or after a team change without muzzle TF,
+  no idle `CV_TARGET` is sent until the muzzle pose is known. The head used to
+  aim at the boot origin ([thornbots_pkg #108](https://github.com/Thornbots/thornbots_pkg/pull/108)).
+
+- **Real-robot behavior:** `sllidar_node` exits after three failed reads in a
+  row (about 6 s) and is restarted, so `/scan` returns after the lidar
+  reconnects. Needs the [unplug check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([sllidar #22](https://github.com/Thornbots/sllidar_ros2/pull/22)).
+
+- **Real-robot behavior:** the YOLO launch exits when its perception container
+  dies, so systemd restarts the stack instead of leaving the robot without
+  vision ([YOLO bridge #28](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/28)).
+
+- **Re-run `install.sh` on each robot:** a power cut while the TensorRT engine
+  is being saved no longer disables detection on later boots. A new engine is
+  used only once it has loaded and its size matches; an empty, changed or
+  unloadable one is rebuilt from the ONNX. A TensorRT load failure now restarts
+  the whole stack, navigation included. After copying in an engine by hand,
+  delete its `.sha256`
+  ([Engine plan](isaac-ros-startup/README.md#design-notes),
+  [startup #43](https://github.com/Thornbots/isaac-ros-startup/pull/43)).
+
 - **Real-robot behavior:** `real_hardware` means the same thing everywhere in
   `auto.launch.py` for `true`/`false`/`1`/`0` in any case. `1` used to start the
   drivers but not `waypoint_nav`. Other values stop the launch
@@ -287,6 +334,36 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Whole-number `CENTER_WEIGHT` and `PRIORITY_CLASS_BONUS` no longer crash
+  `target_selector` ([thornbots_pkg #118](https://github.com/Thornbots/thornbots_pkg/pull/118)).
+
+- Saved-map SLAM and mapping send the MCB the robot's position instead of
+  the lidar's ([localization #67](https://github.com/Thornbots/sentry_localization/pull/67)).
+
+- A power cut during a map autosave no longer destroys the previous pose
+  graph. `map.posegraph` and `map.data` are now links: copy the whole directory
+  ([localization #66](https://github.com/Thornbots/sentry_localization/pull/66)).
+
+- `ENABLE_BAG`, `ENABLE_VIDEO` and `ENABLE_SNAPSHOT` accept `true`/`false` in
+  any case and `1`/`0`. `ENABLE_BAG=True` used to record nothing. A typo warns
+  and keeps recording, with snapshots off; re-run `install.sh`
+  ([startup #45](https://github.com/Thornbots/isaac-ros-startup/pull/45)).
+
+- A rejected Ready save no longer invalidates or moves an earlier save
+  directory ([thornbots_pkg #114](https://github.com/Thornbots/thornbots_pkg/pull/114)).
+
+- `room_check` no longer counts manager refreshes and clears as tracker
+  updates. Its latency now ends at the tracker output, so it can't be compared
+  with older runs ([thornbots_pkg #116](https://github.com/Thornbots/thornbots_pkg/pull/116)).
+
+- Room-mode `localize` seeds AMCL at the room boot pose and defaults to
+  `idle_direction:=hold` ([thornbots_pkg #117](https://github.com/Thornbots/thornbots_pkg/pull/117)).
+
+- `decoder:=yolov8` is refused at network sizes other than 640×640, where it
+  published false detections. The default YOLO26 decoder is unaffected
+  ([YOLO bridge #29](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/29),
+  [startup #44](https://github.com/Thornbots/isaac-ros-startup/pull/44)).
+
 - `target_selector` counts its switch delay per challenger, so alternating
   challengers can't add up to a switch. Detection dropouts can delay a switch
   ([thornbots_pkg #104](https://github.com/Thornbots/thornbots_pkg/pull/104)).
@@ -332,6 +409,21 @@ a dated release section when promoting the workspace to main.
   when a pull fails: like the nightly publisher, it
   [pushes a base only when the registry reports it absent](docs/CI.md#robot-registry)
   ([#303](https://github.com/Thornbots/thornbots_workspace/issues/303)).
+
+- Practice with `seed_explicit_team:=blue` and no referee aims the idle look
+  at red's start ([thornbots_pkg #120](https://github.com/Thornbots/thornbots_pkg/pull/120)).
+
+- A target estimate stamped exactly at the manager's clock no longer clears
+  the target ([thornbots_pkg #107](https://github.com/Thornbots/thornbots_pkg/pull/107)).
+
+- Overriding `target_state_topic` or `aim_frame` reaches every node that uses
+  it ([thornbots_pkg #115](https://github.com/Thornbots/thornbots_pkg/pull/115)).
+
+- `exact_stamp_sync` recovers after a missing depth frame or late
+  calibration ([ROI depth #35](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/35)).
+
+- Sentry firmware can low-pass the base tilt for chicken mode, which stays
+  off, so sentry behavior is unchanged ([MCBV3 #175](https://github.com/Thornbots/MCBV3/pull/175)).
 
 - `mcb_drive` retries shots it cannot score yet and fails if scored shots
   do not equal launcher exits ([sim #159](https://github.com/Thornbots/sim/pull/159)).
