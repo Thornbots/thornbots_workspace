@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Check before deploying:** `USE_WS_OVERLAY` in `/etc/thornbots/launch.env`
+  accepts only `true`/`false` (any case) or `1`/`0`; anything else stops the
+  start. `True` and `1` used to run the baked image and now need a matching
+  overlay. Startup also restarts for a clock step at any time in the run,
+  recognises only real RealSense devices, warns when the snapshot directory is
+  not writable, and skips dotfiles without `ISAAC_ROS_WS`
+  ([startup #40](https://github.com/Thornbots/isaac-ros-startup/pull/40)).
+
 - **Real-robot behavior:** the serial bridge reopens its port when transmit
   data stops draining for 1 s, instead of needing a `thornbots` restart after a
   cold boot. `/diagnostics` gains `tx_reopens` and `tx_short_writes`. The
@@ -241,6 +249,9 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- Robot bags record `/cv/armor_keypoints`, the default YOLO26 detector's
+  output ([startup #39](https://github.com/Thornbots/isaac-ros-startup/pull/39)).
 
 - Add opt-in sawtooth chassis spin for the sentry. Configure the cycle time
   and minimum and maximum angular speeds for manual, countdown and
