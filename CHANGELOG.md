@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Re-run `install.sh` on each robot:** a power cut while the TensorRT engine
+  is being saved no longer disables detection on later boots. A new engine is
+  used only once it has loaded and its size matches; an empty, changed or
+  unloadable one is rebuilt from the ONNX. A TensorRT load failure now restarts
+  the whole stack, navigation included. After copying in an engine by hand,
+  delete its `.sha256`
+  ([Engine plan](isaac-ros-startup/README.md#design-notes),
+  [startup #43](https://github.com/Thornbots/isaac-ros-startup/pull/43)).
+
 - **Real-robot behavior:** `real_hardware` means the same thing everywhere in
   `auto.launch.py` for `true`/`false`/`1`/`0` in any case. `1` used to start the
   drivers but not `waypoint_nav`. Other values stop the launch
