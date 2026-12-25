@@ -113,24 +113,34 @@ echo "== 8. launch sim headless, detached"
 # it.
 NOPROFILE=''
 "$DEXEC" -- bash -c "$NOPROFILE ros2 daemon stop" >/dev/null 2>&1
-"$DEXEC" -d -- bash -c "$NOPROFILE exec ros2 launch sim sim.launch.py gui:=false"
-echo "   waiting for the graph to come up (rviz opens on the user's display)..."
+LAUNCHED=$("$DEXEC" -d -- bash -c "$NOPROFILE exec ros2 launch sim sim.launch.py gui:=false")
+echo "$LAUNCHED"
+LOG=$(printf '%s\n' "$LAUNCHED" | sed -n 's/.*(log: \(.*\))$/\1/p')
+echo "   waiting for /clock (rviz opens on the user's display)..."
+# A message, not a topic name: only a stepping gz server publishes one.
+CLOCK=0
 for i in $(seq 1 30); do
     sleep 2
-    n=$("$DEXEC" -- bash -c "$NOPROFILE ros2 topic list" 2>/dev/null | wc -l)
-    [ "$n" -gt 5 ] && break
+    "$DEXEC" -- bash -c "$NOPROFILE timeout 5 ros2 topic echo --once /clock rosgraph_msgs/msg/Clock" \
+        >/dev/null 2>&1 && { CLOCK=1; break; }
+    # Give up early once the launch has had time to appear and is gone.
+    [ "$i" -lt 5 ] || "$KILL_LAUNCH" -l | grep -q 'ros2 launch' || break
 done
 "$DEXEC" -- bash -c "$NOPROFILE ros2 topic list"
-n=$("$DEXEC" -- bash -c "$NOPROFILE ros2 topic list" 2>/dev/null | wc -l)
-[ "$n" -gt 5 ] && ok "$n topics" || echo "  only $n topics: discovery, not the launch. Read the log above." >&2
 
 echo "== 9. teardown (kill_launch.sh, never pkill)"
 PID=$("$KILL_LAUNCH" -l | awk '/ros2 launch/ {print $1; exit}')
 if [ -n "$PID" ]; then
     "$KILL_LAUNCH" "$PID"
-else
-    echo "  no ros2 launch pid found -- check '$KILL_LAUNCH -l' by hand" >&2
+    sleep 3
+    "$KILL_LAUNCH" -l
 fi
-sleep 3
-"$KILL_LAUNCH" -l
+if [ "$CLOCK" -ne 1 ] || [ -z "$PID" ]; then
+    echo "--- last lines of $LOG (in $CONTAINER)" >&2
+    "$DEXEC" -- tail -n 40 "$LOG" >&2
+    [ "$CLOCK" -eq 1 ] || echo "  no /clock message: the sim never started" >&2
+    [ -n "$PID" ] || echo "  no ros2 launch root: the launch exited" >&2
+    fail "sim smoke test failed; launch log: $LOG in $CONTAINER"
+fi
+ok "/clock publishing"
 echo "== done"
