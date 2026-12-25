@@ -49,10 +49,14 @@ def diagnostics(root):
                       '--filter=-,+runtime/int,+runtime/printf,+runtime/memset,'
                       '+runtime/explicit,+runtime/string,+readability/casting',
                       *cpp_files], (0, 1))
-        for line in result.stderr.splitlines():
-            match = re.match(r'^(.*):\d+:\s+(.*?)\s+\[([^]]+)\]\s+\[\d\]$', line)
-            if match:
-                findings.append((match[1], match[3], match[2]))
+        lines = [line for line in result.stderr.splitlines() if line.strip()]
+        matches = [re.match(r'^(.*):\d+:\s+(.*?)\s+\[([^]]+)\]\s+\[\d\]$', line)
+                   for line in lines]
+        # Python also exits 1 for a crash or a missing module.
+        if not all(matches) or (result.returncode and not matches):
+            raise RuntimeError(f'cpplint failed (exit {result.returncode}): '
+                               f'{result.stdout}{result.stderr}')
+        findings.extend((match[1], match[3], match[2]) for match in matches)
     for path in files:
         try:
             if path.endswith(('.xml', '.xacro')):
