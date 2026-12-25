@@ -2,6 +2,7 @@
 
 import os
 import pathlib
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -57,6 +58,20 @@ class AgentJobTest(unittest.TestCase):
         self.assertLess(time.monotonic() - began, 10)
         self.job('start', 'e', '--', 'true')
         self.assertEqual(self.job('wait', 'e', '-m', 'never').returncode, 1)
+
+    def test_pattern_printed_just_before_exit_counts(self):
+        # A grep that returns late: the job prints the match and exits in between.
+        real = shutil.which('grep')
+        wrapper = self.root / 'bin' / 'grep'
+        wrapper.parent.mkdir()
+        wrapper.write_text(f'#!/bin/sh\n"{real}" "$@"; rc=$?\n'
+                           '[ "$1" != -cE ] || sleep 2\nexit $rc\n')
+        wrapper.chmod(0o755)
+        self.env['PATH'] = f'{wrapper.parent}{os.pathsep}{self.env["PATH"]}'
+        self.job('start', 'late', '--', 'sh', '-c', 'sleep 1; echo PASS')
+        result = self.job('wait', 'late', '-m', '^PASS$')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('matched', result.stdout)
 
     def test_file_wait_counts_matches(self):
         log = self.root / 'other.log'

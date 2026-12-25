@@ -32,8 +32,8 @@ $ACM run my-task -- bash my-script.sh                     # up + run + down, eve
 Use `run` for anything scripted: its trap removes the container on failure or
 SIGTERM. With separate `up`/`down` calls, `down` is yours even after errors.
 Stale ones: `$ACM ls`, and `$ACM clean -t 6 [-n]` removes only labelled
-containers older than 6 hours whose processes are just init, `sleep` and a
-ros2 daemon (`-n` previews).
+containers older than 6 hours that are stopped, or whose processes are just
+init, `sleep` and a ros2 daemon (`-n` previews).
 
 What the script refuses or guarantees, so you do not have to:
 
@@ -103,7 +103,8 @@ Run it before trusting any measurement in your container. It never creates
 one. Step 4 prints the package-resolution table through both entry points,
 the fastest way to see whether your edit is the code that will run; step 6
 refuses to launch on top of a session someone else started; `--sim` tears
-down with `kill_launch.sh`.
+down with `kill_launch.sh`. It exits 1, naming the launch log, unless `/clock`
+publishes and the launch is still running.
 
 `--sim` passes `gui:=false`, which drops only the gz window. **rviz** has its
 own `rviz:=` argument, on by default when a display is reachable, so a window

@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# Only PR runs supersede each other. A push run checks its own before..after,
+# and a shared group would also drop an older pending run.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   helpers:
@@ -41,7 +43,7 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
           SUITE: ${{ matrix.suite }}
-          TOOLING: ${{ hashFiles('.github/workflows/ci.yml', '.github/scripts/test_host_packages.sh', '.github/quality/requirements.txt', '.github/scripts/nightly_*.sh', 'scripts/tests/test_nightly_tests.py', 'scripts/agent_job.sh', 'scripts/tests/test_agent_job.py') }}
+          TOOLING: ${{ hashFiles('.github/workflows/ci.yml', '.github/scripts/test_host_packages.sh', '.github/quality/requirements.txt', '.github/scripts/nightly_*.sh', 'scripts/tests/test_nightly_tests.py', 'scripts/agent_job.sh', 'scripts/tests/test_agent_job.py', '.claude/skills/isaac-ros-docker/smoke.sh', 'scripts/tests/test_smoke.py') }}
         run: echo "key=host-helpers-v1-$SUITE-$(git rev-parse "HEAD:$PACKAGE")-$ImageOS-$ImageVersion-$TOOLING" >> "$GITHUB_OUTPUT"
       - name: Look up a passing result
         id: pass
@@ -62,6 +64,9 @@ jobs:
       - name: Test the agent job helper
         if: matrix.suite == 'common' && steps.pass.outputs.cache-hit != 'true'
         run: python -m unittest discover -s scripts/tests -p test_agent_job.py -v
+      - name: Test the sim smoke check without services
+        if: matrix.suite == 'common' && steps.pass.outputs.cache-hit != 'true'
+        run: python -m unittest discover -s scripts/tests -p test_smoke.py -v
       - name: Test host helpers
         id: test
         if: steps.pass.outputs.cache-hit != 'true'

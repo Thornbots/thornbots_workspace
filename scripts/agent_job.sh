@@ -94,6 +94,14 @@ state_of() {  # prints running|rc=N|died
 
 count_matches() { grep -cE -- "$2" "$1" 2>/dev/null || true; }
 
+report_matches() { # label file pattern want elapsed; 1 if fewer than want
+    local n
+    n=$(count_matches "$2" "$3")
+    [ "${n:-0}" -ge "$4" ] || return 1
+    echo "agent_job.sh: $1 matched /$3/ ${n}x after $(elapsed "$5")"
+    grep -E -- "$3" "$2" | tail -n 5
+}
+
 cmd_wait() {
     local name="" file="" pattern="" want=1 timeout=540 every=60 lines=20
     if [ "$#" -gt 0 ] && [ "${1#-}" = "$1" ]; then name="$1"; shift; fi
@@ -118,20 +126,19 @@ cmd_wait() {
     else
         [ -n "$file" ] && [ -n "$pattern" ] || die "wait: give NAME, or -f FILE with -m ERE"
     fi
-    local label="${name:-$file}" start=$SECONDS next=$every state n waited last
+    local label="${name:-$file}" start=$SECONDS next=$every state waited last
     while :; do
         if [ -n "$pattern" ]; then
-            n=$(count_matches "$file" "$pattern")
-            if [ "${n:-0}" -ge "$want" ]; then
-                echo "agent_job.sh: $label matched /$pattern/ ${n}x after $(elapsed $((SECONDS - start)))"
-                grep -E -- "$pattern" "$file" | tail -n 5
-                return 0
-            fi
+            report_matches "$label" "$file" "$pattern" "$want" $((SECONDS - start)) && return 0
         fi
         if [ -n "$dir" ]; then
             state=$(state_of "$dir")
             case "$state" in
                 rc=*)
+                    # The log is complete now; the match may have landed since we counted.
+                    if [ -n "$pattern" ]; then
+                        report_matches "$label" "$file" "$pattern" "$want" $((SECONDS - start)) && return 0
+                    fi
                     echo "agent_job.sh: $name finished, $state, after $(elapsed $((SECONDS - start))) of waiting"
                     tail -n "$lines" "$file"
                     if [ -n "$pattern" ]; then

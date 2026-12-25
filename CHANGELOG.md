@@ -417,6 +417,42 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The agent container lock is a kernel lock, so two tasks can't both hold it and
+  a killed owner can't block others. Checkouts with the old script don't share
+  it. `agent_container.sh clean` also removes stopped agent containers and their
+  volumes ([#291](https://github.com/Thornbots/thornbots_workspace/issues/291),
+  [#292](https://github.com/Thornbots/thornbots_workspace/issues/292),
+  [common #33](https://github.com/Thornbots/isaac_ros_common/pull/33)).
+
+- The lint gate fails when cpplint crashes, is missing or prints anything that
+  is not a diagnostic, and lints suffixless Python and shell scripts by their
+  shebang ([#295](https://github.com/Thornbots/thornbots_workspace/issues/295),
+  [#296](https://github.com/Thornbots/thornbots_workspace/issues/296)).
+
+- CI no longer cancels push or dispatch runs, so a quick second push can't
+  leave the first push's gitlink moves unchecked
+  ([#289](https://github.com/Thornbots/thornbots_workspace/issues/289)).
+
+- The manual GPU package build starts from an empty workspace instead of
+  reusing its runner's earlier build, install and test results
+  ([#294](https://github.com/Thornbots/thornbots_workspace/issues/294)).
+
+- `agent_job.sh wait -m` no longer reports failure when the job prints the match
+  just before it exits
+  ([#298](https://github.com/Thornbots/thornbots_workspace/issues/298)).
+
+- The policy hook installer uses the main worktree's `.githooks`, so removing
+  a linked worktree no longer disables hooks, and repairs a path left in one
+  ([#290](https://github.com/Thornbots/thornbots_workspace/issues/290)).
+
+- The opt-in branch-protection policy requires the workspace ROS build on
+  `nightly` and covers `nav_pkg`; nothing was applied to GitHub
+  ([#297](https://github.com/Thornbots/thornbots_workspace/issues/297)).
+
+- `smoke.sh --sim` exits 1, showing the launch log, when the sim never
+  publishes `/clock` or its launch exits
+  ([#293](https://github.com/Thornbots/thornbots_workspace/issues/293)).
+
 - `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
   image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 

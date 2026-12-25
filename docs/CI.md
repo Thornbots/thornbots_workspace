@@ -12,7 +12,7 @@ initialized by normal submodule checkout, like the other packages.
 | Repositories | Automatic validation |
 | --- | --- |
 | Workspace and packages | Ruff, ShellCheck, targeted C++ lint, XML/YAML parsing, actionlint; [checker tests](../.github/quality/test_check.py) |
-| Workspace and seven portable ROS packages | Ubuntu 24.04/Jazzy build and registered colcon tests; logs and install artifact |
+| Workspace and eight portable ROS packages | Ubuntu 24.04/Jazzy build and registered colcon tests; logs and install artifact |
 | Workspace and isaac-ros-startup | Native CMake/CTest [log and CUDA-probe tests](../isaac-ros-startup/tests), with an error on empty discovery |
 | Workspace and isaac_ros_common | [Subprocess](../isaac_ros_common/isaac_common_py/tests) and [robot-image helper](../isaac_ros_common/tests) tests |
 | Workspace | Native arm64 robot-image build and package tests |
@@ -27,10 +27,10 @@ lists, so a robot keeps the apt 3.8.3.
 
 Portable packages are thornbots_pkg, sim, sentry_localization,
 rf2o_laser_odometry, ros2_dji_serial_bridge, Realsense_ROI_Depth_Rectifier,
-and sllidar_ros2. Package workflows pin reusable tooling to existing immutable
+sllidar_ros2, and nav_pkg. Package workflows pin reusable tooling to existing immutable
 workspace commits retained by `ci-tooling-884bfe6` and `ci-ros-58b7bf0` tags.
 Their `workspace-ref` independently pins the integrated dependency workspace.
-Refresh this immutable dependency pin across all seven portable package
+Refresh this immutable dependency pin across all eight portable package
 workflows when integrated interfaces change. Updating workspace nightly alone
 does not move package CI's dependency checkout. Keep the reusable tooling pins
 unchanged unless the tooling itself changes.
@@ -182,6 +182,8 @@ in the workspace and in package ranges its changed gitlinks newly cover:
   comment mentions `stamp`. Vendored and NVIDIA `isaac_ros_*_interfaces` are
   excluded. This is structural; runtime tests prove which stamp is carried.
 
+A newer PR run cancels the older one; push and dispatch runs all finish, so
+every pushed range is checked.
 Ranges are PR base to head and push `before` to `after`; new branches,
 manual runs and unreachable `before` check everything not on `origin/main`
 or `origin/nightly`. Pre-push checks commits absent from that remote.
@@ -202,13 +204,16 @@ package pins at introduction.
 `python3 scripts/install_policy_hooks.py --recursive`
 ([installer](../scripts/install_policy_hooks.py)) sets local `core.hooksPath`
 in the workspace and package checkouts, plus workspace
-`push.recurseSubmodules=check`. It refuses to replace other hooks paths or
-unmanaged hooks and leaves global config alone. Hooks check staged `.msg`
+`push.recurseSubmodules=check`. The path is the main worktree's `.githooks`,
+even when run from a linked worktree, so hooks run the main checkout's policy
+and survive the worktree's removal; rerun it to repair a path left in one. It
+refuses to replace other hooks paths or unmanaged hooks and leaves global
+config alone. Hooks check staged `.msg`
 files plus pushed ranges and their `.msg` files (merges and rebases skip
 pre-commit). Commit signing is optional; neither hooks nor CI check it.
 
 Limits: hooks are bypassable with `--no-verify` and absent while the
-workspace checks out a branch without `.githooks`. Pushes to an unnamed URL
+main worktree checks out a branch without `.githooks`. Pushes to an unnamed URL
 check everything outside reviewed history. Package CI does not run the
 policy (pinned tooling); package commits are checked when the workspace bumps
 them, after they are pushed to GitHub. The `policy` check is required only once [branch protection](#branch-protection)
@@ -218,6 +223,7 @@ is applied.
 
 The quality gate checks tracked first-party files, excluding vendored
 Taproot/modm/SDK, build/install/log artifacts, symlinks and nested gitlinks.
+Scripts without a filename suffix are picked up by their Python or shell shebang.
 Ruff checks correctness (`E9,F`, except star-import diagnostics), ShellCheck
 checks errors, and cpplint checks selected integer/printf/memset/constructor/
 string/cast pitfalls. Registered ament lint runs in the Jazzy tier too.
@@ -242,7 +248,7 @@ physical motor dynamics, STM32 timing, camera capture or GPU inference.
 
 GPU/CUDA-dependent upstream Isaac packages and the YOLO bridge use the manual
 workspace `ROS Jazzy` workflow with a provisioned `isaac-ros-jazzy` runner and
-`isaac-ros-ci` environment. Set `ISAAC_ROS_CI_UNDERLAY` there to an Isaac ROS
+`isaac-ros-ci` environment. Each run first deletes the runner's `ws`. Set `ISAAC_ROS_CI_UNDERLAY` there to an Isaac ROS
 4.6 install directory containing `setup.bash`. Local results and exact test
 counts belong in commit messages; old PR results do not validate new pins.
 
@@ -297,10 +303,12 @@ Usage:
 `configure_branch_protection.py` prints an opt-in policy requiring named CI
 checks and an up-to-date branch, blocking force pushes/deletion, applying to
 administrators, and requiring zero reviews. It leaves linear history optional
-so coordinated merges remain possible. `--branch nightly` selects integration
-protection, requiring checks that package PRs into `nightly` do not run, so do
-not apply it there; the default is `main`. MCBV3 is skipped for nightly because its
-policy targets only main.
+so coordinated merges remain possible. The default is `main`. `--branch nightly`
+selects integration protection: the workspace policy requires what its PRs into
+`nightly` run, including `ros / portable`. Apply it there with
+`--repo thornbots_workspace` only, because package PRs into `nightly` do not run
+their required checks. MCBV3 is skipped for nightly because its policy targets
+only main.
 
 Without `--apply` it changes no GitHub settings. `--apply` replaces the
 policy and requires repo admin access; review the printed payload and existing
