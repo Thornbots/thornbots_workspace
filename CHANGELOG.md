@@ -417,6 +417,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The lint gate fails when cpplint crashes, is missing or prints anything that
+  is not a diagnostic, and lints suffixless Python and shell scripts by their
+  shebang ([#295](https://github.com/Thornbots/thornbots_workspace/issues/295),
+  [#296](https://github.com/Thornbots/thornbots_workspace/issues/296)).
+
 - `install-sim.sh` no longer installs stock librealsense2 on the Isaac ROS
   image; the baked copy needs a new image ([common #32](https://github.com/Thornbots/isaac_ros_common/pull/32)).
 

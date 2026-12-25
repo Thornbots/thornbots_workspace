@@ -29,9 +29,9 @@ class QualityGateTests(unittest.TestCase):
         destination.write_text(contents)
         self.git('add', '--', path)
 
-    def check(self, *args):
+    def check(self, *args, env=None):
         return subprocess.run([sys.executable, str(CHECKER), *args], cwd=self.root,
-                              capture_output=True, text=True, check=False)
+                              env=env, capture_output=True, text=True, check=False)
 
     def expect_status(self, expected, *args):
         result = self.check(*args)
@@ -72,6 +72,45 @@ class QualityGateTests(unittest.TestCase):
                 self.expect_status(0, '--baseline')
                 result = self.expect_status(1)
                 self.assertIn('Syntax errors must be fixed', result.stdout)
+
+    def stub_cpplint(self, body):
+        """Shadow the installed cpplint for the checker's subprocess."""
+        stubs = tempfile.TemporaryDirectory()
+        self.addCleanup(stubs.cleanup)
+        Path(stubs.name, 'cpplint.py').write_text(body)
+        return {**os.environ, 'PYTHONPATH': stubs.name}
+
+    def test_cpplint_failures_are_not_a_pass(self):
+        self.write('driver.cpp', 'int value;\n')
+        diagnostic = 'driver.cpp:1:  Bad.  [runtime/int] [4]\n'
+        for name, body in [
+                ('crash', 'raise RuntimeError("boom")\n'),
+                ('missing', 'raise ModuleNotFoundError("cpplint")\n'),
+                ('silent', 'raise SystemExit(1)\n'),
+                ('crash after a diagnostic',
+                 f'import sys\nsys.stderr.write({diagnostic!r})\nraise KeyError(1)\n'),
+                ('unreadable input',
+                 'import sys\nsys.stderr.write("Skipping input: cannot open\\n")\n')]:
+            with self.subTest(name):
+                result = self.check(env=self.stub_cpplint(body))
+                self.assertNotEqual(0, result.returncode, result.stdout)
+                self.assertIn('cpplint failed', result.stderr)
+
+    def test_suffixless_scripts_are_classified_by_shebang(self):
+        for shebang, contents, rule in [
+                ('#!/usr/bin/env python3', 'def broken(:\n', 'invalid-syntax'),
+                ('#!/usr/bin/env -S python3 -u', 'print(missing)\n', 'F821'),
+                ('#!/usr/bin/python3', 'print(missing)\n', 'F821'),
+                ('#!/bin/sh', 'if true; then\n', 'SC1'),
+                ('#!/usr/bin/env bash', 'if true; then\n', 'SC1')]:
+            with self.subTest(shebang):
+                self.write('scripts/tool', f'{shebang}\n{contents}')
+                self.assertIn(rule, self.expect_status(1).stdout)
+
+    def test_other_suffixless_files_are_not_linted(self):
+        self.write('LICENSE', 'def broken(:\n')
+        self.write('tool', '#!/usr/bin/env ruby\ndef broken(:\n')
+        self.expect_status(0)
 
     def test_vendor_untracked_symlink_and_gitlink_files_are_excluded(self):
         self.write('sdk/vendor.py', 'def broken(:\n')
