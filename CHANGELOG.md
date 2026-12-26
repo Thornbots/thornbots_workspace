@@ -648,6 +648,9 @@ a dated release section when promoting the workspace to main.
   [nav #8](https://github.com/Thornbots/nav_pkg/pull/8)).
 - Update the quality-check Python dependencies; all workspace repositories
   retain their existing lint baselines.
+- Robot acceptance T38 now rebuilds and measures the engine `launch.env` boots,
+  not the retired yolo11s model, and the bridge's manual command matches it
+  ([workspace #305](https://github.com/Thornbots/thornbots_workspace/issues/305)).
 
 ## 2026-11-20
 
