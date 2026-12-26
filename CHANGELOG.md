@@ -417,6 +417,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The Mac container's build command includes everything the sim launches need
+  ([common #34](https://github.com/Thornbots/isaac_ros_common/pull/34)).
+
 - The `room_check` test no longer fails when another package's test publishes
   detector frames at the same time, which failed several CI runs
   ([thornbots_pkg #122](https://github.com/Thornbots/thornbots_pkg/pull/122)).
