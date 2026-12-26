@@ -67,6 +67,14 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Parked localization
 
+- **RECOVERY-start — sentry_localization — pending, do first:** Start normally as red and as blue at the team start.
+  The map pose should match the start, and `Withholding` must not keep repeating in the log
+  ([localization #69](https://github.com/Thornbots/sentry_localization/pull/69)).
+- **RECOVERY-kill — sentry_localization — pending:** Parked, `sudo pkill -KILL -x` each of `rf2o_laser_odom`,
+  `passthrough_odo`, `ekf_input_publi`, `map_pose_publis`, `ekf_node` and `localization_ba`. Each should restart in about
+  2 s, with `/localization/map_odom` valid again within about 10 s and unchanged. Drive 2 m and repeat the last two;
+  note the age in `AMCL restarted: resuming at` (10 s limit; up to 8.2 s off-robot)
+  ([localization #70](https://github.com/Thornbots/sentry_localization/pull/70), [#71](https://github.com/Thornbots/sentry_localization/pull/71)).
 - **DISPLACED-restart — sentry_localization — pending:** Assign a team, let it start, drive 2 m and restart
   `thornbots`. CV must stay up with `NAVIGATION UNAVAILABLE` logged; back at the start, navigation should resume
   ([localization #65](https://github.com/Thornbots/sentry_localization/pull/65)).
@@ -145,6 +153,9 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **ROUTE-restart — nav_pkg / thornbots_pkg — pending:** Kill `waypoint_nav` on the doorway leg. It should return in
+  about 2 s and its next target should be 2, not 0 ([nav_pkg #15](https://github.com/Thornbots/nav_pkg/pull/15),
+  [thornbots_pkg #123](https://github.com/Thornbots/thornbots_pkg/pull/123)).
 - **NODE-respawn — thornbots_pkg — pending:** Parked, run `sudo pkill -KILL -x dji_serial_brid`: POSE should
   return in about 2 s. Repeat with `mcb_relay` and `target_tracker`. Kill one again and run
   `systemctl stop thornbots` within 2 s: it must stay stopped with no failure ([thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).

@@ -40,7 +40,7 @@ a dated release section when promoting the workspace to main.
 
 - **Real-robot behavior:** a crashed serial bridge, relay, targeting or TF
   node restarts by itself after 2 s, at most 100 times, while the rest keeps
-  running. `waypoint_nav` and `mmm` stay dead on purpose
+  running. `mmm` stays dead on purpose
   ([Node failures](thornbots_pkg/README.md#node-failures),
   [thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).
 
