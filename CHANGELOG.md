@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The Starting Zone doorway is documented as 0.915 m, not 0.745 m; the route
+  is unchanged ([nav_pkg #16](https://github.com/Thornbots/nav_pkg/pull/16),
+  [MCBV3 #176](https://github.com/Thornbots/MCBV3/pull/176)).
+
 - The Mac container's build command includes everything the sim launches need
   ([common #34](https://github.com/Thornbots/isaac_ros_common/pull/34)).
 
