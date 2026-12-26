@@ -12,6 +12,16 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** a crashed EKF, AMCL or odometry node restarts in
+  place and continues from the current position, or navigation is reported
+  unavailable. An EKF exit no longer ends the launch, and a late POSE or `/odom`
+  delays navigation instead of stopping the stack. At every start, scan position
+  now continues from the running navigation pose instead of the team start. Needs
+  the [restart checks](docs/ROBOT_TESTS.md#parked-localization)
+  ([Node failures](sentry_localization/README.md#node-failures),
+  [localization #69](https://github.com/Thornbots/sentry_localization/pull/69), [localization #70](https://github.com/Thornbots/sentry_localization/pull/70),
+  [localization #71](https://github.com/Thornbots/sentry_localization/pull/71)).
+
 - **Rebuild robot USB sticks and check robot passwords:** a stick built with
   macOS's system `openssl` created a sudo user with an empty password. On each
   robot, `sudo passwd -S "$USER"` must show `P`, not `NP`. The builder and the
