@@ -12,6 +12,10 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** a crashed `waypoint_nav` restarts after 2 s on the
+  `pipes` route and rejoins it. The `square` route still stays dead
+  ([Node failures](thornbots_pkg/README.md#node-failures), [thornbots_pkg #123](https://github.com/Thornbots/thornbots_pkg/pull/123)).
+
 - **Real-robot behavior:** a crashed EKF, AMCL or odometry node restarts in
   place and continues from the current position, or navigation is reported
   unavailable. An EKF exit no longer ends the launch, and a late POSE or `/odom`
