@@ -436,6 +436,24 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Sim suites score the firmware you ask for, and refuse arguments they cannot
+  honour, such as `target_speed` ([sim #175](https://github.com/Thornbots/sim/pull/175), [sim #176](https://github.com/Thornbots/sim/pull/176)).
+
+- The drift suites score map pose against ground truth and fail when AMCL
+  stalls. `jerk_with_motion` used to pass any correction of at most 0.4 m and now
+  fails in most AMCL runs. `backend:=none` compares poses in one frame
+  ([sim #177](https://github.com/Thornbots/sim/pull/177), [sim #178](https://github.com/Thornbots/sim/pull/178)).
+
+- `mcb_parked` fails when the robot keeps firing after its target disappears,
+  and low-hit reports name a cause from measured fields ([sim #180](https://github.com/Thornbots/sim/pull/180), [sim #181](https://github.com/Thornbots/sim/pull/181)).
+
+- Drift runs with `restart_sim:=true` keep every stack's log, so an unclean
+  shutdown in an early scenario fails the run ([sim #182](https://github.com/Thornbots/sim/pull/182)).
+
+- Fix target spin with a partial `speeds:=`, the Spooky Scrim spawn, a Gazebo
+  shutdown crash and five README errors ([sim #179](https://github.com/Thornbots/sim/pull/179), [sim #183](https://github.com/Thornbots/sim/pull/183), [sim #185](https://github.com/Thornbots/sim/pull/185),
+  [sim #184](https://github.com/Thornbots/sim/pull/184)).
+
 - `test_cv_target_emulator` no longer fails at random, which could block the
   nightly image. The simulated camera placed its first target sample with a
   chassis pose from a later moment ([sim #186](https://github.com/Thornbots/sim/pull/186)).
