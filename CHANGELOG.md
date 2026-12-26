@@ -417,6 +417,26 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The image estimation bench works again. It stopped at its first frame after
+  `roi_depth_node` began requiring both extrinsics ([sim #164](https://github.com/Thornbots/sim/pull/164)).
+
+- Lockstep runs whose path, truth or odometry never arrives fail after 60 s
+  instead of scoring substitute data ([sim #170](https://github.com/Thornbots/sim/pull/170)).
+
+- Gazebo keeps running when the UART bridge stops reading or a referee
+  parameter is out of range, and reports a firmware exit instead of dying
+  silently ([sim #166](https://github.com/Thornbots/sim/pull/166), [sim #167](https://github.com/Thornbots/sim/pull/167), [sim #168](https://github.com/Thornbots/sim/pull/168)).
+
+- The no-MCB aim bench uses the sentry's 10 mm / 60 ms chase jump hold
+  ([sim #173](https://github.com/Thornbots/sim/pull/173)).
+
+- `estimation_limits --keep` keeps every existing cell, and fails if it finds
+  none ([sim #165](https://github.com/Thornbots/sim/pull/165)).
+
+- Fix `trigger_jerk` odometry after a failed teleport, `cv_target_emulator`
+  heading while spinning, and an `OpponentMover` teardown crash ([sim #171](https://github.com/Thornbots/sim/pull/171),
+  [sim #172](https://github.com/Thornbots/sim/pull/172), [sim #169](https://github.com/Thornbots/sim/pull/169)).
+
 - The agent container lock is a kernel lock, so two tasks can't both hold it and
   a killed owner can't block others. Checkouts with the old script don't share
   it. `agent_container.sh clean` also removes stopped agent containers and their
