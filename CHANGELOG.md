@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `test_cv_target_emulator` no longer fails at random, which could block the
+  nightly image. The simulated camera placed its first target sample with a
+  chassis pose from a later moment ([sim #186](https://github.com/Thornbots/sim/pull/186)).
+
 - The simulation clock starts only once the EKF's tick timer exists, which
   fixes a rarer `lockstep timeout: ekf at 0.035 s` startup stall
   ([sim #174](https://github.com/Thornbots/sim/pull/174)).
