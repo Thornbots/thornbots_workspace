@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Hosted `mcb_drive` no longer stalls at startup on a loaded host when AMCL
+  answers the first scan before its reader has connected, which could block the
+  nightly robot image. Simulation only ([sentry_localization #73](https://github.com/Thornbots/sentry_localization/pull/73)).
+
 - The `map_pose_publisher` test no longer fails at random when ROS discovery is
   slow, which could block the nightly image
   ([sentry_localization #72](https://github.com/Thornbots/sentry_localization/pull/72)).
