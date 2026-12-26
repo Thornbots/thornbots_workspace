@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry), check the tilt axes before you reflash the
+  MCB:** chicken mode is on. The barrel holds its world pitch while the chassis
+  tilts, by up to 5°, and sits about 1° higher for the same command, so re-check
+  aim. Not yet run on a robot: do the
+  [base tilt checks](docs/ROBOT_TESTS.md#consolidated-hardware-checks) first. To
+  turn it off, set `PITCH_HOLDS_WORLD` to `false` and reflash
+  ([Base tilt](firmware/MCBV3/README.md#base-tilt), [MCBV3 #179](https://github.com/Thornbots/MCBV3/pull/179)).
+
 - **Real-robot behavior (sentry), reflash the MCB:** new yaw gains and motor-side
   damping should stop the 7–11 Hz head shake. In the control sim the worst shake
   drops from 1.11° to 0.19°, and a sawtooth spin reset moves yaw about 1° more.
@@ -441,6 +449,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- `mcb_chicken_suite` requires chicken mode to hold the barrel within 1.2° on a
+  ±4° chassis tilt ([sim #188](https://github.com/Thornbots/sim/pull/188)).
 
 - MCBV3 CI checks sentry gimbal stability and tracking in a control sim that
   runs the real controllers ([MCBV3 #177](https://github.com/Thornbots/MCBV3/pull/177)).
