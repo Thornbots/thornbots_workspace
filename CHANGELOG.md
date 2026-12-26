@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The `map_pose_publisher` test no longer fails at random when ROS discovery is
+  slow, which could block the nightly image
+  ([sentry_localization #72](https://github.com/Thornbots/sentry_localization/pull/72)).
+
 - The Starting Zone doorway is documented as 0.915 m, not 0.745 m; the route
   is unchanged ([nav_pkg #16](https://github.com/Thornbots/nav_pkg/pull/16),
   [MCBV3 #176](https://github.com/Thornbots/MCBV3/pull/176)).
