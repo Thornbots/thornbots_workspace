@@ -153,6 +153,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **YAW-play — firmware — pending:** Motors off, hold the chassis still and rock the sentry head by hand. Record how
+  far it turns freely. The control sim assumes 0.7–3°; outside that, refit it ([MCBV3 #177](https://github.com/Thornbots/MCBV3/pull/177)).
+- **YAW-shake — firmware — pending:** After flashing, record 60 s of patrol with a full and a light hopper: 5–15 Hz
+  yaw RMS in POSE must be under 0.3°. Watch a 90° slew and a spin start for overshoot or new buzzing
+  ([MCBV3 #178](https://github.com/Thornbots/MCBV3/pull/178)).
 - **ROUTE-restart — nav_pkg / thornbots_pkg — pending:** Kill `waypoint_nav` on the doorway leg. It should return in
   about 2 s and its next target should be 2, not 0 ([nav_pkg #15](https://github.com/Thornbots/nav_pkg/pull/15),
   [thornbots_pkg #123](https://github.com/Thornbots/thornbots_pkg/pull/123)).
