@@ -12,6 +12,20 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior:** a crashed `waypoint_nav` restarts after 2 s on the
+  `pipes` route and rejoins it. The `square` route still stays dead
+  ([Node failures](thornbots_pkg/README.md#node-failures), [thornbots_pkg #123](https://github.com/Thornbots/thornbots_pkg/pull/123)).
+
+- **Real-robot behavior:** a crashed EKF, AMCL or odometry node restarts in
+  place and continues from the current position, or navigation is reported
+  unavailable. An EKF exit no longer ends the launch, and a late POSE or `/odom`
+  delays navigation instead of stopping the stack. At every start, scan position
+  now continues from the running navigation pose instead of the team start. Needs
+  the [restart checks](docs/ROBOT_TESTS.md#parked-localization)
+  ([Node failures](sentry_localization/README.md#node-failures),
+  [localization #69](https://github.com/Thornbots/sentry_localization/pull/69), [localization #70](https://github.com/Thornbots/sentry_localization/pull/70),
+  [localization #71](https://github.com/Thornbots/sentry_localization/pull/71)).
+
 - **Rebuild robot USB sticks and check robot passwords:** a stick built with
   macOS's system `openssl` created a sudo user with an empty password. On each
   robot, `sudo passwd -S "$USER"` must show `P`, not `NP`. The builder and the
@@ -26,7 +40,7 @@ a dated release section when promoting the workspace to main.
 
 - **Real-robot behavior:** a crashed serial bridge, relay, targeting or TF
   node restarts by itself after 2 s, at most 100 times, while the rest keeps
-  running. `waypoint_nav` and `mmm` stay dead on purpose
+  running. `mmm` stays dead on purpose
   ([Node failures](thornbots_pkg/README.md#node-failures),
   [thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).
 
@@ -345,6 +359,11 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- `waypoint_nav` started mid-game joins the route where the robot is, and sends
+  no NAV_GOAL while it is off the route
+  ([Restarting mid-game](nav_pkg/README.md#restarting-mid-game),
+  [nav_pkg #15](https://github.com/Thornbots/nav_pkg/pull/15)).
 
 - Whole-number `CENTER_WEIGHT` and `PRIORITY_CLASS_BONUS` no longer crash
   `target_selector` ([thornbots_pkg #118](https://github.com/Thornbots/thornbots_pkg/pull/118)).
