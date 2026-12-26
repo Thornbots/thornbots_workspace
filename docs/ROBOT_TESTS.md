@@ -236,7 +236,7 @@ UART/camera delay on the robot before selecting physical latency compensation.
   [Range rationale](../sentry_localization/README.md#configslamyaml).
 - **T23 (continued):** Observe a real referee-triggered hit turn and verify head-idle rf2o steps near the measured
   0.7 mm still-head baseline. Measure detection range and time-to-first-detection; do not enable stage 4 from sim
-  alone. Depends on S2-foundation and software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.html#design).
+  alone. Depends on software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.html#design).
 - **MMM-field — bringup / localization / startup:** Run through `operator_workflow`, which relaunches with
   `localization_mode:=mapping`. On a normal amcl boot, check that a controller-started MMM is refused and the MCB
   ends in Done ([consequence](../thornbots_pkg/README.md#mcb-mapping-machine); intended, kept behavior).
