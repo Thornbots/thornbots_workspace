@@ -50,13 +50,13 @@ in each implementation commit; these historical measurements do not establish cu
 | An ally | `mcb_match` has one blue ghost, routed from blue spawn and firing at red panels. The selector drops its blue detections; first-impact scoring detects unintended intersections | Zero firmware shots intersecting the ally; intermittent failures remain |
 | Detector stand-in | `detector_standin` (`sim/src/detector_standin.cpp`) publishes `/cv/panel_detections` for every stage with no camera, in `roi_depth_node`'s place (the user, 2026-10-05) | Every 60 Hz sim tick: each panel on every other robot that faces the camera (the 145 deg exposure cone) and lands in the D435's image, its true centre and corners in `camera`, class by team (blue 0-3, red 4-7). Ray noise is a parameter, off by default. Occlusion by the field and other robots: not done (the depth check went with the camera) |
 | MCB emulator | Every stage and `mcb.launch.py` run checked-out MCBV3 on a pty inside each gz physics step. The parked stage and MCB launch optionally execute the normal board ELF in [Renode](../sim/README.md#type-c-board-execution-with-renode) | The owner documents peripheral/timing and plant limits. POSE/REF_SYS, CV_TARGET, RELOCALIZE and motor control come from the firmware; rebuild after firmware edits |
-| Driving | `mcb_drive`/`mcb_match` select firmware auto-drive through DBUS; ghosts own their routes. The board ELF defaults to Renode with CAN motor feedback/forces and AMCL/rf2o/EKF active. [Design](../sim/README.md#driving-and-combat-diagnostics-mcb_drive) | [Acceptance evidence](../sim/docs/mcb-auto-drive-2026-10-12.md); navigation publisher is later work |
+| Driving | `mcb_drive`/`mcb_match` select firmware auto-drive through DBUS; ghosts own their routes. The board ELF defaults to Renode with CAN motor feedback/forces and AMCL/rf2o/EKF active. [Design](../sim/README.md#driving-and-combat-diagnostics-mcb_drive) | [Acceptance evidence](../sim/docs/mcb-auto-drive-2026-10-12.md); [`waypoint_nav`](../nav_pkg/README.md) publishes its goals |
 | Referee emulator | `mcb_match` tracks 400 HP per robot, 20 HP per hit. HP, team, stage, time and hurt panel enter the physical referee parser; HP and team are checked on returning UART `REF_SYS` | Verify `delta_angle_got_hit_in`; heat, ammo and respawn are not modeled |
-| Shots | `mcb_match` advances ballistic 25 m/s shots from truth muzzles. The first field, chassis hull or canted panel impact absorbs the shot. Damage needs >12 m/s relative normal speed, the exposure cone and 50 ms per-panel dead time | Non-chassis appendage blockers and detector occlusion remain unmodeled |
+| Shots | `mcb_match` advances ballistic 22 m/s shots from truth muzzles. The first field, chassis hull or canted panel impact absorbs the shot. Damage needs >12 m/s relative normal speed, the exposure cone and 50 ms per-panel dead time | Non-chassis appendage blockers and detector occlusion remain unmodeled |
 
-Driving comes from sim for now. `NAV_GOAL` goals have no publisher in this
-workspace, and navigation comes after the Midwest competition. Once a
-planner exists, a later stage hands the route to it over `NAV_GOAL`.
+The E2E launch starts `thornbots_nav`'s
+[`waypoint_nav`](../nav_pkg/README.md), which publishes `NAV_GOAL`; in
+`mcb_drive` and `mcb_match` the firmware's auto-drive follows it.
 
 Opponents run a truth-fed aimer, not a copy of our stack, because two full
 stacks don't fit the compute budget. A red-against-blue run with two real
@@ -91,21 +91,9 @@ All three stages run on nightly. Commands and model limits are in
 [sim's README](../sim/README.md#driving-and-combat-diagnostics-mcb_drive);
 current results and open work are in [ROADMAP track A](ROADMAP.md#a-the-match-test).
 
-The bridge provides an optional [verified capture metadata and publication acknowledgment
-interface](../ros2_dji_serial_bridge/README.md#simulation-capture-metadata). The experimental
-[simulator producer and delivery gate](../sim/README.md#coordinated-uart-fixtures)
-have dedicated plugin/bridge diagnostic coverage; scored integration remains open.
-The detector has an independent opt-in [epoch-zero readiness and consumption
-interface](../sim/README.md#launch-sim-by-hand). The opponent can independently
-confirm paused-world spawn readiness, and an opt-in [strict startup barrier](../sim/README.md#lockstep-startup)
-waits for epoch-zero readiness before releasing physics. The aim publisher can
-also acknowledge [epoch-zero timer initialization](../thornbots_pkg/README.md#point_to_cv_target).
-The opt-in E2E diagnostic now coordinates those timer and scene readiness
-signals before releasing physics in all three stages; driving and match spawn
-every ghost at its scenario t=0 pose. [Startup evidence](../sim/docs/e2e-epoch-zero-2026-11-04.md)
-records its scope. Selector, relay, translator and TF first-data consumption
-gates still need integration and repeatability checks before scored T17 runs;
-the aim timer is not a lockstep chain, so its phase can slip 1 ms.
+Coordinated runs bring the stack up at sim epoch zero and hold every
+Jetson-side producer of a UART frame in lockstep. T17 was accepted with those
+chains on 2026-11-07; see the [lockstep plan](E2E_LOCKSTEP_PLAN.md).
 
 ### Scoring
 
