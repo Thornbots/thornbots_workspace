@@ -245,9 +245,13 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **Base tilt — firmware / aim:** With gimbal motors off, tip the sentry chassis a few degrees toward the barrel and
   back. POSE `head_pitch` must change by about the barrel's world tilt (down positive) and return to the encoder
   value within a few seconds; tipping sideways must not change it. Otherwise `IMU_BARREL_FORWARD`/`PITCH_UP_SIGN`
-  do not match the board mount. Sentry chicken mode is off: its loop shook the head at about 9 Hz on 2026-12-13.
-  Re-enabling it ([MCBV3 #162](https://github.com/Thornbots/MCBV3/issues/162)) needs these axes, then a held aim
-  with motors on that holds world pitch while the chassis is tipped, and no 5–15 Hz shake in POSE `head_pitch`. On infantry and hero, POSE `head_pitch` is now encoder plus IMU
+  do not match the board mount: set `PITCH_HOLDS_WORLD` to `false` before running the sentry.
+  Chicken mode is on ([MCBV3 #179](https://github.com/Thornbots/MCBV3/pull/179)) but untested on a robot; the old loop shook the head at about 9 Hz on 2026-12-13. Next:
+  (1) motors off, turn the head 90° and back three times: from the third turn, `head_pitch` moves under 1°.
+  (2) Motors on, rock the chassis by hand: the barrel holds within 1–2° and stops moving within 1 s of letting go.
+  (3) 60 s of patrol, full and light hopper: 5–15 Hz `head_pitch` RMS under 0.28°.
+  (4) Shoot at 2, 4 and 6 m and re-check aim; the barrel sits about 1° higher than before.
+  On infantry and hero, POSE `head_pitch` is now encoder plus IMU
   roll: with the head level it must read about 0, and tipping the chassis must not move the camera TF off a static
   target. [Base tilt](../firmware/MCBV3/README.md#base-tilt).
 - **LIDAR-mount — bringup / localization:** Revalidate the restored upright mount translation and yaw with a head-turn fit, nose-up/down self-filter
