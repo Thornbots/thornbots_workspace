@@ -417,6 +417,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The `room_check` test no longer fails when another package's test publishes
+  detector frames at the same time, which failed several CI runs
+  ([thornbots_pkg #122](https://github.com/Thornbots/thornbots_pkg/pull/122)).
+
 - The image estimation bench works again. It stopped at its first frame after
   `roi_depth_node` began requiring both extrinsics ([sim #164](https://github.com/Thornbots/sim/pull/164)).
 
