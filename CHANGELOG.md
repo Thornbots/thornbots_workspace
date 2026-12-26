@@ -12,6 +12,12 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry), reflash the MCB:** new yaw gains and motor-side
+  damping should stop the 7–11 Hz head shake. In the control sim the worst shake
+  drops from 1.11° to 0.19°, and a sawtooth spin reset moves yaw about 1° more.
+  Not yet run on a robot: needs the [YAW-shake check](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([Control sim](firmware/MCBV3/README.md#control-sim), [MCBV3 #178](https://github.com/Thornbots/MCBV3/pull/178)).
+
 - **Real-robot behavior:** a crashed `waypoint_nav` restarts after 2 s on the
   `pipes` route and rejoins it. The `square` route still stays dead
   ([Node failures](thornbots_pkg/README.md#node-failures), [thornbots_pkg #123](https://github.com/Thornbots/thornbots_pkg/pull/123)).
@@ -435,6 +441,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- MCBV3 CI checks sentry gimbal stability and tracking in a control sim that
+  runs the real controllers ([MCBV3 #177](https://github.com/Thornbots/MCBV3/pull/177)).
 
 - Sim suites score the firmware you ask for, and refuse arguments they cannot
   honour, such as `target_speed` ([sim #175](https://github.com/Thornbots/sim/pull/175), [sim #176](https://github.com/Thornbots/sim/pull/176)).
