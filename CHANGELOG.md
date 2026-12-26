@@ -356,6 +356,11 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `waypoint_nav` started mid-game joins the route where the robot is, and sends
+  no NAV_GOAL while it is off the route
+  ([Restarting mid-game](nav_pkg/README.md#restarting-mid-game),
+  [nav_pkg #15](https://github.com/Thornbots/nav_pkg/pull/15)).
+
 - Whole-number `CENTER_WEIGHT` and `PRIORITY_CLASS_BONUS` no longer crash
   `target_selector` ([thornbots_pkg #118](https://github.com/Thornbots/thornbots_pkg/pull/118)).
 
