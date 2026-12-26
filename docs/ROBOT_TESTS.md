@@ -170,9 +170,14 @@ UART/camera delay on the robot before selecting physical latency compensation.
   clock step.
 
 - **T38 — robots — open:** All four Orins run JetPack 7.2.1/Jazzy; none has passed robot acceptance. On each: check
-  `ttyTHS1` (stop `thornbots` and disconnect the MCB before a UART loopback), the RPLIDAR (`/host-dev/rplidar`, the udev symlink) and the RealSense at USB 3; rebuild `yolo11s_fp16.plan`
-  (standard's built 2026-10-26); measure 60 fps camera, YOLO FPS and camera-to-`TargetState` latency in the
-  [full pipeline](../realsense-yolov8-nitros-bridge/README.md#full-robot-pipeline); re-measure the Fast DDS invariants
+  `ttyTHS1` (stop `thornbots` and disconnect the MCB before a UART loopback), the RPLIDAR (`/host-dev/rplidar`, the udev symlink) and the RealSense at USB 3;
+  [rebuild the engine](../realsense-yolov8-nitros-bridge/README.md#full-robot-pipeline) that `ENGINE_REL_PATH` in
+  `/etc/thornbots/launch.env` names. Then stop the service, run the manual
+  [full pipeline](../realsense-yolov8-nitros-bridge/README.md#full-robot-pipeline) with that file's model, size and
+  decoder, check the launch log's `network:` line against it, and measure camera FPS (60), YOLO FPS and
+  camera-to-`TargetState` latency with a tracked
+  panel in view, using
+  [`room_check -p camera:=true`](../thornbots_pkg/README.md#parked-room-health-check); re-measure the Fast DDS invariants
   (Fast DDS 2.14). Standard's reflash launch hold was
   removed 2026-10-26; `thornbots` starts at boot there too.
 - **T21 — localization / startup — pending:** Collect maps/logs/bags from five-minute real-floor runs, including T27
@@ -236,7 +241,7 @@ UART/camera delay on the robot before selecting physical latency compensation.
   [Range rationale](../sentry_localization/README.md#configslamyaml).
 - **T23 (continued):** Observe a real referee-triggered hit turn and verify head-idle rf2o steps near the measured
   0.7 mm still-head baseline. Measure detection range and time-to-first-detection; do not enable stage 4 from sim
-  alone. Depends on S2-foundation and software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.html#design).
+  alone. Depends on software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.html#design).
 - **MMM-field — bringup / localization / startup:** Run through `operator_workflow`, which relaunches with
   `localization_mode:=mapping`. On a normal amcl boot, check that a controller-started MMM is refused and the MCB
   ends in Done ([consequence](../thornbots_pkg/README.md#mcb-mapping-machine); intended, kept behavior).

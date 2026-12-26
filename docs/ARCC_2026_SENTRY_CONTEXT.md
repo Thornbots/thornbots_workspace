@@ -90,7 +90,7 @@ remaining in Setup robots must be powered up or removed. After Setup, place the
 Sentry remote in the designated area. A 15-second referee initialization
 follows, then a 5-second countdown, then Battle; the game ends at timeout or
 on a winning condition. Timeouts can pause Setup. These are **2027 event rules**;
-they do not change the current simulator's 2026 field or behavior. Referee
+sim's [default world](../sim/README.md#the-world-frame) is their Season 2 3v3 field. Referee
 message semantics are maintained in the [wire protocol](../ros2_dji_serial_bridge/UART_PROTOCOL.md).
 
 The 1v1 field drawing (E27 Fig 4-3) gives 1000 × 1000 mm corner Starting

@@ -27,8 +27,8 @@ landed.
 
 ## Tracks, in order of work
 
-Order (2026-11-05): R, then the remaining software items. Administration is
-independent. Navigation waits until after the Midwest competition.
+Order (2026-11-05): R, then the remaining software items. Navigation waits
+until after the Midwest competition.
 
 <a id="localization-policy"></a>
 <a id="h-slam-at-amcls-level"></a>
@@ -77,24 +77,6 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 
 ## Consolidated commitments
 
-### Dependencies and ownership
-
-- **S2-foundation — dependency owned elsewhere, not done:** [Season 2 implementation thread](t3-thread://v1/bd016d36-d212-4073-bd22-d12edd55a1b3)
-  owns parked acquisition/idle-look integration, simulated pitch encoder conversion/regression, continuous-feed
-  shot-counter/chamber-crossing timing, moving-obstacle spawn/clearance, `parked_push` scan liveness and map-save
-  backend readiness/discovery. Dependencies: [sim #63](https://github.com/Thornbots/sim/pull/63),
-  [localization #35](https://github.com/Thornbots/sentry_localization/pull/35),
-  [bringup #52](https://github.com/Thornbots/thornbots_pkg/pull/52),
-  [firmware #131](https://github.com/Thornbots/MCBV3/pull/131), then workspace integration and accepted tests.
-  Owner checkpoint (2026-11-03 02:14 UTC): finite drift 10/10 plus native passes, including moving-obstacle
-  drift 0.1824 < 0.4 and parked push; drive 1/1 and match 1/1 plus native passes. Parked has six passes and
-  six moving failures; stationary is 281/281. Earlier corrected moving shots were 12/158 (<10% floor), not a pass.
-  These are checkpoints, not final acceptance or merged foundations. The owner retains the uncompiled/untested
-  plant correction: authoritative SENTRY indexer output shaft uses CURRENT_MAX 10 A, KT 0.3125 Nm/A,
-  J 0.004 kg m², gear 36 and 1000 counts A, rather than the sim M3508 rotor/C620 819.2 model.
-  Do not duplicate its fixes or campaigns. Bringup #53 is on hold until #52 lands;
-  independent review must check equivalence before superseding it and rebasing workspace #159.
-
 <a id="additional-mini-work"></a>
 
 ### Additional Mini work
@@ -122,16 +104,10 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 
 - **RULES-S2 — firmware / sim — unassigned:** Act on the [chassis power audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03):
   SENTRY's 3v3 startup limit is 100 W against E27's 80 W, there is no Tournament (120 W) mode, and the sim MCB
-  sends a fixed 240 W. Geometry is transcribed in [season2-geometry](rules/season2-geometry.md); using it in sim
-  belongs to S2-foundation. Still unpublished, so re-check when ARC publishes: Season 2 Site Manual, dot-matrix
+  sends a fixed 240 W. Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
+  [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
+  publishes: Season 2 Site Manual, dot-matrix
   armor style and dimensions (BS27 §2.1.4), zig-zag pole details (E27 §3.2.4.4).
-
-## Later: deferred
-
-- **T35 — MCBV3 — deferred:** Leave branches as they are for now. Later, an admin makes `main` the default branch
-  (it already contains all of `newMain`; nothing references `newMain`), then deletes `newMain`.
-  [Repository](https://github.com/Thornbots/MCBV3), [branch policy](../AGENTS.md#branches).
-
 
 <a id="later-needs-a-robot"></a>
 

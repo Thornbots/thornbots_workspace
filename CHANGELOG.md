@@ -417,6 +417,13 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The Starting Zone doorway is documented as 0.915 m, not 0.745 m; the route
+  is unchanged ([nav_pkg #16](https://github.com/Thornbots/nav_pkg/pull/16),
+  [MCBV3 #176](https://github.com/Thornbots/MCBV3/pull/176)).
+
+- The Mac container's build command includes everything the sim launches need
+  ([common #34](https://github.com/Thornbots/isaac_ros_common/pull/34)).
+
 - The `room_check` test no longer fails when another package's test publishes
   detector frames at the same time, which failed several CI runs
   ([thornbots_pkg #122](https://github.com/Thornbots/thornbots_pkg/pull/122)).
@@ -672,6 +679,9 @@ a dated release section when promoting the workspace to main.
   [nav #8](https://github.com/Thornbots/nav_pkg/pull/8)).
 - Update the quality-check Python dependencies; all workspace repositories
   retain their existing lint baselines.
+- Robot acceptance T38 now rebuilds and measures the engine `launch.env` boots,
+  not the retired yolo11s model, and the bridge's manual command matches it
+  ([workspace #305](https://github.com/Thornbots/thornbots_workspace/issues/305)).
 
 ## 2026-11-20
 
