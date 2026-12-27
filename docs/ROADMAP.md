@@ -17,13 +17,14 @@ landed.
 
 ## Short todos
 
-- **T29 — workspace / common — publication and shipping validation open:** The coordinated fix passed
-  image publication, package tests and the offline overlay gate on its draft branch, and the Mini
-  emergency local image build passed. Validate publication on integrated `nightly` after the package
-  and workspace changes land; validate Mac shipping to a nonrobot destination and laptop shipping
-  with external nonrobot capacity. Equipped-robot startup is separately tracked in
-  [ROBOT_TESTS](ROBOT_TESTS.md#robot-image-workflow).
-  [Evidence](investigations/robot-publication-2026-11-11.html).
+- **T29 — workspace / common — shipping validation open:**
+  - Mac: ship the full robot image to a nonrobot destination. The script's shipping step has only
+    run with a small arm64 stand-in; the Mini lacked disk room for a throwaway full copy. Needs a
+    named arm64 nonrobot Docker host, or enough free disk on the Mini for a second copy.
+  - Laptop: ship from `archlinux` to an external nonrobot destination. Needs that machine named,
+    with SSH access from `archlinux` and room for the image.
+  - Equipped-robot startup is tracked in [ROBOT_TESTS](ROBOT_TESTS.md#robot-image-workflow).
+    [Earlier evidence](investigations/robot-publication-2026-11-11.html).
 
 ## Tracks, in order of work
 
