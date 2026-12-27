@@ -22,6 +22,11 @@ and the linked package procedures before running hardware.
   the workspace clone. The next boot should clone again, then pull the image and build the overlay. After copying
   the model and running `sudo systemctl start robot-firstboot`, `thornbots` should start; `sudo passwd -S "$USER"`
   must show `P` ([common #29](https://github.com/Thornbots/isaac_ros_common/pull/29), [common #30](https://github.com/Thornbots/isaac_ros_common/pull/30), [common #31](https://github.com/Thornbots/isaac_ros_common/pull/31)).
+- **COMMON-mounts — isaac_ros_common — pending:** After the
+  [host mount change](../isaac_ros_common/docker/README.md#host-mounts-on-a-robot), stop `thornbots` and start a new
+  `isaac-ros activate` container. `docker inspect -f '{{range .Mounts}}{{println .Source}}{{end}}' isaac_ros_jazzy_container`
+  must list none of the six home paths. Exit it, start `thornbots` and confirm the stack comes up
+  ([common #35](https://github.com/Thornbots/isaac_ros_common/pull/35)).
 - **T29 — startup / common — hardware acceptance:** Registry bases plus offline source overlays are the supported
   [workflow](../isaac_ros_common/docker/README.md#building-the-robots-image); local image builds/shipping remain emergency fallback.
   Remaining: restart a fully equipped robot on the overlay and confirm a working `thornbots` stack; the dev board

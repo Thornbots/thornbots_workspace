@@ -98,9 +98,6 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   loopback filler-participant success is insufficient. Requires a second nonrobot host, outside Mini-only scope.
   Remote DDS is off by default now: run both machines with `THORNBOTS_REMOTE_DDS=true` (agent container: `up -T`).
   [Evidence boundary](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
-- **COMMON-mounts — common — decision open:** Decide whether robot `.isaac_ros_dev-dockerargs` should be empty rather
-  than mounting host configuration/credential directories. Inspect configuration paths only; this task never authorizes
-  credential reads. Test the chosen mount contract without reading secrets. [Owner](../isaac_ros_common/AGENTS.md#scope).
 <a id="issues-found"></a>
 
 - **RULES-S2 — firmware / sim — unassigned:** Act on the [chassis power audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03):

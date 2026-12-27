@@ -12,6 +12,12 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Robot setup:** `isaac-ros activate` on a robot no longer mounts `~/.ssh`,
+  `~/.aws`, `~/.cache`, `~/.config`, `~/.gitconfig` or `~/.bash_history`, so run
+  Git on the host. The boot service never mounted them. Existing robots need the
+  [README commands](isaac_ros_common/docker/README.md#host-mounts-on-a-robot) or
+  a setup re-run ([common #35](https://github.com/Thornbots/isaac_ros_common/pull/35)).
+
 - **Real-robot behavior (sentry), reflash and power-cycle the MCB:** odometry pod
   reads get 400 ms to finish before `I2C2` is reset, instead of 10 ms. Healthy
   sentry reads take about 260 ms, so the old limit likely aborted every one and
