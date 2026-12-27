@@ -477,6 +477,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `auto.launch.py` takes `detection_producer:=external|camera`; `camera` also
+  starts the RealSense/YOLO pipeline for hand-run hardware launches. The default
+  is unchanged ([thornbots_pkg #125](https://github.com/Thornbots/thornbots_pkg/pull/125)).
+
 - Remote DDS is verified between two real machines over Tailscale for messages up
   to 8 kB. Reliable messages of 60 kB and more can flood the link.
   `scripts/dds_link_probe.py` repeats the check

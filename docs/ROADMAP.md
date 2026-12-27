@@ -64,8 +64,8 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 
 Paused 2026-11-05 until sim/robot comparisons show where it matters: match combat floors and sim model
 (A-combat, A-model), estimation accuracy (G.1–G.3, T15, T7, T8), moving-aim floors (B-moving), suite speed
-(D-speed, which also owns the RTF gates E-launch once listed), lidar-guided aiming stages 2–4 (T23), mapping diagnostics (E-map-graph, E-map-freshness), sim/hardware
-producer selection (LAUNCH-producers), sim route checks (T40 ingress, NAV-route) and sim field integration under
+(D-speed, which also owns the RTF gates E-launch once listed), lidar-guided aiming stages 2–4 (T23), mapping diagnostics (E-map-graph, E-map-freshness),
+sim route checks (T40 ingress, NAV-route) and sim field integration under
 RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
 
 ### F. CV nodes into their own repo
