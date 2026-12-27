@@ -93,11 +93,10 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 - **PORTABILITY-WSL — common — external validation dependency:** The documented Windows/WSL2 workflow is untested
   end to end and requires an x86_64 NVIDIA GPU host. Preserve that validation commitment and prerequisite; it cannot
   be accepted from this Mini-only run and is not robot work. [Workflow](../isaac_ros_common/docker/README.md#windows-wsl2).
-- **PORTABILITY-DDS — common — external validation dependency:** Verify the supported SIMPLE/initial-peers
-  profile between two real machines over Tailscale, including node/topic discovery and delivered stamped data;
-  loopback filler-participant success is insufficient. Requires a second nonrobot host, outside Mini-only scope.
-  Remote DDS is off by default now: run both machines with `THORNBOTS_REMOTE_DDS=true` (agent container: `up -T`).
-  [Evidence boundary](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
+- **DDS-large-reliable — common — unassigned:** Reliable messages of 60 kB and more over Tailscale can set off a
+  retransmission burst (20,000 packets/s peak measured) and arrive late or not at all. Find the cause and a tested
+  profile or QoS fix. An interface whitelist and a 1200-byte `maxMessageSize` did not stop it.
+  [Measured limits](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
 - **COMMON-mounts — common — decision open:** Decide whether robot `.isaac_ros_dev-dockerargs` should be empty rather
   than mounting host configuration/credential directories. Inspect configuration paths only; this task never authorizes
   credential reads. Test the chosen mount contract without reading secrets. [Owner](../isaac_ros_common/AGENTS.md#scope).

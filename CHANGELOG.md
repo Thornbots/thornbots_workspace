@@ -450,6 +450,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Remote DDS is verified between two real machines over Tailscale for messages up
+  to 8 kB. Reliable messages of 60 kB and more can flood the link.
+  `scripts/dds_link_probe.py` repeats the check
+  ([Cross-machine ROS 2](.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale)).
+
 - `mcb_chicken_suite` requires chicken mode to hold the barrel within 1.2° on a
   ±4° chassis tilt ([sim #188](https://github.com/Thornbots/sim/pull/188)).
 
