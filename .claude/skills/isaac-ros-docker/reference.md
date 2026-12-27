@@ -296,7 +296,37 @@ the dev container:
   with `useBuiltinTransports` false.
 - With the full profile (multicast + three unreachable robot IPs), the
   `odom_stuck` drift scenario passed in 46s, the same as with no profile.
-- Two-real-machine validation remains [ROADMAP PORTABILITY-DDS](../../../docs/ROADMAP.md#additional-mini-work).
+
+**Between two real machines (2026-12-27):** two x86_64 hosts at different
+sites, `--network host`, Fast DDS 2.14.7, this profile with only its peers
+changed.
+
+- Nodes, topics and stamped messages up to 8 kB pass in both directions. One
+  side listing the other is enough, whichever side it is. A late joiner gets
+  `transient_local` data. With no peers, nothing is discovered.
+- Fast DDS advertises every interface that is up, and sends each message to
+  each address: once over Tailscale and again to the LAN address, through a
+  subnet router where one exists. That doubles the traffic; the reader drops
+  the copy.
+- While a bridged container runs, `docker0` is up and `172.17.0.1` is
+  advertised too. A peer with its own `docker0` sends that copy to itself,
+  which is harmless. No interface whitelist is needed for delivery.
+- **Keep large reliable topics off this link.** Reliable 60 kB and 300 kB
+  messages set off retransmission bursts and arrived late or not at all
+  ([DDS-large-reliable](../../../docs/ROADMAP.md#additional-mini-work)).
+
+To repeat it, run [`dds_link_probe.py`](../../../scripts/dds_link_probe.py) in a
+ROS container on each machine, with an unused domain and no robot peers:
+
+```bash
+python3 dds_link_probe.py profile fastdds_cable.xml /tmp/dds.xml --peer OTHER_TAILSCALE_IP
+export ROS_DOMAIN_ID=157 FASTRTPS_DEFAULT_PROFILES_FILE=/tmp/dds.xml
+python3 dds_link_probe.py run here there    # other machine: run there here
+```
+
+It prints counts as JSON and exits 1 if anything was undiscovered, lost or
+altered. A single lost best-effort message also counts. Compare stamps only
+after allowing for clock offset between the machines.
 
 Keep `239.255.0.1` in the list: an explicit `<initialPeersList>` replaces the
 default multicast peer, the likely cause of the 2026-07-20 postmortem below.

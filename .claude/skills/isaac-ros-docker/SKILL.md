@@ -57,8 +57,7 @@ What the script refuses or guarantees, so you do not have to:
   `thornbots-agent-guard` systemd unit, so it survives `colima stop/start`
   and every `up` re-asserts it idempotently. `-T` puts that task on its own
   bridge outside the rule and sets `THORNBOTS_REMOTE_DDS=true`, for
-  [PORTABILITY-DDS](../../../docs/ROADMAP.md#additional-mini-work)-style
-  cross-machine runs; it is refused off Colima and with `-n`. Without these,
+  [cross-machine runs](reference.md#cross-machine-ros-2-over-tailscale); it is refused off Colima and with `-n`. Without these,
   a bridged container's SPDP to the robots' Tailscale IPs ran at ~125
   packets/s per `ros2` process and filled Lima's userspace NAT until the VM
   hung (2026-11-06).
