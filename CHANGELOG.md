@@ -477,6 +477,8 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The workspace [AGENTS](AGENTS.md#isaac_ros-dev-workspace) opens by saying what the
+  project is and what its aiming and firing terms mean.
 - Remote DDS is verified between two real machines over Tailscale for messages up
   to 8 kB. Reliable messages of 60 kB and more can flood the link.
   `scripts/dds_link_probe.py` repeats the check
