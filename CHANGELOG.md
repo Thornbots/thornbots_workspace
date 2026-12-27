@@ -394,6 +394,12 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `ros2 run thornbots_pkg chain_benchmark` replays a bag, or a synthetic stream,
+  through the targeting nodes and prints callback times, latency, drops and CPU.
+  A real-bag run on the Orin is still needed
+  ([Chain benchmark](thornbots_pkg/README.md#chain-benchmark),
+  [thornbots_pkg #124](https://github.com/Thornbots/thornbots_pkg/pull/124)).
+
 - Container shells find every node of a running stack. Loopback discovery reaches
   128 participants, shells of another user skip shared memory, and the
   container's `ROS_DOMAIN_ID` is kept. Robots need a new image for plain
