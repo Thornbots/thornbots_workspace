@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry), reflash the MCB:** the chassis is capped at
+  80 W during 3v3 initialization and countdown (was 100 W), and at 80 W when the
+  referee's limit is missing, zero or over 1 s old. The Sentry Tournament follows
+  the referee's live limit. Not yet run on a robot
+  ([Chassis power limit](firmware/MCBV3/README.md#chassis-power-limit),
+  [MCBV3 #182](https://github.com/Thornbots/MCBV3/pull/182)).
+
 - **Robot setup:** `isaac-ros activate` on a robot no longer mounts `~/.ssh`,
   `~/.aws`, `~/.cache`, `~/.config`, `~/.gitconfig` or `~/.bash_history`, so run
   Git on the host. The boot service never mounted them. Existing robots need the

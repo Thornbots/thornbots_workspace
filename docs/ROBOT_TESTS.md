@@ -160,6 +160,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **RULES-S2 power — MCBV3 sentry — pending:** With the referee system connected, drive and spin in a 3v3 countdown
+  and in game. The buffer must never reach 0 J and the chassis must never be cut. Unplug the referee UART: it must
+  still drive, capped at 80 W. When a Sentry Tournament mode is available, record its game type and confirm a 120 W
+  limit ([MCBV3 #182](https://github.com/Thornbots/MCBV3/pull/182)).
 - **YAW-play — firmware — pending:** Motors off, hold the chassis still and rock the sentry head by hand. Record how
   far it turns freely. The control sim assumes 0.7–3°; outside that, refit it ([MCBV3 #177](https://github.com/Thornbots/MCBV3/pull/177)).
 - **YAW-shake — firmware — pending:** After flashing, record 60 s of patrol with a full and a light hopper: 5–15 Hz

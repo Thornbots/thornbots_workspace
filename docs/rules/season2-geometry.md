@@ -183,7 +183,10 @@ MCBV3 pinned `a16c9aae5650b038441527b3bb8972d5d15ac775`, sim pinned
 sim #63 `03ade7d170d8a4a496734bfe455327f63ab20b5a`, MCB #131
 `8125d4677e12e02397c5c90098796990fb11a565`; the drivetrain files below
 are unchanged between those MCB refs. These are observations at exact refs,
-not a claim about later foundation edits.
+not a claim about later foundation edits. The firmware rows on the 100 W
+startup limit and missing referee data were fixed by
+[MCBV3 #182](https://github.com/Thornbots/MCBV3/pull/182), 2026-12-27; current
+behavior is in [Chassis power limit](../../firmware/MCBV3/README.md#chassis-power-limit).
 
 | Source path (relative to package) | Observation / implication for owner |
 | --- | --- |
@@ -213,5 +216,5 @@ used to place the wall also require that distinction. No shared generator,
 mesh, fixture, route, controller, localization file or test is changed here.
 
 [manuals]: https://www.arc-robotics.org/participants/2027-manuals
-[e27]: https://www.arc-robotics.org/_files/ugd/6f41a3_caec30f4845b4904a45ddeb6338510ca.pdf
-[bs27]: https://www.arc-robotics.org/_files/ugd/6f41a3_dbe73f66c9cf4630bad6046b379736e5.pdf
+[e27]: https://files.arc-robotics.org/rules/2027/v1.0/2027_ARCC_Events_Manual.pdf
+[bs27]: https://files.arc-robotics.org/rules/2027/v1.0/2027_ARCC_Robot_Building_Specifications.pdf

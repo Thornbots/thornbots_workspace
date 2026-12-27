@@ -89,9 +89,9 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   [Measured limits](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
 <a id="issues-found"></a>
 
-- **RULES-S2 — firmware / sim — unassigned:** Act on the [chassis power audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03):
-  SENTRY's 3v3 startup limit is 100 W against E27's 80 W, there is no Tournament (120 W) mode, and the sim MCB
-  sends a fixed 240 W. Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
+- **RULES-S2 — sim — open:** The sim MCB sends a fixed 240 W referee limit, not the 80 W (3v3) or 120 W
+  (Tournament) that the [firmware](../firmware/MCBV3/README.md#chassis-power-limit) now follows
+  ([audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03)). Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
   publishes: Season 2 Site Manual, dot-matrix
   armor style and dimensions (BS27 §2.1.4), zig-zag pole details (E27 §3.2.4.4).
