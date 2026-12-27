@@ -288,9 +288,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T34 / T27 (continued):** Exercise actual GPU failure/recovery, real disk-pressure bag pruning (it runs only at service
   start, never mid-run) and mid-run Wi-Fi without a clock step/restart. Host pruning tests (T20 merged) do not establish hardware acceptance.
   [Startup design](../isaac-ros-startup/README.md#design-notes).
-- **E-discovery — startup / common:** After the Mini investigation, confirm attached-shell graph/topic discovery on
-  the real stack with the supported DDS profile and bag comparison. Preserve Fast DDS invariants; missing CLI nodes
-  alone are not proof of missing runtime nodes. [Mini work](ROADMAP.md#d-and-e-acceptance-details).
+- **E-discovery — common — pending:** On an image with [isaac_ros_common #38](https://github.com/Thornbots/isaac_ros_common/pull/38),
+  run `ros2 node list --no-daemon --spin-time 10` five times from `docker exec -it -u admin thornbots-runtime bash`,
+  then again with `-u root`. Every run must list every node the launches started; compare the topics with the bag.
+  [Shell discovery](../isaac_ros_common/docker/README.md#shell-discovery).
 - **T21 shots (continued):** Verify firing receipt/indexer timing and HP/heat/power gates with matching ROS/firmware
   and the current referee spec before firing. Record disconnect/reconnect controller interlocks and measured muzzle
   speed under the existing <25 m/s stand/e-stop/eye-protection requirement. [Wire](../ros2_dji_serial_bridge/UART_PROTOCOL.md).

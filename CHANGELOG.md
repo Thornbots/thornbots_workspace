@@ -387,6 +387,13 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Container shells find every node of a running stack. Loopback discovery reaches
+  128 participants, shells of another user skip shared memory, and the
+  container's `ROS_DOMAIN_ID` is kept. Robots need a new image for plain
+  `docker exec` shells; `dexec.sh` works on old ones
+  ([Shell discovery](isaac_ros_common/docker/README.md#shell-discovery),
+  [isaac_ros_common #38](https://github.com/Thornbots/isaac_ros_common/pull/38)).
+
 - `build_robot_image.sh` stops the shipping registry it started, so the Mac's
   Colima VM can stop again after a ship. A registry that was already running
   stays up ([isaac_ros_common #36](https://github.com/Thornbots/isaac_ros_common/pull/36)).

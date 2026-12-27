@@ -176,7 +176,7 @@ no-root install into `~/.local` (its header says how).
   shell's default RTPS participant profile. SIMPLE discovery plus the robots' tailscale IPs
   as unicast peers; see "Cross-machine ROS 2 over Tailscale" below. Since
   2026-11-06 the bashrc exports it only when `THORNBOTS_REMOTE_DDS` is `true`/`1`;
-  otherwise it unsets it and exports `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
+  otherwise it picks a [loopback-only profile](../../../isaac_ros_common/docker/README.md#shell-discovery).
 
 ## Manual equivalents of what `dexec.sh` does
 
@@ -270,13 +270,14 @@ you start one.)
 | peers-free XML | none | 0 (14 multicast) |
 | peers-free XML | `LOCALHOST` | 0 |
 
-So `LOCALHOST` does not suppress the peers; off means no profile plus the
-range. `LOCALHOST` also re-adds the SHM transport to a UDP-only XML (8 segments
+So `LOCALHOST` does not suppress the peers; for a launch, off means no profile
+plus the range. `LOCALHOST` also re-adds the SHM transport to a UDP-only XML (8 segments
 under `/dev/shm`, 0 without it), so the pinned UDP-only nodes use loopback-only
 `*_local.xml` twins (interface whitelist and peer `127.0.0.1`) and
 `ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT`; those interoperate with
 `LOCALHOST` participants in both directions. 14 `LOCALHOST` participants
-discovered each other at the default peer range. Turn it on with
+discovered each other at the default peer range; past participant id 31 they do
+not ([shell discovery](../../../isaac_ros_common/docker/README.md#shell-discovery)). Turn it on with
 `THORNBOTS_REMOTE_DDS=true` / `remote_dds:=true`; the history below is the
 on-state.
 

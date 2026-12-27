@@ -80,11 +80,6 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 
 ### Additional Mini work
 
-- **E-discovery — startup / common — unassigned:** Isolate attached-shell DDS missing-node discovery; compare the
-  running stack's bag and SHM mappings/ports with a freshly attached client, distinguish deleted SHM from transport
-  discovery. Mini reproduction first; physical confirmation is in ROBOT_TESTS. Acceptance: expected nodes/topics
-  remain discoverable with the supported profiles, or a documented measured cause and tested fix, without weakening
-  the stack's DDS invariants. [Mechanism](../isaac-ros-startup/README.md#design-notes).
 - **PORTABILITY-WSL — common — external validation dependency:** The documented Windows/WSL2 workflow is untested
   end to end and requires an x86_64 NVIDIA GPU host. Preserve that validation commitment and prerequisite; it cannot
   be accepted from this Mini-only run and is not robot work. [Workflow](../isaac_ros_common/docker/README.md#windows-wsl2).
