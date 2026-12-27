@@ -17,14 +17,12 @@ landed.
 
 ## Short todos
 
-- **T29 — workspace / common — shipping validation open:**
-  - Mac: ship the full robot image to a nonrobot destination. The script's shipping step has only
-    run with a small arm64 stand-in; the Mini lacked disk room for a throwaway full copy. Needs a
-    named arm64 nonrobot Docker host, or enough free disk on the Mini for a second copy.
-  - Laptop: ship from `archlinux` to an external nonrobot destination. Needs that machine named,
-    with SSH access from `archlinux` and room for the image.
-  - Equipped-robot startup is tracked in [ROBOT_TESTS](ROBOT_TESTS.md#robot-image-workflow).
-    [Earlier evidence](investigations/robot-publication-2026-11-11.html).
+- **T29 — workspace / common — Mac shipping validation open:** Ship the full robot image from the
+  Mac mini to `ts-nano-dev`, a nonrobot board that only `archlinux`'s second Tailscale network
+  reaches; from the Mini, a per-command SSH `ProxyCommand` through `archlinux` works. Needs at least
+  100 GB free on the Mini (76 GB on 2026-12-27). Equipped-robot startup is tracked in
+  [ROBOT_TESTS](ROBOT_TESTS.md#robot-image-workflow).
+  [Earlier evidence](investigations/robot-publication-2026-11-11.html).
 
 ## Tracks, in order of work
 
