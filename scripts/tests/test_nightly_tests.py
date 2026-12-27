@@ -128,6 +128,25 @@ cmd_run
                 self.assertNotEqual(rc, 0)
                 self.assertIn('invalid-status', summary)
 
+    def test_dispatch_never_records_the_previous_run(self):
+        for listed_after, expected in [(2, 'new'), (99, 'dispatched')]:
+            with self.subTest(listed_after=listed_after), tempfile.TemporaryDirectory() as tmp:
+                gh = Path(tmp) / 'gh'
+                gh.write_text(
+                    '#!/bin/bash\n'
+                    'state="$(dirname "$0")/polls"\n'
+                    'if [ "$1" = workflow ]; then echo 0 > "$state"; exit 0; fi\n'
+                    'if [ ! -f "$state" ]; then echo old; exit 0; fi\n'
+                    'n=$(($(cat "$state") + 1)); echo "$n" > "$state"\n'
+                    f'if [ "$n" -ge {listed_after} ]; then echo new; else echo old; fi\n')
+                gh.chmod(0o755)
+                out = Path(tmp) / 'summary.txt'
+                mocks = f'GH={shlex.quote(str(gh))}\nCI_REPOS=sim\nsleep() {{ :; }}\n' \
+                    f'dispatch_ci {shlex.quote(str(out))}\n'
+                subprocess.run(['/bin/bash', '-c', SOURCE + mocks], check=True, timeout=10,
+                               env=dict(os.environ, NIGHTLY_CI_ROOT=tmp))
+                self.assertEqual(out.read_text(), f'ci sim CI {expected}\n')
+
     def test_actual_inner_failure_branches_emit_the_expected_stage_set(self):
         inner = SCRIPT.with_name('nightly_tests_inside.sh').read_text()
         orchestration = inner[inner.index(': >"$EV/status.tsv"'):]

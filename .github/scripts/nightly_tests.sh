@@ -62,16 +62,29 @@ shas() { # "name sha" lines: the workspace, then each initialized submodule
     git -C "$SRC" submodule status | sed 's/^[-+U ]//' | awk '{print $2, substr($1, 1, 9)}'
 }
 
+# Newest dispatched run of a workflow on DISPATCH_REF.
+latest_run() { # repo workflow
+    "$GH" run list -R "Thornbots/$1" -w "$2" --branch "$DISPATCH_REF" -e workflow_dispatch \
+        -L 1 --json url -q '.[0].url' 2>/dev/null
+}
+
 # Dispatch GitHub CI on nightly; record URLs; never fails the run.
 dispatch_ci() { # outfile
-    local out="$1" repo wf url
+    local out="$1" repo wf url before try
     [ -x "$GH" ] || { echo "ci dispatch skipped: no gh" >>"$out"; return; }
     for repo in $CI_REPOS; do
         for wf in CI $([ "$repo" = MCBV3 ] && echo firmware.yml); do
+            # A new run takes a while to list; never record the previous one.
+            if ! before="$(latest_run "$repo" "$wf")"; then before=unknown; fi
             if "$GH" workflow run "$wf" -R "Thornbots/$repo" --ref "$DISPATCH_REF" >/dev/null 2>&1; then
-                sleep 4
-                url="$("$GH" run list -R "Thornbots/$repo" -w "$wf" --branch "$DISPATCH_REF" -e workflow_dispatch \
-                    -L 1 --json url -q '.[0].url' 2>/dev/null)"
+                url=
+                for try in 1 2 3 4 5; do
+                    [ "$before" != unknown ] || break
+                    sleep 4
+                    url="$(latest_run "$repo" "$wf")"
+                    [ "$url" = "$before" ] && url=
+                    [ -z "$url" ] || break
+                done
                 echo "ci $repo $wf ${url:-dispatched}" >>"$out"
             else
                 echo "ci $repo $wf DISPATCH-FAILED" >>"$out"
