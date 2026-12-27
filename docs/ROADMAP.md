@@ -45,11 +45,6 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
   and board gimbal/indexer response to the simulation, then rerun affected plant and combat regressions under
   existing limits. Depends on [SIM-plant-calibration](ROBOT_TESTS.md#consolidated-hardware-checks); measurement
   is physical, model implementation and regression remain software work. [Model](../sim/README.md#mcb-emulator).
-- **B-timing — bridge / thornbots_pkg — software audit open:** Verify YOLO capture-stamp propagation
-  through the tracker and latency parameters. Physical delay measurements remain in
-  [robot acceptance](ROBOT_TESTS.md#moving-aim).
-  The [CV input safety review](investigations/cv-input-safety-2026-11-27.html) covers assignment
-  withdrawal and the limits of the host checks.
 
 <a id="a-the-match-test"></a>
 <a id="a-acceptance-details"></a>

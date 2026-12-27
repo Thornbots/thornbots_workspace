@@ -497,6 +497,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Target status messages now carry the latency-corrected capture time on empty and
+  expired frames, and tests check the capture stamp from the selector to the UART.
+  No change at the default `camera_latency_s` of 0
+  ([thornbots_pkg #126](https://github.com/Thornbots/thornbots_pkg/pull/126)).
+
 - `auto.launch.py` takes `camera_latency_s`, to compensate a measured camera stamp
   delay without editing code. The default stays 0
   ([target_tracker](thornbots_pkg/README.md#target_tracker),

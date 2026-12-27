@@ -67,8 +67,10 @@ and the linked package procedures before running hardware.
   the plate without stepping. [Resend tolerance](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target-assignment-update-and-clear),
   [sim measurements](investigations/drive-gimbal-tracking-2026-11-28.html).
 
-B-timing depends on the [software stamp audit](ROADMAP.md#b-hit-while-we-move); measure residual
-UART/camera delay on the robot before selecting physical latency compensation.
+Software tests cover capture stamps from the selector to the UART. For B-timing, measure residual
+UART/camera delay on the robot before selecting physical latency compensation. The
+[CV input safety review](investigations/cv-input-safety-2026-11-27.html) covers assignment withdrawal
+and the limits of the host checks.
 
 ## Parked localization
 
