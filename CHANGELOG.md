@@ -497,6 +497,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- **Nightly tests:** `summary.txt` no longer records the previous day's CI run
+  URL when GitHub is slow to list a newly dispatched run; it says `dispatched`
+  if the run never appears.
+
 - Target status messages now carry the latency-corrected capture time on empty and
   expired frames, and tests check the capture stamp from the selector to the UART.
   No change at the default `camera_latency_s` of 0
