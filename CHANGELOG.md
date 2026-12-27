@@ -473,6 +473,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Remote DDS is verified between two real machines over Tailscale for messages up
+  to 8 kB. Reliable messages of 60 kB and more can flood the link.
+  `scripts/dds_link_probe.py` repeats the check
+  ([Cross-machine ROS 2](.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale)).
 - MCBV3 aim planner tests check the size of the moving-shooter lead against an
   independent projectile model ([MCBV3 #180](https://github.com/Thornbots/MCBV3/pull/180)).
 
