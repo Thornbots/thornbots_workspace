@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry), reflash the MCB:** the chassis is capped at
+  80 W during 3v3 initialization and countdown (was 100 W), and at 80 W when the
+  referee's limit is missing, zero or over 1 s old. The Sentry Tournament follows
+  the referee's live limit. Not yet run on a robot
+  ([Chassis power limit](firmware/MCBV3/README.md#chassis-power-limit),
+  [MCBV3 #182](https://github.com/Thornbots/MCBV3/pull/182)).
+
 - **Robot setup:** `isaac-ros activate` on a robot no longer mounts `~/.ssh`,
   `~/.aws`, `~/.cache`, `~/.config`, `~/.gitconfig` or `~/.bash_history`, so run
   Git on the host. The boot service never mounted them. Existing robots need the
@@ -387,6 +394,19 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `ros2 run thornbots_pkg chain_benchmark` replays a bag, or a synthetic stream,
+  through the targeting nodes and prints callback times, latency, drops and CPU.
+  A real-bag run on the Orin is still needed
+  ([Chain benchmark](thornbots_pkg/README.md#chain-benchmark),
+  [thornbots_pkg #124](https://github.com/Thornbots/thornbots_pkg/pull/124)).
+
+- Container shells find every node of a running stack. Loopback discovery reaches
+  128 participants, shells of another user skip shared memory, and the
+  container's `ROS_DOMAIN_ID` is kept. Robots need a new image for plain
+  `docker exec` shells; `dexec.sh` works on old ones
+  ([Shell discovery](isaac_ros_common/docker/README.md#shell-discovery),
+  [isaac_ros_common #38](https://github.com/Thornbots/isaac_ros_common/pull/38)).
+
 - `build_robot_image.sh` stops the shipping registry it started, so the Mac's
   Colima VM can stop again after a ship. A registry that was already running
   stays up ([isaac_ros_common #36](https://github.com/Thornbots/isaac_ros_common/pull/36)).
@@ -477,8 +497,23 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Target status messages now carry the latency-corrected capture time on empty and
+  expired frames, and tests check the capture stamp from the selector to the UART.
+  No change at the default `camera_latency_s` of 0
+  ([thornbots_pkg #126](https://github.com/Thornbots/thornbots_pkg/pull/126)).
+
+- `auto.launch.py` takes `camera_latency_s`, to compensate a measured camera stamp
+  delay without editing code. The default stays 0
+  ([target_tracker](thornbots_pkg/README.md#target_tracker),
+  [thornbots_pkg #127](https://github.com/Thornbots/thornbots_pkg/pull/127)).
+
+- `auto.launch.py` takes `detection_producer:=external|camera`; `camera` also
+  starts the RealSense/YOLO pipeline for hand-run hardware launches. The default
+  is unchanged ([thornbots_pkg #125](https://github.com/Thornbots/thornbots_pkg/pull/125)).
+
 - The workspace [AGENTS](AGENTS.md#isaac_ros-dev-workspace) opens by saying what the
   project is and what its aiming and firing terms mean.
+
 - Remote DDS is verified between two real machines over Tailscale for messages up
   to 8 kB. Reliable messages of 60 kB and more can flood the link.
   `scripts/dds_link_probe.py` repeats the check

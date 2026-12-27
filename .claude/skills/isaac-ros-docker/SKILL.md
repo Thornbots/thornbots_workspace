@@ -48,8 +48,8 @@ What the script refuses or guarantees, so you do not have to:
   its DDS, gz or Foxglove sockets (Foxglove 8765 is the container's own).
 - **Off-machine traffic:** DDS and Foxglove are off. The container env has
   `THORNBOTS_REMOTE_DDS=false` and `THORNBOTS_FOXGLOVE=false`; `dexec.sh`
-  gives its shells `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` and no
-  `FASTRTPS_DEFAULT_PROFILES_FILE`, and launches start no Foxglove bridge.
+  gives its shells a [loopback-only profile](../../../isaac_ros_common/docker/README.md#shell-discovery), and
+  launches start no Foxglove bridge.
   Turn one on for a task that tests it: `up -F` (Foxglove; or `foxglove:=true`
   on the launch) and `up -T` (remote DDS, below). On Colima the VM also drops
   bridged traffic to Tailscale's `100.64.0.0/10` (`THORNBOTS-AGENT` chain in
@@ -229,10 +229,12 @@ uses SIMPLE discovery, so nodes on one machine find each other with no env
 changes, and lists the robots' tailscale IPs as unicast initial peers for
 cross-machine work. It applies only with **remote DDS on**
 (`THORNBOTS_REMOTE_DDS=true`, launch argument `remote_dds:=true`). Off, the
-default everywhere (robot, sim, agent containers), the shell has no profile
-and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`: a profile listing peers defeats
-the range (measured), so both go together. A shell and the stack it inspects
-must agree, or neither sees the other. Its recorded invariants were measured on
+default everywhere (robot, sim, agent containers), the shell gets a
+[loopback-only profile](../../../isaac_ros_common/docker/README.md#shell-discovery)
+picked by its user, without `ROS_AUTOMATIC_DISCOVERY_RANGE`. A shell and the
+stack it inspects must agree on remote DDS and `ROS_DOMAIN_ID`, or neither sees
+the other. List nodes with `ros2 node list --no-daemon --spin-time 10`; a
+shorter wait gives partial lists. Its recorded invariants were measured on
 Fast DDS 2.6 (Humble); Jazzy ships 2.14 and they are due a re-measure
 ([ROADMAP T38](../../../docs/ROADMAP.md#later-needs-a-robot)).
 

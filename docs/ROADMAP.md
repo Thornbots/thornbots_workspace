@@ -45,11 +45,6 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
   and board gimbal/indexer response to the simulation, then rerun affected plant and combat regressions under
   existing limits. Depends on [SIM-plant-calibration](ROBOT_TESTS.md#consolidated-hardware-checks); measurement
   is physical, model implementation and regression remain software work. [Model](../sim/README.md#mcb-emulator).
-- **B-timing — bridge / thornbots_pkg — software audit open:** Verify YOLO capture-stamp propagation
-  through the tracker and latency parameters. Physical delay measurements remain in
-  [robot acceptance](ROBOT_TESTS.md#moving-aim).
-  The [CV input safety review](investigations/cv-input-safety-2026-11-27.html) covers assignment
-  withdrawal and the limits of the host checks.
 
 <a id="a-the-match-test"></a>
 <a id="a-acceptance-details"></a>
@@ -64,8 +59,8 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 
 Paused 2026-11-05 until sim/robot comparisons show where it matters: match combat floors and sim model
 (A-combat, A-model), estimation accuracy (G.1–G.3, T15, T7, T8), moving-aim floors (B-moving), suite speed
-(D-speed, which also owns the RTF gates E-launch once listed), lidar-guided aiming stages 2–4 (T23), mapping diagnostics (E-map-graph, E-map-freshness), sim/hardware
-producer selection (LAUNCH-producers), sim route checks (T40 ingress, NAV-route) and sim field integration under
+(D-speed, which also owns the RTF gates E-launch once listed), lidar-guided aiming stages 2–4 (T23), mapping diagnostics (E-map-graph, E-map-freshness),
+sim route checks (T40 ingress, NAV-route) and sim field integration under
 RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
 
 ### F. CV nodes into their own repo
@@ -80,11 +75,6 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 
 ### Additional Mini work
 
-- **E-discovery — startup / common — unassigned:** Isolate attached-shell DDS missing-node discovery; compare the
-  running stack's bag and SHM mappings/ports with a freshly attached client, distinguish deleted SHM from transport
-  discovery. Mini reproduction first; physical confirmation is in ROBOT_TESTS. Acceptance: expected nodes/topics
-  remain discoverable with the supported profiles, or a documented measured cause and tested fix, without weakening
-  the stack's DDS invariants. [Mechanism](../isaac-ros-startup/README.md#design-notes).
 - **PORTABILITY-WSL — common — external validation dependency:** The documented Windows/WSL2 workflow is untested
   end to end and requires an x86_64 NVIDIA GPU host. Preserve that validation commitment and prerequisite; it cannot
   be accepted from this Mini-only run and is not robot work. [Workflow](../isaac_ros_common/docker/README.md#windows-wsl2).
@@ -94,9 +84,9 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   [Measured limits](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
 <a id="issues-found"></a>
 
-- **RULES-S2 — firmware / sim — unassigned:** Act on the [chassis power audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03):
-  SENTRY's 3v3 startup limit is 100 W against E27's 80 W, there is no Tournament (120 W) mode, and the sim MCB
-  sends a fixed 240 W. Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
+- **RULES-S2 — sim — open:** The sim MCB sends a fixed 240 W referee limit, not the 80 W (3v3) or 120 W
+  (Tournament) that the [firmware](../firmware/MCBV3/README.md#chassis-power-limit) now follows
+  ([audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03)). Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
   publishes: Season 2 Site Manual, dot-matrix
   armor style and dimensions (BS27 §2.1.4), zig-zag pole details (E27 §3.2.4.4).

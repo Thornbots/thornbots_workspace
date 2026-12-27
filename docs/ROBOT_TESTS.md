@@ -43,7 +43,7 @@ and the linked package procedures before running hardware.
 - **B-hardware — thornbots_pkg / bridge / MCBV3 — pending:** Validate separate raw aim/navigation frames and RELOCALIZE
   [mailbox loss](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb-receive) under CV traffic. [Aim and navigation frames](../ros2_dji_serial_bridge/README.md#aim-and-navigation-frames).
 - **B-timing — bridge / thornbots_pkg — unmeasured:** Measure residual UART/camera delays, verify YOLO stamp propagation
-  and set latency parameters. [Stamp contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb--jetson),
+  and set `pose_latency_s:=` and `camera_latency_s:=` on `auto.launch.py`. [Stamp contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb--jetson),
   [tracker timing](../thornbots_pkg/README.md#target_tracker).
 - **B-settling — thornbots_pkg — sim measured, hardware pending:** Use spin alignment gating after chase/lead/filter
   ablations; measure real gimbal and indexing delays before hardware acceptance. The planner (spin gating,
@@ -67,8 +67,10 @@ and the linked package procedures before running hardware.
   the plate without stepping. [Resend tolerance](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target-assignment-update-and-clear),
   [sim measurements](investigations/drive-gimbal-tracking-2026-11-28.html).
 
-B-timing depends on the [software stamp audit](ROADMAP.md#b-hit-while-we-move); measure residual
-UART/camera delay on the robot before selecting physical latency compensation.
+Software tests cover capture stamps from the selector to the UART. For B-timing, measure residual
+UART/camera delay on the robot before selecting physical latency compensation. The
+[CV input safety review](investigations/cv-input-safety-2026-11-27.html) covers assignment withdrawal
+and the limits of the host checks.
 
 ## Parked localization
 
@@ -160,6 +162,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Robot acceptance
 
+- **RULES-S2 power — MCBV3 sentry — pending:** With the referee system connected, drive and spin in a 3v3 countdown
+  and in game. The buffer must never reach 0 J and the chassis must never be cut. Unplug the referee UART: it must
+  still drive, capped at 80 W. When a Sentry Tournament mode is available, record its game type and confirm a 120 W
+  limit ([MCBV3 #182](https://github.com/Thornbots/MCBV3/pull/182)).
 - **YAW-play — firmware — pending:** Motors off, hold the chassis still and rock the sentry head by hand. Record how
   far it turns freely. The control sim assumes 0.7–3°; outside that, refit it ([MCBV3 #177](https://github.com/Thornbots/MCBV3/pull/177)).
 - **YAW-shake — firmware — pending:** After flashing, record 60 s of patrol with a full and a light hopper: 5–15 Hz
@@ -288,9 +294,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T34 / T27 (continued):** Exercise actual GPU failure/recovery, real disk-pressure bag pruning (it runs only at service
   start, never mid-run) and mid-run Wi-Fi without a clock step/restart. Host pruning tests (T20 merged) do not establish hardware acceptance.
   [Startup design](../isaac-ros-startup/README.md#design-notes).
-- **E-discovery — startup / common:** After the Mini investigation, confirm attached-shell graph/topic discovery on
-  the real stack with the supported DDS profile and bag comparison. Preserve Fast DDS invariants; missing CLI nodes
-  alone are not proof of missing runtime nodes. [Mini work](ROADMAP.md#d-and-e-acceptance-details).
+- **E-discovery — common — pending:** On an image with [isaac_ros_common #38](https://github.com/Thornbots/isaac_ros_common/pull/38),
+  run `ros2 node list --no-daemon --spin-time 10` five times from `docker exec -it -u admin thornbots-runtime bash`,
+  then again with `-u root`. Every run must list every node the launches started; compare the topics with the bag.
+  [Shell discovery](../isaac_ros_common/docker/README.md#shell-discovery).
 - **T21 shots (continued):** Verify firing receipt/indexer timing and HP/heat/power gates with matching ROS/firmware
   and the current referee spec before firing. Record disconnect/reconnect controller interlocks and measured muzzle
   speed under the existing <25 m/s stand/e-stop/eye-protection requirement. [Wire](../ros2_dji_serial_bridge/UART_PROTOCOL.md).
