@@ -387,6 +387,14 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `build_robot_image.sh` stops the shipping registry it started, so the Mac's
+  Colima VM can stop again after a ship. A registry that was already running
+  stays up ([isaac_ros_common #36](https://github.com/Thornbots/isaac_ros_common/pull/36)).
+
+- `agent_container.sh` runs Linux images that lack the robot entrypoint, such as
+  the public amd64 `ros-ci` image, as root. The robot image still starts as
+  `admin` ([isaac_ros_common #37](https://github.com/Thornbots/isaac_ros_common/pull/37)).
+
 - `sllidar_node` can stamp scans with the SDK's estimate of when the sweep's
   first sample was measured (`stamp_from_first_sample`, default off, so robots
   are unchanged). Turning it on needs the
