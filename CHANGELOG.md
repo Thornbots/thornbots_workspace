@@ -497,6 +497,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `auto.launch.py` takes `camera_latency_s`, to compensate a measured camera stamp
+  delay without editing code. The default stays 0
+  ([target_tracker](thornbots_pkg/README.md#target_tracker),
+  [thornbots_pkg #127](https://github.com/Thornbots/thornbots_pkg/pull/127)).
+
 - `auto.launch.py` takes `detection_producer:=external|camera`; `camera` also
   starts the RealSense/YOLO pipeline for hand-run hardware launches. The default
   is unchanged ([thornbots_pkg #125](https://github.com/Thornbots/thornbots_pkg/pull/125)).
