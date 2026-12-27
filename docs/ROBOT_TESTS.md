@@ -208,6 +208,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   continuous UART traffic; verify an `USART1` ISR-entry `ORE` counter or SWD trace (since the ISR clears `SR.ORE`)
   records zero overruns and reconcile sent `PING` frames with their echoes across each fault window (since entire
   dropped frames leave CRC error counters unchanged) while `odom_status` returns to 0 (`ODOM_PODS`).
+  Include the read-deadline fix ([MCBV3 #181](https://github.com/Thornbots/MCBV3/pull/181)): power-cycle the MCB after
+  flashing. On each cold boot `odom_status` must stay 0 for 60 s and POSE x/y must follow when the robot is pushed.
+  If it stays 2, make the robot safe, halt twice over SWD about 1 s apart and compare `drivers.i2c.odom.lastSuccessMs`;
+  if it does not advance, scope SDA/SCL.
   Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
   LEDs, repeating double beep every 1 s after the 3 s boot grace while the controller is connected, silenced on
   controller disconnect) and that fresh reads clear the alarm without clearing the latch. Sim and hosted tests do
