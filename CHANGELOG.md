@@ -381,6 +381,12 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `sllidar_node` can stamp scans with the SDK's estimate of when the sweep's
+  first sample was measured (`stamp_from_first_sample`, default off, so robots
+  are unchanged). Turning it on needs the
+  [LIDAR-stamp check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([Scan stamp](sllidar_ros2/README.md#scan-stamp), [sllidar #24](https://github.com/Thornbots/sllidar_ros2/pull/24)).
+
 - `waypoint_nav` started mid-game joins the route where the robot is, and sends
   no NAV_GOAL while it is off the route
   ([Restarting mid-game](nav_pkg/README.md#restarting-mid-game),

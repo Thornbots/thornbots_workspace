@@ -113,9 +113,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
   ([ROI depth #30](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/30)).
 - **LIDAR-start — sllidar_ros2 / thornbots_pkg — pending:** Start with the lidar unplugged, then plug it in;
   `/scan` and `/scan_odom` should recover without restarting the stack ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19)).
-- **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at several speeds,
-  record `/scan` and `/tf`, and fit heading error against pan speed to find the scan stamp's offset
-  ([#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
+- **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at three or more
+  speeds, with `stamp_from_first_sample` off and then on. Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
+  fit heading error against pan speed. Turn it on only if its offset is about half of `scan_time` (44 ms), agrees
+  within about 10 ms between directions and runs, and scatters no more than with it off
+  ([steps](https://github.com/Thornbots/sllidar_ros2/pull/24), [#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
 - **T23 — sentry_localization / thornbots_pkg — hardware pending:** After merged stage 1 idle looks,
   measure robot rf2o steps with the head idle. Software stages 2–4 remain in
   [ROADMAP](ROADMAP.md#j-lidar-and-camera).
