@@ -22,6 +22,11 @@ and the linked package procedures before running hardware.
   the workspace clone. The next boot should clone again, then pull the image and build the overlay. After copying
   the model and running `sudo systemctl start robot-firstboot`, `thornbots` should start; `sudo passwd -S "$USER"`
   must show `P` ([common #29](https://github.com/Thornbots/isaac_ros_common/pull/29), [common #30](https://github.com/Thornbots/isaac_ros_common/pull/30), [common #31](https://github.com/Thornbots/isaac_ros_common/pull/31)).
+- **COMMON-mounts — isaac_ros_common — pending:** After the
+  [host mount change](../isaac_ros_common/docker/README.md#host-mounts-on-a-robot), stop `thornbots` and start a new
+  `isaac-ros activate` container. `docker inspect -f '{{range .Mounts}}{{println .Source}}{{end}}' isaac_ros_jazzy_container`
+  must list none of the six home paths. Exit it, start `thornbots` and confirm the stack comes up
+  ([common #35](https://github.com/Thornbots/isaac_ros_common/pull/35)).
 - **T29 — startup / common — hardware acceptance:** Registry bases plus offline source overlays are the supported
   [workflow](../isaac_ros_common/docker/README.md#building-the-robots-image); local image builds/shipping remain emergency fallback.
   Remaining: restart a fully equipped robot on the overlay and confirm a working `thornbots` stack; the dev board
@@ -113,9 +118,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
   ([ROI depth #30](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/30)).
 - **LIDAR-start — sllidar_ros2 / thornbots_pkg — pending:** Start with the lidar unplugged, then plug it in;
   `/scan` and `/scan_odom` should recover without restarting the stack ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19)).
-- **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at several speeds,
-  record `/scan` and `/tf`, and fit heading error against pan speed to find the scan stamp's offset
-  ([#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
+- **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at three or more
+  speeds, with `stamp_from_first_sample` off and then on. Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
+  fit heading error against pan speed. Turn it on only if its offset is about half of `scan_time` (44 ms), agrees
+  within about 10 ms between directions and runs, and scatters no more than with it off
+  ([steps](https://github.com/Thornbots/sllidar_ros2/pull/24), [#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
 - **T23 — sentry_localization / thornbots_pkg — hardware pending:** After merged stage 1 idle looks,
   measure robot rf2o steps with the head idle. Software stages 2–4 remain in
   [ROADMAP](ROADMAP.md#j-lidar-and-camera).
@@ -208,6 +215,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   continuous UART traffic; verify an `USART1` ISR-entry `ORE` counter or SWD trace (since the ISR clears `SR.ORE`)
   records zero overruns and reconcile sent `PING` frames with their echoes across each fault window (since entire
   dropped frames leave CRC error counters unchanged) while `odom_status` returns to 0 (`ODOM_PODS`).
+  Include the read-deadline fix ([MCBV3 #181](https://github.com/Thornbots/MCBV3/pull/181)): power-cycle the MCB after
+  flashing. On each cold boot `odom_status` must stay 0 for 60 s and POSE x/y must follow when the robot is pushed.
+  If it stays 2, make the robot safe, halt twice over SWD about 1 s apart and compare `drivers.i2c.odom.lastSuccessMs`;
+  if it does not advance, scope SDA/SCL.
   Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
   LEDs, repeating double beep every 1 s after the 3 s boot grace while the controller is connected, silenced on
   controller disconnect) and that fresh reads clear the alarm without clearing the latch. Sim and hosted tests do

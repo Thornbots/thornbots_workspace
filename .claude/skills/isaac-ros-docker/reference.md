@@ -70,7 +70,8 @@ wrong. `isaac_ros_common/scripts/setup_workspace.sh` links ours into place.
   `setup_workspace.sh` from the one you build.
 - The stock `/etc/isaac-ros-cli/.isaac_ros_dev-dockerargs` mounts `~/.ssh`,
   `~/.aws`, `~/.cache`, `~/.config` (read-write), `~/.gitconfig` and
-  `~/.bash_history`. The CLI also mounts the host `~/.bashrc`, `~/.profile`
+  `~/.bash_history`. `jetson_setup.sh`
+  [empties it on robots](../../../isaac_ros_common/docker/README.md#host-mounts-on-a-robot). The CLI also mounts the host `~/.bashrc`, `~/.profile`
   and `~/.bash_profile` read-only into `/home/admin`.
 
 ## Which image gets built

@@ -87,9 +87,6 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   discovery. Mini reproduction first; physical confirmation is in ROBOT_TESTS. Acceptance: expected nodes/topics
   remain discoverable with the supported profiles, or a documented measured cause and tested fix, without weakening
   the stack's DDS invariants. [Mechanism](../isaac-ros-startup/README.md#design-notes).
-- **RF2O-format — rf2o — unassigned:** Migrate deprecated `package.xml` format 1 to format 3, preserving dependencies,
-  build/export behavior and upstream diff discipline; pass package build/tests and host policy checks.
-  [Owner](../rf2o_laser_odometry/AGENTS.md#scope).
 - **PORTABILITY-WSL — common — external validation dependency:** The documented Windows/WSL2 workflow is untested
   end to end and requires an x86_64 NVIDIA GPU host. Preserve that validation commitment and prerequisite; it cannot
   be accepted from this Mini-only run and is not robot work. [Workflow](../isaac_ros_common/docker/README.md#windows-wsl2).
@@ -97,9 +94,6 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   retransmission burst (20,000 packets/s peak measured) and arrive late or not at all. Find the cause and a tested
   profile or QoS fix. An interface whitelist and a 1200-byte `maxMessageSize` did not stop it.
   [Measured limits](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
-- **COMMON-mounts — common — decision open:** Decide whether robot `.isaac_ros_dev-dockerargs` should be empty rather
-  than mounting host configuration/credential directories. Inspect configuration paths only; this task never authorizes
-  credential reads. Test the chosen mount contract without reading secrets. [Owner](../isaac_ros_common/AGENTS.md#scope).
 <a id="issues-found"></a>
 
 - **RULES-S2 — firmware / sim — unassigned:** Act on the [chassis power audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03):

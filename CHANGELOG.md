@@ -12,6 +12,19 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Robot setup:** `isaac-ros activate` on a robot no longer mounts `~/.ssh`,
+  `~/.aws`, `~/.cache`, `~/.config`, `~/.gitconfig` or `~/.bash_history`, so run
+  Git on the host. The boot service never mounted them. Existing robots need the
+  [README commands](isaac_ros_common/docker/README.md#host-mounts-on-a-robot) or
+  a setup re-run ([common #35](https://github.com/Thornbots/isaac_ros_common/pull/35)).
+
+- **Real-robot behavior (sentry), reflash and power-cycle the MCB:** odometry pod
+  reads get 400 ms to finish before `I2C2` is reset, instead of 10 ms. Healthy
+  sentry reads take about 260 ms, so the old limit likely aborted every one and
+  left `odom_status` at 2 after boot. Infantry and hero keep 10 ms. Not yet run
+  on a robot: needs the [MCB-I2C check](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([Odometry](firmware/MCBV3/README.md#aim-and-navigation-odometry), [MCBV3 #181](https://github.com/Thornbots/MCBV3/pull/181)).
+
 - **Real-robot behavior (sentry), check the tilt axes before you reflash the
   MCB:** chicken mode is on. The barrel holds its world pitch while the chassis
   tilts, by up to 5°, and sits about 1° higher for the same command, so re-check
@@ -374,6 +387,12 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `sllidar_node` can stamp scans with the SDK's estimate of when the sweep's
+  first sample was measured (`stamp_from_first_sample`, default off, so robots
+  are unchanged). Turning it on needs the
+  [LIDAR-stamp check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([Scan stamp](sllidar_ros2/README.md#scan-stamp), [sllidar #24](https://github.com/Thornbots/sllidar_ros2/pull/24)).
+
 - `waypoint_nav` started mid-game joins the route where the robot is, and sends
   no NAV_GOAL while it is off the route
   ([Restarting mid-game](nav_pkg/README.md#restarting-mid-game),
@@ -454,6 +473,8 @@ a dated release section when promoting the workspace to main.
   to 8 kB. Reliable messages of 60 kB and more can flood the link.
   `scripts/dds_link_probe.py` repeats the check
   ([Cross-machine ROS 2](.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale)).
+- MCBV3 aim planner tests check the size of the moving-shooter lead against an
+  independent projectile model ([MCBV3 #180](https://github.com/Thornbots/MCBV3/pull/180)).
 
 - `mcb_chicken_suite` requires chicken mode to hold the barrel within 1.2° on a
   ±4° chassis tilt ([sim #188](https://github.com/Thornbots/sim/pull/188)).
