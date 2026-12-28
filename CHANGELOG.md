@@ -497,6 +497,10 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- New T3 Code threads default to isolated worktrees with the workspace's
+  pinned packages. Nested firmware dependencies are deferred; the MCB firmware
+  action initializes its build tools on demand.
+
 - **Nightly tests:** `summary.txt` no longer records the previous day's CI run
   URL when GitHub is slow to list a newly dispatched run; it says `dispatched`
   if the run never appears.
