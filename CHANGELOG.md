@@ -536,6 +536,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Sim tests check that tracking-bench filters only select cells and don't change
+  how a cell runs ([sim #194](https://github.com/Thornbots/sim/pull/194)).
+
 - MCBV3's dev container gets a host udev rule so its non-root user can open the
   CMSIS-DAP probe for flashing ([MCBV3 #126](https://github.com/Thornbots/MCBV3/pull/126)).
 
