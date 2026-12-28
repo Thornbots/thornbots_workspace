@@ -538,6 +538,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- The hosted firmware build checks for `jinja2` before it starts and names the
+  package to install ([sim #192](https://github.com/Thornbots/sim/pull/192)).
+
 - `mcb.launch.py` passes its camera latency to the tracker as well as the
   simulated detector ([sim #191](https://github.com/Thornbots/sim/pull/191)).
 
