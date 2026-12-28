@@ -394,6 +394,11 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Lockstep `mcb_*` stages run with either Gazebo lidar timing. With
+  `gz-sensors-vendor` 0.0.8 they stalled at 0.408 s, which would have blocked
+  nightly robot images once the Mac image was rebuilt
+  ([scan schedule](sim/README.md#lidar-scan-schedule), [sim #190](https://github.com/Thornbots/sim/pull/190)).
+
 - Sim: the referee sends the sentry an 80 W chassis power limit (ARCC Season 2
   3v3) instead of 240 W; `chassis_power_limit` sets 120 W for the Sentry
   Tournament ([sim #189](https://github.com/Thornbots/sim/pull/189)).
