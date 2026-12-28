@@ -70,8 +70,8 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   velocity lag at path reversals. Follow-up: re-test 4.0 with the aim bench after the tracker's radius change.
   [Sweep and other follow-ups](investigations/tracker-accel-noise-2026-12-27.html).
 - **T8 — sim — partly done:** The fault where `speeds:=4` changed the target's spin is fixed
-  ([sim 2c20a78](https://github.com/Thornbots/sim/commit/2c20a78)); open [sim #194](https://github.com/Thornbots/sim/pull/194)
-  tests it. Left: a small carry-over between tracking-bench cells, at most 0.0002 (m or rad) in 2 of 12 cells.
+  ([sim 2c20a78](https://github.com/Thornbots/sim/commit/2c20a78)), and
+  [sim #194](https://github.com/Thornbots/sim/pull/194) tests the fix. Left: a small carry-over between tracking-bench cells, at most 0.0002 (m or rad) in 2 of 12 cells.
   [Estimation bench](../sim/README.md#run-the-tests).
 
 ### F. CV nodes into their own repo

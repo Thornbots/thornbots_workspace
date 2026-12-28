@@ -54,6 +54,10 @@ and the linked package procedures before running hardware.
   log the yaw/pitch settling time. 60 ms should cover it; set `AIM_JUMP_HOLD_S` to the measured time.
   Then confirm drive-phase fire is not starved against a real moving target.
   [Chase-mode jump hold](../firmware/MCBV3/README.md#chase-jump-hold).
+- **AIM-cycles — MCBV3 sentry — unmeasured:** Flash with `aim-timing=true`, track a moving, spinning target with
+  panel switches and the whole scheduler running, and read `aim::aim_timing` over SWD. `replan.maximum` must be at
+  most 50400 cycles, `handoff` 84000 and `gate` 25200, with every `over_1ms` 0 and no missed 1 ms control
+  deadline ([MCBV3 #141](https://github.com/Thornbots/MCBV3/pull/141), [budgets](../firmware/MCBV3/README.md#mcbv3-aiming-planner)).
 
 - **B-manager-ticks — thornbots_pkg — pending:** With the real camera, cover and uncover a tracked plate. The
   TARGET_STATE clear should follow track loss within about one 5 ms decision tick of the confidence crossing,
@@ -77,6 +81,11 @@ and the limits of the host checks.
 - **RECOVERY-start — sentry_localization — pending, do first:** Start normally as red and as blue at the team start.
   The map pose should match the start, and `Withholding` must not keep repeating in the log
   ([localization #69](https://github.com/Thornbots/sentry_localization/pull/69)).
+- **MAPPING-start — thornbots_pkg / sentry_localization — pending:** Start at the team start with
+  `LOCALIZATION_MODE=mapping` and a referee team. `/dji_serial_bridge/relocalize` must show that start within
+  5 s (proposed) of the EKF starting, and `/mcb/navigation_odom` must publish. Parked, turn the head 180°: the position must
+  move under 0.1 m (proposed) ([thornbots_pkg #121](https://github.com/Thornbots/thornbots_pkg/pull/121),
+  [localization #67](https://github.com/Thornbots/sentry_localization/pull/67)).
 - **RECOVERY-kill — sentry_localization — pending:** Parked, `sudo pkill -KILL -x` each of `rf2o_laser_odom`,
   `passthrough_odo`, `ekf_input_publi`, `map_pose_publis`, `ekf_node` and `localization_ba`. Each should restart in about
   2 s, with `/localization/map_odom` valid again within about 10 s and unchanged. Drive 2 m and repeat the last two;
@@ -118,6 +127,9 @@ and the limits of the host checks.
   should show `engine plan loaded and marked complete` with no rebuild. Then stop, delete the plan's `.sha256`,
   run `truncate -s 1M` on the plan and start: expect one restart, a rebuild, then detections
   ([startup #43](https://github.com/Thornbots/isaac-ros-startup/pull/43)).
+- **EXTRINSICS-slow — Realsense_ROI_Depth_Rectifier — pending:** Remove the TensorRT plan so the engine rebuilds
+  at boot. The log must show `Extrinsics accepted by /roi_depth_node.` and no `NOT forwarded`, then
+  `/cv/panel_detections` with a plate in view ([ROI depth #29](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/29)).
 - **YOLO-exit — realsense-yolov8-nitros-bridge — pending:** Start with the camera unplugged and kill
   `component_container_mt`: the stack should restart after about 5 s. `systemctl stop thornbots` must stay stopped
   with no failure ([YOLO bridge #28](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/28)).
@@ -155,6 +167,10 @@ and the limits of the host checks.
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.
 - **T37 — camera/CV packages — unmeasured:** Measure camera copy latency and CPU/GPU cost on Orin before choosing
   zero-copy. [Copy boundary](../realsense-yolov8-nitros-bridge/README.md#copy-boundary).
+- **CHAIN-bench — thornbots_pkg — unmeasured:** On an Orin with the Isaac ROS graph running, record a real 60 Hz
+  bag with a target in view and run `chain_benchmark --bag` three times. Each run must have no `WARNING` line and
+  no dropped frames (proposed); record p50/p95/p99, end-to-end latency and peak CPU
+  ([thornbots_pkg #124](https://github.com/Thornbots/thornbots_pkg/pull/124), [benchmark](../thornbots_pkg/README.md#chain-benchmark)).
 - **T42 — realsense-yolov8-nitros-bridge — unmeasured:** Confirm the colour sensor takes manual exposure
   (`ros2 param get` `rgb_camera.enable_auto_exposure`, `exposure`, `gain` on the camera node), check that
   exposure 30 is 3 ms and not 30 µs, then tune exposure/gain under field lighting for blur, brightness and
@@ -177,8 +193,9 @@ and the limits of the host checks.
   `/color/image_raw/compressed`, and the run's bag must hold messages on those and `/color/camera_info`
   (bag and video recording on, the defaults). Then set `THORNBOTS_REMOTE_DDS=true`, restart, and confirm that
   `ros2 node list` on a laptop with the same `ROS_DOMAIN_ID` still lists the robot's nodes; restore the setting.
-  Record `docker exec thornbots-runtime dpkg -l ros-jazzy-fastrtps`
-  ([Remote DDS](../isaac-ros-startup/README.md), [startup #47](https://github.com/Thornbots/isaac-ros-startup/pull/47)).
+  On the new image, `docker exec thornbots-runtime dpkg -l ros-jazzy-fastrtps` must show 2.14.8 or newer
+  ([Remote DDS](../isaac-ros-startup/README.md), [startup #47](https://github.com/Thornbots/isaac-ros-startup/pull/47),
+  [common #41](https://github.com/Thornbots/isaac_ros_common/pull/41)).
 - **RULES-S2 power — MCBV3 sentry — pending:** With the referee system connected, drive and spin in a 3v3 countdown
   and in game. The buffer must never reach 0 J and the chassis must never be cut. Unplug the referee UART: it must
   still drive, capped at 80 W. When a Sentry Tournament mode is available, record its game type and confirm a 120 W
@@ -188,6 +205,10 @@ and the limits of the host checks.
 - **YAW-shake — firmware — pending:** After flashing, record 60 s of patrol with a full and a light hopper: 5–15 Hz
   yaw RMS in POSE must be under 0.3°. Watch a 90° slew and a spin start for overshoot or new buzzing
   ([MCBV3 #178](https://github.com/Thornbots/MCBV3/pull/178)).
+- **ROUTE-doorway — nav_pkg / MCBV3 sentry — pending:** Run the `pipes` route three times as each team on the
+  real field. No wall contact, no goal spin before the chassis is through the doorway, and at least 37 mm on each
+  side; record the minimum ([MCBV3 #132](https://github.com/Thornbots/MCBV3/pull/132), [#148](https://github.com/Thornbots/MCBV3/pull/148),
+  [nav_pkg #9](https://github.com/Thornbots/nav_pkg/pull/9)).
 - **ROUTE-restart — nav_pkg / thornbots_pkg — pending:** Kill `waypoint_nav` on the doorway leg. It should return in
   about 2 s and its next target should be 2, not 0 ([nav_pkg #15](https://github.com/Thornbots/nav_pkg/pull/15),
   [thornbots_pkg #123](https://github.com/Thornbots/thornbots_pkg/pull/123)).
@@ -196,6 +217,9 @@ and the limits of the host checks.
   `systemctl stop thornbots` within 2 s: it must stay stopped with no failure ([thornbots_pkg #119](https://github.com/Thornbots/thornbots_pkg/pull/119)).
 - **ROUTE-second-game — nav_pkg — pending:** Run two games without restarting; the second should leave through the
   doorway ([nav_pkg #13](https://github.com/Thornbots/nav_pkg/pull/13)).
+- **ROUTE-no-referee — nav_pkg — pending:** Boot with no referee: `/dji_serial_bridge/nav_goal` must stay silent
+  for 60 s (proposed). Connect it: goals start on the correct team's side. Unplug it again: the team must not change
+  ([nav_pkg #12](https://github.com/Thornbots/nav_pkg/pull/12)).
 - **MMM-incomplete-save — thornbots_pkg — pending:** Reach Ready, leave and return, nudge the robot about 4 cm and
   save within 5 s. After the save it should drive and beep Ready again
   ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113)).
@@ -289,6 +313,19 @@ and the limits of the host checks.
   On infantry and hero, POSE `head_pitch` is now encoder plus IMU
   roll: with the head level it must read about 0, and tipping the chassis must not move the camera TF off a static
   target. [Base tilt](../firmware/MCBV3/README.md#base-tilt).
+- **PITCH-world — MCBV3 infantry / hero — pending:** Motors on, stick idle, rock the chassis by hand toward and
+  away from the barrel within the pitch travel: the barrel must hold within 1–2° and stop moving within 1 s of
+  letting go. With the chassis tipped, switch between autoaim and manual: the head must not jump
+  ([MCBV3 #155](https://github.com/Thornbots/MCBV3/pull/155), [base tilt](../firmware/MCBV3/README.md#base-tilt)).
+- **IMU-recal — MCBV3 sentry / infantry / hero — pending:** With the left switch down, the right stick must pitch
+  the head and not yaw it. Hold the stick fully down for 3 s: drive stops, the IMU
+  recalibrates after about 6 s, and control resumes with no yaw or pitch jump. Releasing before 3 s must do
+  nothing ([MCBV3 7c524a9](https://github.com/Thornbots/MCBV3/commit/7c524a9)).
+- **CAN-health — MCBV3 sentry — unmeasured:** Flash with `can-bus-health=true`, record 60 s of drive, spin and
+  patrol, and run `tools/decode_can_health.py --bag`. Each fitted motor ID must report about 1000 feedback/s, with
+  no not-ready cycles and TEC, REC and LEC all 0. Reflash the normal build afterwards
+  ([MCBV3 #134](https://github.com/Thornbots/MCBV3/pull/134),
+  [telemetry](../firmware/MCBV3/README.md#optional-can-bus-health-layout-v1)).
 - **LIDAR-mount — bringup / localization:** Revalidate the restored upright mount translation and yaw with a head-turn fit, nose-up/down self-filter
   sectors and floor-to-scan height; update the map slice only from the measurement. Inspect `/scan_raw` between
   0.05–0.15 m before lowering the retained 0.15 m filtering margin. Validate fixed-heading rf2o against real chassis

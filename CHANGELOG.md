@@ -204,9 +204,11 @@ a dated release section when promoting the workspace to main.
   turret shake ([MCBV3 #167](https://github.com/Thornbots/MCBV3/pull/167)).
 
 - **Real-robot behavior (sentry):** the pitch head no longer shakes at about
-  9 Hz when auto aim is on. This change turned the sentry's chicken mode off;
-  MCBV3 #179 (above) has turned it back on. With auto aim on and no target, the
-  5–15 Hz pitch shake fell from 0.53° to 0.28° RMS and the 8 Hz peak went away.
+  9 Hz when auto aim is on. Chicken mode is off on the sentry: its pitch loop
+  holds the joint again, while POSE `head_pitch` (the camera TF) and the fire
+  gate still include base tilt. MCBV3 #179 (above) has since turned chicken mode
+  back on. With auto aim on and no target, the 5–15 Hz pitch shake fell from
+  0.53° to 0.28° RMS and the 8 Hz peak went away.
   Infantry and hero kept chicken mode. The head is still a little shaky, at
   about 5 Hz ([MCBV3 #164](https://github.com/Thornbots/MCBV3/issues/164))
   ([MCBV3 #163](https://github.com/Thornbots/MCBV3/pull/163),
@@ -533,6 +535,9 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- MCBV3's dev container gets a host udev rule so its non-root user can open the
+  CMSIS-DAP probe for flashing ([MCBV3 #126](https://github.com/Thornbots/MCBV3/pull/126)).
 
 - The hosted firmware build checks for `jinja2` before it starts and names the
   package to install ([sim #192](https://github.com/Thornbots/sim/pull/192)).

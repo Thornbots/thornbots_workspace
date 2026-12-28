@@ -11,7 +11,7 @@
 <h1>Lidar-guided aiming (design draft, 2026-10-25)</h1>
 <p class="meta">Design · 2026-10-25 · sim and 2026-10-25 robot session evidence; replaces the Jetson head patrol</p>
 
-<p class="status">Stage 1 is built (no Jetson patrol, idle looks);
+<p class="status">Stage 1 is built (no Jetson patrol, idle looks, fire age limit);
 stages 2-4 are open. Evidence: the 2026-10-25 robot session
 (<a href="#evidence">Evidence</a>). Game rules:
 <a href="ARCC_2026_SENTRY_CONTEXT.md">ARCC context</a>.</p>
@@ -30,10 +30,7 @@ under patrol (82.9 mm steps, 0.81 m drift).</dd>
 of the gun).</dd>
 </dl>
 
-<h2 id="current-chain">Chain on 2026-10-25</h2>
-<p>Aiming and firing have since moved to the MCB
-(<a href="../thornbots_pkg/README.md#point_to_cv_target">point_to_cv_target</a>
-now sends idle looks only).</p>
+<h2 id="current-chain">Current chain</h2>
 <table>
 <tr><th>Stage</th><th>Behaviour</th><th>Timeouts</th></tr>
 <tr><td>YOLO -&gt; <code>target_selector</code> -&gt; <code>target_tracker</code></td><td><code>/cv/target_state</code>, capture-stamped, per detection only</td><td>track resets after 0.5 s gap (<code>track_max_gap_s</code>)</td></tr>
@@ -50,6 +47,9 @@ On a hit, firmware turns the head toward the hit armor's side
 <h2 id="decided">Decided</h2>
 <ul>
 <li>No Jetson patrol.</li>
+<li>Fire on a prediction only while the newest detection is at most 0.15 s old
+(<code>fire_max_state_age_s</code>); keep aiming without firing until
+<code>target_timeout_s</code> (0.5 s).</li>
 <li><code>room_check</code> stale-CV mode is a diagnostic, not a requirement; YOLO
 outages need no design beyond the stack restarting.</li>
 <li>Shooting with no referee engages every robot (already true:
@@ -134,7 +134,8 @@ Physical gates: <a href="ROBOT_TESTS.md#consolidated-hardware-checks">ROBOT_TEST
 <h2 id="match-day-settings">Match-day settings</h2>
 <p><code>auto.launch.py</code> arguments, set through <code>AUTO_LAUNCH_ARGS</code> in
 <code>/etc/thornbots/launch.env</code>; a change needs a <code>thornbots</code>
-restart. Patrol is not an option. Only
+restart. Patrol is not an option. <code>fire_max_state_age_s</code> stays a node
+parameter. Only
 <code>idle_direction</code> exists today; <code>lidar_looks</code> and
 <code>lidar_obstacle_margin_m</code> belong to stages 2-4.</p>
 <table>
