@@ -1,6 +1,6 @@
 import json,glob,os,re,sys,bisect
 sys.argv=['x']; 
-for f in sorted(glob.glob(os.path.expanduser('~/rjj/traces/diag*.jsonl'))):
+for f in sorted(glob.glob((os.environ['JERK_RESULTS']+'/traces/diag*.jsonl'))):
     d={}
     for l in open(f):
         r=json.loads(l); d.setdefault(r[0],[]).append(r[1:])

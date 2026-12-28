@@ -1,0 +1,91 @@
+[localization_tests-1] [ RUN      ] Localization/DriftSuite.Scenario/jerk_with_motion
+[localization_tests-1] === Running scenario: jerk_with_motion (backend=amcl, use_rf2o=True) ===
+[localization_tests-1]     --- trial 1/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.090273, 0.010694, -0.004942)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (0.3188, -0.3026), |jerk| = 0.4395 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.247539, -0.133475, 0.121492) (|map->nav_odom - pre-jerk map->nav_odom|=0.2133 m)
+[localization_tests-1]     truth error on arrival 0.4368 m, after 1 s 0.3475 m
+[localization_tests-1]     --- trial 2/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.229403, -0.154553, 0.120896)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (0.1876, 0.1291), |jerk| = 0.2277 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (0.038664, -0.310372, 0.019142) (|map->nav_odom - pre-jerk map->nav_odom|=0.3101 m)
+[localization_tests-1]     truth error on arrival 0.4686 m, after 1 s 0.0976 m
+[localization_tests-1]     --- trial 3/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (0.034513, -0.353582, 0.008098)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (-0.1798, 0.2848), |jerk| = 0.3368 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.014921, -0.354200, 0.011322) (|map->nav_odom - pre-jerk map->nav_odom|=0.0494 m)
+[localization_tests-1]     truth error on arrival 0.0235 m, after 1 s 0.0457 m
+[localization_tests-1]     --- trial 4/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.021185, -0.353536, 0.007351)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (-0.1929, -0.1837), |jerk| = 0.2664 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.099256, -0.348401, 0.005192) (|map->nav_odom - pre-jerk map->nav_odom|=0.0782 m)
+[localization_tests-1]     truth error on arrival 0.0461 m, after 1 s 0.1283 m
+[localization_tests-1]     --- trial 5/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.081299, -0.370346, 0.015472)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (0.2175, -0.1997), |jerk| = 0.2952 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.052628, -0.376944, 0.002761) (|map->nav_odom - pre-jerk map->nav_odom|=0.0294 m)
+[localization_tests-1]     truth error on arrival 0.0734 m, after 1 s 0.1873 m
+[localization_tests-1]     --- trial 6/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.101517, -0.421892, 0.033525)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (0.2467, 0.1744), |jerk| = 0.3021 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.068898, -0.426755, 0.005042) (|map->nav_odom - pre-jerk map->nav_odom|=0.0330 m)
+[localization_tests-1]     truth error on arrival 0.1016 m, after 1 s 0.0518 m
+[localization_tests-1]     --- trial 7/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.099315, -0.454832, 0.013747)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (-0.0451, 0.0948), |jerk| = 0.1050 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.168381, -0.428265, 0.010316) (|map->nav_odom - pre-jerk map->nav_odom|=0.0740 m)
+[localization_tests-1]     truth error on arrival 0.0073 m, after 1 s 0.0636 m
+[localization_tests-1]     --- trial 8/8 ---
+[localization_tests-1]     map->nav_odom before jerk = (-0.161574, -0.448190, 0.011104)
+[localization_tests-1]     trigger_jerk called, actual applied (dx, dy) = (-0.1609, -0.2459), |jerk| = 0.2939 m
+[localization_tests-1]     map->nav_odom after driving to next corner: (-0.204031, -0.432647, 0.010330) (|map->nav_odom - pre-jerk map->nav_odom|=0.0452 m)
+[localization_tests-1]     truth error on arrival 0.3078 m, after 1 s 0.2352 m
+[localization_tests-1]     --- extra lap around the square after all 8 trials ---
+[localization_tests-1]   [FAIL] jerk_with_motion: 6/8 trials passed -- trial 1: truth error 0.3475 m after one leg and 1 s (limit 0.3077 m for a 0.4395 m jerk), map->nav_odom moved 0.2133 m; trial 2: truth error 0.0976 m after one leg and 1 s (limit 0.2200 m for a 0.2277 m jerk), map->nav_odom moved 0.3101 m; trial 3: truth error 0.0457 m after one leg and 1 s (limit 0.2358 m for a 0.3368 m jerk), map->nav_odom moved 0.0494 m; trial 4: truth error 0.1283 m after one leg and 1 s (limit 0.2200 m for a 0.2664 m jerk), map->nav_odom moved 0.0782 m; trial 5: truth error 0.1873 m after one leg and 1 s (limit 0.2200 m for a 0.2952 m jerk), map->nav_odom moved 0.0294 m; trial 6: truth error 0.0518 m after one leg and 1 s (limit 0.2200 m for a 0.3021 m jerk), map->nav_odom moved 0.0330 m; trial 7: truth error 0.0636 m after one leg and 1 s (limit 0.2200 m for a 0.1050 m jerk), map->nav_odom moved 0.0740 m; trial 8: truth error 0.2352 m after one leg and 1 s (limit 0.2200 m for a 0.2939 m jerk), map->nav_odom moved 0.0452 m -- plus one extra closing lap around the square -- log_errors=0
+[localization_tests-1] jerk_with_motion (backend=amcl, use_rf2o=true) failed:
+[localization_tests-1] --- trial 1/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.090273, 0.010694, -0.004942)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (0.3188, -0.3026), |jerk| = 0.4395 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.247539, -0.133475, 0.121492) (|map->nav_odom - pre-jerk map->nav_odom|=0.2133 m)
+[localization_tests-1] truth error on arrival 0.4368 m, after 1 s 0.3475 m
+[localization_tests-1] --- trial 2/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.229403, -0.154553, 0.120896)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (0.1876, 0.1291), |jerk| = 0.2277 m
+[localization_tests-1] map->nav_odom after driving to next corner: (0.038664, -0.310372, 0.019142) (|map->nav_odom - pre-jerk map->nav_odom|=0.3101 m)
+[localization_tests-1] truth error on arrival 0.4686 m, after 1 s 0.0976 m
+[localization_tests-1] --- trial 3/8 ---
+[localization_tests-1] map->nav_odom before jerk = (0.034513, -0.353582, 0.008098)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (-0.1798, 0.2848), |jerk| = 0.3368 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.014921, -0.354200, 0.011322) (|map->nav_odom - pre-jerk map->nav_odom|=0.0494 m)
+[localization_tests-1] truth error on arrival 0.0235 m, after 1 s 0.0457 m
+[localization_tests-1] --- trial 4/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.021185, -0.353536, 0.007351)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (-0.1929, -0.1837), |jerk| = 0.2664 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.099256, -0.348401, 0.005192) (|map->nav_odom - pre-jerk map->nav_odom|=0.0782 m)
+[localization_tests-1] truth error on arrival 0.0461 m, after 1 s 0.1283 m
+[localization_tests-1] --- trial 5/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.081299, -0.370346, 0.015472)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (0.2175, -0.1997), |jerk| = 0.2952 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.052628, -0.376944, 0.002761) (|map->nav_odom - pre-jerk map->nav_odom|=0.0294 m)
+[localization_tests-1] truth error on arrival 0.0734 m, after 1 s 0.1873 m
+[localization_tests-1] --- trial 6/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.101517, -0.421892, 0.033525)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (0.2467, 0.1744), |jerk| = 0.3021 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.068898, -0.426755, 0.005042) (|map->nav_odom - pre-jerk map->nav_odom|=0.0330 m)
+[localization_tests-1] truth error on arrival 0.1016 m, after 1 s 0.0518 m
+[localization_tests-1] --- trial 7/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.099315, -0.454832, 0.013747)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (-0.0451, 0.0948), |jerk| = 0.1050 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.168381, -0.428265, 0.010316) (|map->nav_odom - pre-jerk map->nav_odom|=0.0740 m)
+[localization_tests-1] truth error on arrival 0.0073 m, after 1 s 0.0636 m
+[localization_tests-1] --- trial 8/8 ---
+[localization_tests-1] map->nav_odom before jerk = (-0.161574, -0.448190, 0.011104)
+[localization_tests-1] trigger_jerk called, actual applied (dx, dy) = (-0.1609, -0.2459), |jerk| = 0.2939 m
+[localization_tests-1] map->nav_odom after driving to next corner: (-0.204031, -0.432647, 0.010330) (|map->nav_odom - pre-jerk map->nav_odom|=0.0452 m)
+[localization_tests-1] truth error on arrival 0.3078 m, after 1 s 0.2352 m
+[localization_tests-1] --- extra lap around the square after all 8 trials ---
+[localization_tests-1] FAIL: 6/8 trials passed -- trial 1: truth error 0.3475 m after one leg and 1 s (limit 0.3077 m for a 0.4395 m jerk), map->nav_odom moved 0.2133 m; trial 2: truth error 0.0976 m after one leg and 1 s (limit 0.2200 m for a 0.2277 m jerk), map->nav_odom moved 0.3101 m; trial 3: truth error 0.0457 m after one leg and 1 s (limit 0.2358 m for a 0.3368 m jerk), map->nav_odom moved 0.0494 m; trial 4: truth error 0.1283 m after one leg and 1 s (limit 0.2200 m for a 0.2664 m jerk), map->nav_odom moved 0.0782 m; trial 5: truth error 0.1873 m after one leg and 1 s (limit 0.2200 m for a 0.2952 m jerk), map->nav_odom moved 0.0294 m; trial 6: truth error 0.0518 m after one leg and 1 s (limit 0.2200 m for a 0.3021 m jerk), map->nav_odom moved 0.0330 m; trial 7: truth error 0.0636 m after one leg and 1 s (limit 0.2200 m for a 0.1050 m jerk), map->nav_odom moved 0.0740 m; trial 8: truth error 0.2352 m after one leg and 1 s (limit 0.2200 m for a 0.2939 m jerk), map->nav_odom moved 0.0452 m -- plus one extra closing lap around the square -- log_errors=0
+[localization_tests-1] [  FAILED  ] Localization/DriftSuite.Scenario/jerk_with_motion, where GetParam() = "jerk_with_motion" (48703 ms)
+[localization_tests-1] [  FAILED  ] Localization/DriftSuite.Scenario/jerk_with_motion, where GetParam() = "jerk_with_motion"
+[localization_tests-1]   test_scenario[jerk_with_motion]       5.7      16.3       0.6                25.2       0.8     48.7   1.23
+[ERROR] [localization_tests-1]: process has died [pid 1968, exit code 1, cmd '/workspaces/isaac_ros-dev/install/sim/lib/sim/localization_suite --suite drift --real-time-factor 0 --headless --backend amcl --use-rf2o --spawn-x 5.25 --spawn-y -3.0 --scenario jerk_with_motion'].

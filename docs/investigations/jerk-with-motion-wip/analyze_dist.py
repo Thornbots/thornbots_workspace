@@ -1,6 +1,6 @@
 import re,glob,os,statistics as st
 rows=[]
-for f in sorted(glob.glob(os.path.expanduser('~/rjj/jerk/*/out/*-*.console'))):
+for f in sorted(glob.glob((os.environ['JERK_RESULTS']+'/jerk/*/out/*-*.console'))):
     t=open(f,errors='replace').read()
     m=re.search(r'\[(?:PASS|FAIL)\] jerk_with_motion: [^\n]*',t)
     if not m: print('no result',f); continue

@@ -1,6 +1,6 @@
 import re,glob,os,statistics as st
 R=[]
-for f in sorted(glob.glob(os.path.expanduser('~/rjj/jerk/*/out/*-*.console'))):
+for f in sorted(glob.glob((os.environ['JERK_RESULTS']+'/jerk/*/out/*-*.console'))):
     t=open(f,errors='replace').read()
     n=f.split('/')[-3]+'/'+os.path.basename(f)[:-8]
     b=[tuple(map(float,x)) for x in re.findall(r'map->nav_odom before jerk = \((\S+), (\S+), (\S+)\)',t)]

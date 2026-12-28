@@ -1,5 +1,5 @@
 import glob,os,re
-root=os.path.expanduser('~/rjj')
+root=os.environ['JERK_RESULTS']
 tot=[0,0]
 for pat in ('cmp/*/out/*-*/localization-logs','jerk/*/out/*-*/localization-logs','rc/drift/out/run/localization-logs'):
     for d in sorted(glob.glob(root+'/'+pat)):
