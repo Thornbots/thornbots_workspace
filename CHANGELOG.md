@@ -394,6 +394,12 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- A TensorRT load that hangs for 300 s restarts the stack, at most once per
+  boot; a second hang leaves the rest running without detections. Engine builds
+  have no limit unless configured. Robots need `install.sh` re-run
+  ([Engine plan](isaac-ros-startup/README.md),
+  [isaac-ros-startup #46](https://github.com/Thornbots/isaac-ros-startup/pull/46)).
+
 - A first EKF or AMCL start that crashes before giving a position starts over,
   instead of waiting for a position that never existed. A robot moved before
   that first position is still placed at its team start
