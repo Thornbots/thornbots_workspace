@@ -320,7 +320,12 @@ and the limits of the host checks.
 - **IMU-recal — MCBV3 sentry / infantry / hero — pending:** With the left switch down, the right stick must pitch
   the head and not yaw it. Hold the stick fully down for 3 s: drive stops, the IMU
   recalibrates after about 6 s, and control resumes with no yaw or pitch jump. Releasing before 3 s must do
-  nothing ([MCBV3 7c524a9](https://github.com/Thornbots/MCBV3/commit/7c524a9)).
+  nothing. Then check that controller drive and offset look both work again on hero and standard. Moving the left switch out
+  of offset look early must cancel the hold, so holding again takes the full 3 s
+  ([MCBV3 #185](https://github.com/Thornbots/MCBV3/pull/185), [7c524a9](https://github.com/Thornbots/MCBV3/commit/7c524a9)).
+- **HIT-ring — MCBV3 sentry / infantry / hero — pending:** Turn the head about 90° from the chassis and trigger each
+  armor panel by hand. The ring on the driver's screen must show the side that was hit, and follow the head as it
+  turns ([MCBV3 #186](https://github.com/Thornbots/MCBV3/pull/186)).
 - **CAN-health — MCBV3 sentry — unmeasured:** Flash with `can-bus-health=true`, record 60 s of drive, spin and
   patrol, and run `tools/decode_can_health.py --bag`. Each fitted motor ID must report about 1000 feedback/s, with
   no not-ready cycles and TEC, REC and LEC all 0. Reflash the normal build afterwards
