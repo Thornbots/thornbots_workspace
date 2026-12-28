@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping diagnostics: duplicate graph entry and rejected save scan</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1>Mapping diagnostics: duplicate graph entry and rejected save scan</h1>
+<p class="meta">Investigation · 2026-12-27 · headless sim, no physical robot · closes E-map-graph and E-map-freshness</p>
+
+<p>Both came from mapping rehearsals on 2026-10-26 and 10-27 (workspace <code>d0fd482</code>, sentry_localization <code>496e09f</code>, thornbots_pkg <code>c59bcc0</code>, sim <code>363ea2d</code>). Two <code>passthrough_odom_publisher</code> entries appeared in <code>ros2 node list</code>, and two map saves were rejected with <code>lidar scan stamp is stale or non-increasing</code>.</p>
+
+<h2 id="graph">Duplicate graph entry (E-map-graph)</h2>
+<p>No evidence of a second process. Entries that outlive their process reproduce it, but the October instance itself cannot be proven: no publisher GIDs or process list were recorded.</p>
+<ul>
+<li>October logs show one <code>passthrough_odom_publisher</code> start per launch. The workflow's <code>ensure_stack_stopped</code> found none for 3 s before launching.</li>
+<li>The October localize listing also doubled <code>cmd_vel_bridge</code>, <code>head_pitch_bridge</code> and <code>scan_bridge</code>, which launch once each.</li>
+<li>Controlled restarts of <code>passthrough_odom_publisher</code> with its loopback UDP profile, sampling PIDs, <code>/rosout</code> publisher GIDs, <code>ros2 node list</code> and a separate node's graph:</li>
+</ul>
+<table>
+<thead><tr><th>Case</th><th>Rounds</th><th>Listed twice</th><th>Live PIDs</th><th>GIDs</th><th>Lasted</th></tr></thead>
+<tbody>
+<tr><td>Stopped with SIGINT, then restarted</td><td>25</td><td>0</td><td>1</td><td>1</td><td>—</td></tr>
+<tr><td>SIGKILL, then restarted</td><td>3</td><td>3</td><td>1</td><td>2</td><td>18.6 s</td></tr>
+<tr><td>Two real processes</td><td>2</td><td>2</td><td>2</td><td>2</td><td>as long as sampled (30 s)</td></tr>
+</tbody>
+</table>
+<ul>
+<li>A duplicate with one PID is stale; a second real publisher has a second PID. A second GID alone does not tell them apart. <code>ros2 node list</code> and a separate node agreed, so this is not only the daemon.</li>
+<li>Clean exits can leave entries too: in one full-stack run a restarted sim listed <code>head_slider_relay</code> twice for about 13 s.</li>
+<li>Limit: October's second attempt had stopped the earlier stack about 50 s before the listing, with a clean exit. A leftover lasting that long did not reproduce.</li>
+</ul>
+<p>No code change. If it recurs, record <code>ps</code> and <code>ros2 topic info -v</code> before stopping anything.</p>
+
+<h2 id="freshness">Rejected save scan (E-map-freshness)</h2>
+<p>Reproduced on current nightly. Every rejection seen was a scan stamped more than 0.2 s ahead of the preflight node's sim clock, never an old or repeated stamp. There are two causes. The October messages did not carry the age, so which one hit then is unknown.</p>
+
+<h3 id="stall">1. The preflight node stopped receiving <code>/clock</code> (fixed)</h3>
+<ul>
+<li>With Fast DDS default transports, 67 of 77 rejections showed a gap of about 0.33 s (some 0.67 s) with no <code>/clock</code> in the preflight process, then old samples were handled one by one. An independent node already had the newer clock in 75 of 77.</li>
+<li>Alternating blocks on the same live stacks: shared memory 32 rejections in 540 preflights, UDP-only loopback 0 in 540.</li>
+<li>Inference, not measured: 0.33 s is one third of Fast DDS's default 1 s shared-memory health-check timeout, which suggests a missed wake-up.</li>
+<li>Fix: <a href="https://github.com/Thornbots/thornbots_pkg/pull/136">thornbots_pkg #136</a> puts the workflow's own node on UDP under <code>--sim-time</code>. <a href="https://github.com/Thornbots/thornbots_pkg/pull/129">#129</a> adds the age, step, stamp and clock to the message. Gates and limits are unchanged.</li>
+</ul>
+
+<h3 id="late-clock">2. The sim published <code>/clock</code> late (open)</h3>
+<ul>
+<li>With the fix, rejections still happen on a starved host. In all 57, the preflight node had no <code>/clock</code> gap and an independent node on shared memory saw the same clock value within 2 ms, 0.2 to 0.8 s behind the scan stamp. The gate was right.</li>
+</ul>
+<table>
+<thead><tr><th>Busy loops on a 4-CPU runner</th><th>Median real-time factor</th><th>Nightly rejected</th><th>With fix rejected</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0.97</td><td>8 of 180</td><td>0 of 180</td></tr>
+<tr><td>1</td><td>0.84</td><td>12 of 180</td><td>4 of 180</td></tr>
+<tr><td>2</td><td>0.76</td><td>52 of 180</td><td>53 of 180</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Why the sim's clock falls behind its scans was not investigated.</li>
+<li>Both causes need sim time. On the robot the workflow reads the system clock, so this path does not exist there. Not tested on hardware.</li>
+<li>A later successful save does not explain any of these rejections and was not used as evidence.</li>
+</ul>
+
+<h2 id="versions">Versions and evidence</h2>
+<ul>
+<li>GitHub runners, image <code>ghcr.io/thornbots/isaac-ros:ros-ci-49aaa6dadd5cd392c681e76a-amd64</code>: Fast DDS 2.14.7, rmw_fastrtps_cpp 8.4.5, rclpy 7.1.13, slam_toolbox 2.8.5, ros_gz_bridge 1.0.25 (read in the last run). Pins: sentry_localization <code>6707cc8</code>, sim <code>ddb0c46</code>, thornbots_pkg <code>0023b45</code> or <code>6d819d3</code> against base <code>07451cd</code>.</li>
+<li>First reproduction (4 rejections in 60) and the graph table: image <code>thornbots-sim:snapshot-2026-09-11-amd64</code>, workspace <code>ccb3b67</code>; package versions not recorded. The two-process row is from a runner.</li>
+<li>Runner runs: <a href="https://github.com/Thornbots/thornbots_workspace/actions/runs/52206295328">stall and graph</a>, <a href="https://github.com/Thornbots/thornbots_workspace/actions/runs/52214197569">transport A/B</a>, <a href="https://github.com/Thornbots/thornbots_workspace/actions/runs/52218869507">fix against nightly</a>.</li>
+<li>Logs and probe scripts, local only: <code>~/ros2_ws/emap-diagnostics-20261227/</code> on the Mac mini. October's: <code>~/ros2_ws/mapping-procedure-20261026/</code> and <code>move-operator-workflow-20261026/</code>.</li>
+</ul>
+</main>
+</body>
+</html>
