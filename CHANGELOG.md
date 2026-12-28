@@ -394,6 +394,12 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- A first EKF or AMCL start that crashes before giving a position starts over,
+  instead of waiting for a position that never existed. A robot moved before
+  that first position is still placed at its team start
+  ([restart behavior](sentry_localization/README.md),
+  [sentry_localization #74](https://github.com/Thornbots/sentry_localization/pull/74)).
+
 - `ros2 run thornbots_pkg chain_benchmark` replays a bag, or a synthetic stream,
   through the targeting nodes and prints callback times, latency, drops and CPU.
   A real-bag run on the Orin is still needed

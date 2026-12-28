@@ -106,6 +106,14 @@ and the limits of the host checks.
 
 ## Lidar and camera
 
+- **SEED-retry — sentry_localization — pending:** Start with the lidar unplugged, run
+  `pkill -KILL -f 'localization_backend amcl'` in the container, then plug it in: AMCL should localize from the team
+  start. Then drive and kill `ekf_node`: expect `Navigation continues after the EKF restart`
+  ([sentry_localization #74](https://github.com/Thornbots/sentry_localization/pull/74)).
+- **ENGINE-hang — isaac-ros-startup — pending:** With a saved plan, reboot, set `ENGINE_LOAD_TIMEOUT_S=1` and start:
+  expect one restart, then `running without detections, no further restart`, then detections once the load finishes.
+  The plan and its `.sha256` stay unchanged. Clear the setting afterwards
+  ([startup #46](https://github.com/Thornbots/isaac-ros-startup/pull/46)).
 - **ENGINE-plan — isaac-ros-startup — pending:** With the ONNX present, re-run `install.sh` and start: the log
   should show `engine plan loaded and marked complete` with no rebuild. Then stop, delete the plan's `.sha256`,
   run `truncate -s 1M` on the plan and start: expect one restart, a rebuild, then detections
