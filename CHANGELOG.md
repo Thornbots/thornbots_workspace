@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior, re-run `install.sh` and restart the stack:** with
+  remote DDS off (the default), the YOLO launch, video republisher, bag
+  recorder and Foxglove use the same loopback Fast DDS profile as
+  `auto.launch.py`, so processes past participant id 31 can find each other.
+  Not yet run on a robot: needs the
+  [DDS-startup check](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([startup #47](https://github.com/Thornbots/isaac-ros-startup/pull/47)).
+
 - The robot and `ros-ci` images ship Fast DDS 2.14.8 instead of 2.14.7, which
   fixes crashes and resource exhaustion from malformed network packets. Builds
   fail below 2.14.8. Robots need a new image and a stack restart; the Isaac ROS
