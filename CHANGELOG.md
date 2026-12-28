@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior, reflash the MCB:** hero and standard keep controller
+  drive after an IMU recalibration instead of ending up in keyboard drive, and
+  leaving offset look cancels an unfinished recalibration or mapping hold
+  ([MCBV3 #185](https://github.com/Thornbots/MCBV3/pull/185)). The driver's hit
+  ring shows the side that was hit
+  ([MCBV3 #186](https://github.com/Thornbots/MCBV3/pull/186)). Not yet run on a
+  robot: needs the [IMU-recal and HIT-ring checks](docs/ROBOT_TESTS.md).
+
 - **Real-robot behavior, re-run `install.sh` and restart the stack:** with
   remote DDS off (the default), the YOLO launch, video republisher, bag
   recorder and Foxglove use the same loopback Fast DDS profile as
@@ -535,6 +543,12 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- Per-team planning maps built from the sim's collision mesh, for the coming
+  opt-in Nav2 route planner; nothing loads them yet
+  ([localization #75](https://github.com/Thornbots/sentry_localization/pull/75)).
+  The native Mac environment includes the Nav2 planner
+  ([common #40](https://github.com/Thornbots/isaac_ros_common/pull/40)).
 
 - Sim tests check that tracking-bench filters only select cells and don't change
   how a cell runs ([sim #194](https://github.com/Thornbots/sim/pull/194)).

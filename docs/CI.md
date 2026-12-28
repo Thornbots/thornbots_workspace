@@ -84,7 +84,7 @@ password.
 - [Inside it](../.github/scripts/nightly_tests_inside.sh): the hosted sentry
   firmware build and `colcon build`/`colcon test` as in the `package-repo:
   workspace` job of [ros.yml](../.github/workflows/ros.yml), then the sim
-  Gazebo E2E stages GitHub cannot run, `mcb_parked` and `mcb_drive` with
+  Gazebo E2E stages that GitHub CI does not run, `mcb_parked` and `mcb_drive` with
   `backend:=hosted`, headless, one at a time.
 - It skips, logging why, when another container on the mini runs a sim stack.
 - One run at a time: it holds a `lockf` lock on `~/ros2_ws/nightly-ci/.lockfile`
