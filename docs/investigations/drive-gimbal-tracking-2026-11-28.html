@@ -35,7 +35,6 @@
 <p>The gate tracking margin (sentry only) takes <code>|yaw setpoint − measured yaw| × range</code> off the panel half-width. Offline it promised a higher hit rate, but the shots it blocked were mostly replaced by later shots that hit no more often. It cost hits/s in every segment. On its own (100 mm tolerance, 16 encounters) it gave drive 55.3 → 58.3% but 3.57 → 3.23 hits/s, and parked 5.12 → 4.67 hits/s. It is not shipped. We kept the yaw/pitch gains: they are robot-tuned, and the yaw loop already tracks a continuous plan.</p>
 <h2 id="open">Open</h2>
 <ul>
-<li>Sentry pitch has no velocity feedback (<code>KPV</code> = <code>KIV</code> = 0). In sim it settles ~11 mrad low of the plan. The gate accounts for it, but it costs vertical margin. Gains are robot-tuned, so we did not change them from sim.</li>
 <li>The UART load is ~60 Hz × 89 bytes, about half the Jetson → MCB link. The robot check is <a href="../ROBOT_TESTS.md#moving-aim">B-target-state-rate</a>.</li>
 </ul>
 <p>Evidence: <code>~/Movies/sim-demo-2026-11-21/drive-aim3</code> (<code>RESULT.md</code>, <code>runs/</code>, <code>fw-trk-debug.patch</code>, <code>trk.py</code>, <code>plan.py</code>, <code>extrap.py</code>, <code>gate.py</code>, <code>rangegate.py</code>).</p>

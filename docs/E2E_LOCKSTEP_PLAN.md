@@ -13,9 +13,8 @@ producer of a UART frame (bridge TX acks and a per-hold queue, any-of, counted a
 a POSE-consumption hold, the EKF with its queued-stamp ack, rf2o, detector and tracker chains), with lidar noise keyed
 per stamp, paths, truth and parameter changes taken by tick, and the scorer's windows counted in ticks. The read stream
 into the firmware, `shots.jsonl` and `states.jsonl` are identical across three unthrottled runs of every
-`mcb_parked` cell, `mcb_drive` and `mcb_match`. Still open: the RTF=1 and two-core gz runs (they need a Mini with no
-other agent container) and the Mac/Archlinux comparison, which stays out of scope
-(see the [T17 investigation](../sim/docs/t17-consistent-runs-2026-11-05.md#2026-11-06-pass-3-the-remaining-timing-races)).
+`mcb_parked` cell, `mcb_drive` and `mcb_match`. The RTF=1 and two-core gz runs match too; the Mac/Archlinux
+comparison stays out of scope (see the [T17 investigation](../sim/docs/t17-consistent-runs-2026-11-05.md#2026-11-06-pass-3-the-remaining-timing-races)).
 Every stage runs the MCB emulator, so step 8 is done ([`E2E_PLAN.md`](E2E_PLAN.md)).
 
 The optional [Type C backend](../sim/README.md#type-c-board-execution-with-renode)
@@ -94,7 +93,7 @@ in wall time but computes the same thing. A fast one never waits on a sleep.
 
 Done: `sim/src/lockstep_gate.cpp`, loaded into the world when
 `lockstep:=true`, the default for e2e. It holds at 5 ms MCB batch deadlines
-only; the remaining hold points are in step 4. Its contract:
+and at step 4's producer chains. Its contract:
 
 - It stops at the next hold point and blocks until a release arrives.
   Releases come on a gz-transport topic,
@@ -102,7 +101,7 @@ only; the remaining hold points are in step 4. Its contract:
   from `PostUpdate` to `PreUpdate` when the firmware runs in the step.
 - Make sure the `/clock` ROS sees while held equals the hold time. Check
   this with a test; don't assume it.
-- A wait longer than `max_wait_s` of wall time (2 s) is a **lockstep
+- A wait longer than `max_wait_s` of wall time is a **lockstep
   timeout**. Log it and count it. The harness fails a run with any.
 - Don't use the world-control `multi_step` service: each call costs a full
   service round trip.
@@ -232,8 +231,8 @@ benches still use them (`sim/AGENTS.md`).
 
 ## Order and done-when
 
-Live implementation order and completion gates are maintained in
-[ROADMAP T17](ROADMAP.md#a-acceptance-details). The numbered sections above retain the design contract
+T17 was accepted on 2026-11-07
+([record](../sim/docs/t17-consistent-runs-2026-11-05.md)). The numbered sections above retain the design contract
 and historical implementation state, not an independent backlog.
 
 ## Running it

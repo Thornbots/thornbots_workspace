@@ -187,6 +187,7 @@ not a claim about later foundation edits. The firmware rows on the 100 W
 startup limit and missing referee data were fixed by
 [MCBV3 #182](https://github.com/Thornbots/MCBV3/pull/182), 2026-12-27; current
 behavior is in [Chassis power limit](../../firmware/MCBV3/README.md#chassis-power-limit).
+The sim's fixed 240 W limit was fixed by [sim #189](https://github.com/Thornbots/sim/pull/189).
 
 | Source path (relative to package) | Observation / implication for owner |
 | --- | --- |

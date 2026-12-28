@@ -17,7 +17,7 @@ initialized by normal submodule checkout, like the other packages.
 | Workspace and isaac_ros_common | [Subprocess](../isaac_ros_common/isaac_common_py/tests) and [robot-image helper](../isaac_ros_common/tests) tests |
 | Workspace | Native arm64 robot-image build and package tests |
 | Workspace, covering bumped package commits | [Repository policy](#repository-policy) and its [regression tests](../.github/quality/test_policy.py) |
-| MCBV3 | ARM builds in all robot/sysid combinations and hosted control/UART tests on `main` pushes and PRs into `main` |
+| MCBV3 | ARM builds for infantry, hero and sentry in every sysid mode and hosted control/UART tests on `main` pushes and PRs into `main` |
 
 The `robot_localization` fork has no workflow of its own yet: its 750-test suite runs locally
 (`colcon test --packages-select robot_localization`; `test_filter_base_diagnostics_timestamps`
@@ -28,7 +28,7 @@ lists, so a robot keeps the apt 3.8.3.
 Portable packages are thornbots_pkg, sim, sentry_localization,
 rf2o_laser_odometry, ros2_dji_serial_bridge, Realsense_ROI_Depth_Rectifier,
 sllidar_ros2, and nav_pkg. Package workflows pin reusable tooling to existing immutable
-workspace commits retained by `ci-tooling-884bfe6` and `ci-ros-58b7bf0` tags.
+workspace commits on `nightly`.
 Their `workspace-ref` independently pins the integrated dependency workspace.
 Refresh this immutable dependency pin across all eight portable package
 workflows when integrated interfaces change. Updating workspace nightly alone
@@ -77,7 +77,7 @@ the workspace's pins and drives `agent_container.sh`. `install` keeps non-defaul
 password.
 
 - It updates `~/ros2_ws/nightly-ci/src` to `origin/nightly` (public https, the
-  portable packages, `isaac_ros_common` and MCBV3) and starts one
+  portable packages, `isaac_ros_common`, `robot_localization` and MCBV3) and starts one
   [agent container](../.claude/skills/isaac-ros-docker/SKILL.md#your-own-container)
   for the run; its container is removed afterwards. Colima stops only when
   no containers are running.

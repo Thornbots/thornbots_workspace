@@ -30,8 +30,7 @@ speed work below makes each run cheaper and makes one run cover more.
 
 ## Speed
 
-Live speed work and its numerical acceptance are maintained in
-[ROADMAP D](ROADMAP.md#d-and-e-acceptance-details). This document retains the match design and scoring reference.
+Speed work (D-speed) is [paused](ROADMAP.md#paused-sim-work); its acceptance text is in the previous roadmap linked there. This document retains the match design and scoring reference.
 
 Historical speed measurements (Mac llvmpipe, 2026-09-29): subscribed 60 Hz RGB-D capped a bare server
 near RTF 2.2; depth alone at 60 Hz reduced bare `sim.launch.py` from RTF 2.66 to 1.1. Box collisions
@@ -51,7 +50,7 @@ in each implementation commit; these historical measurements do not establish cu
 | Detector stand-in | `detector_standin` (`sim/src/detector_standin.cpp`) publishes `/cv/panel_detections` for every stage with no camera, in `roi_depth_node`'s place (the user, 2026-10-05) | Every 60 Hz sim tick: each panel on every other robot that faces the camera (the 145 deg exposure cone) and lands in the D435's image, its true centre and corners in `camera`, class by team (blue 0-3, red 4-7). Ray noise is a parameter, off by default. Occlusion by the field and other robots: not done (the depth check went with the camera) |
 | MCB emulator | Every stage and `mcb.launch.py` run checked-out MCBV3 on a pty inside each gz physics step. The parked stage and MCB launch optionally execute the normal board ELF in [Renode](../sim/README.md#type-c-board-execution-with-renode) | The owner documents peripheral/timing and plant limits. POSE/REF_SYS, CV_TARGET, RELOCALIZE and motor control come from the firmware; rebuild after firmware edits |
 | Driving | `mcb_drive`/`mcb_match` select firmware auto-drive through DBUS; ghosts own their routes. The board ELF defaults to Renode with CAN motor feedback/forces and AMCL/rf2o/EKF active. [Design](../sim/README.md#driving-and-combat-diagnostics-mcb_drive) | [Acceptance evidence](../sim/docs/mcb-auto-drive-2026-10-12.md); [`waypoint_nav`](../nav_pkg/README.md) publishes its goals |
-| Referee emulator | `mcb_match` tracks 400 HP per robot, 20 HP per hit. HP, team, stage, time and hurt panel enter the physical referee parser; HP and team are checked on returning UART `REF_SYS` | Verify `delta_angle_got_hit_in`; heat, ammo and respawn are not modeled |
+| Referee emulator | `mcb_match` tracks 400 HP per robot, 20 HP per hit. HP, team, stage, time and hurt panel enter the physical referee parser; HP and team are checked on returning UART `REF_SYS` | Ghost heat, ammo and respawn are not modeled |
 | Shots | `mcb_match` advances ballistic 22 m/s shots from truth muzzles. The first field, chassis hull or canted panel impact absorbs the shot. Damage needs >12 m/s relative normal speed, the exposure cone and 50 ms per-panel dead time | Non-chassis appendage blockers and detector occlusion remain unmodeled |
 
 The E2E launch starts `thornbots_nav`'s
@@ -84,12 +83,11 @@ stage runs the MCB emulator (the user, 2026-10-08).
    counting HP. One fixed-seed scenario of set length, split into scored
    segments.
 
-Remaining moving-shooter work and its acceptance bar are in
-[ROADMAP track B](ROADMAP.md#b-hit-while-we-move).
+Remaining moving-shooter sim work (B-moving) is [paused](ROADMAP.md#paused-sim-work); its acceptance text is in the previous roadmap linked there.
 
 All three stages run on nightly. Commands and model limits are in
 [sim's README](../sim/README.md#driving-and-combat-diagnostics-mcb_drive);
-current results and open work are in [ROADMAP track A](ROADMAP.md#a-the-match-test).
+open match work is [paused](ROADMAP.md#paused-sim-work).
 
 Coordinated runs bring the stack up at sim epoch zero and hold every
 Jetson-side producer of a UART frame in lockstep. T17 was accepted with those
@@ -119,4 +117,4 @@ and [the frame tree and `root` choice](../thornbots_pkg/README.md#pose_translato
 
 ### Done when
 
-Live completion gates are maintained in [ROADMAP A](ROADMAP.md#a-acceptance-details).
+Match acceptance (A-combat, A-model) is [paused](ROADMAP.md#paused-sim-work); its acceptance text is in the previous roadmap linked there.

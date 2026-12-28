@@ -129,7 +129,7 @@ and the limits of the host checks.
 - **LIDAR-start — sllidar_ros2 / thornbots_pkg — pending:** Start with the lidar unplugged, then plug it in;
   `/scan` and `/scan_odom` should recover without restarting the stack ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19)).
 - **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at three or more
-  speeds, with `stamp_from_first_sample` off and then on. Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
+  speeds, with `stamp_from_first_sample` off and then on (a node parameter; `auto.launch.py` has no argument for it). Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
   fit heading error against pan speed. Turn it on only if its offset is about half of `scan_time` (44 ms), agrees
   within about 10 ms between directions and runs, and scatters no more than with it off
   ([steps](https://github.com/Thornbots/sllidar_ros2/pull/24), [#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
@@ -159,8 +159,8 @@ and the limits of the host checks.
   (`ros2 param get` `rgb_camera.enable_auto_exposure`, `exposure`, `gain` on the camera node), check that
   exposure 30 is 3 ms and not 30 µs, then tune exposure/gain under field lighting for blur, brightness and
   flicker. [Camera profile](../realsense-yolov8-nitros-bridge/README.md#camera-profile).
-- **T43 — CV keypoint pipeline — unmeasured:** Once a YOLO26 pose model exists, build its engine on the Orin
-  and run `decoder:=yolo26`: confirm TensorRT's output reaches `Yolo26DecoderNode` as `[1,300,18]` and
+- **T43 — CV keypoint pipeline — unmeasured:** With T45's v4 pose model running (`decoder:=yolo26`, the boot
+  default), confirm TensorRT's output reaches `Yolo26DecoderNode` as `[1,300,18]` and
   `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
   normal yaw error against a plate at known pose, and replace the placeholder `armor_geometry.yaml` from
   the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
@@ -245,8 +245,7 @@ and the limits of the host checks.
   If it stays 2, make the robot safe, halt twice over SWD about 1 s apart and compare `drivers.i2c.odom.lastSuccessMs`;
   if it does not advance, scope SDA/SCL.
   Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
-  LEDs, repeating double beep every 1 s after the 3 s boot grace while the controller is connected, silenced on
-  controller disconnect) and that fresh reads clear the alarm without clearing the latch. Sim and hosted tests do
+  LEDs, no beep: the alarm is off by default) and that fresh reads do not clear the latch. Sim and hosted tests do
   not model real bus hangs or I2C2 interrupt timing.
   [Odometry](../firmware/MCBV3/README.md#aim-and-navigation-odometry).
 - **CAM-hub — startup / hero — hero confirmed, others unmeasured:** The camera hub power-cycle
@@ -328,4 +327,4 @@ and the limits of the host checks.
   [Owner](../firmware/MCBV3/AGENTS.md) · [Arm control design](investigations/engineer-arm-ik-2026-12-05.md).
 - **SIM-plant-calibration — sim / firmware:** Measure tire/braking/suspension and board gimbal/indexer response before
   treating simulated gains, feed geometry or timing as physical calibration. Subsequent model implementation and Mini
-  regressions remain [SIM-plant-model](ROADMAP.md#additional-mini-work); keep current limits while unmeasured. [Plant limits](../sim/README.md#mcb-emulator).
+  regressions remain [SIM-plant-model](ROADMAP.md#r-real-robot-against-sim); keep current limits while unmeasured. [Plant limits](../sim/README.md#mcb-emulator).

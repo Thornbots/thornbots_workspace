@@ -112,7 +112,7 @@ ground truth for a running container:
 | `realsense-yolov8-nitros-bridge` | `realsense_yolov8_nitros_bridge` |
 
 `sim` is **not** in that list. Real hardware never launches gz-sim, so it is
-the one package with no shadow copy, and a fresh container needs
+the one first-party package with no shadow copy, and a fresh container needs
 `install-sim.sh` before the first sim launch. See `SKILL.md`.
 
 ## `isaac-ros` flags and common tasks
@@ -165,8 +165,7 @@ no-root install into `~/.local` (its header says how).
 - X11 forwarding for GUI apps (rviz2, gz sim): `DISPLAY` and `.Xauthority`
   forwarded from the host
 - `--network host`, `--ipc=host`, `--privileged`
-- `ROS_DOMAIN_ID` from the host env, overridden to 1 by `/etc/bash.bashrc`
-  until the robots move to Jazzy
+- `ROS_DOMAIN_ID` from the host env, else 1
 - Container user is created/renamed on entry to match your host UID/GID
   (`workspace-entrypoint.sh`), and added to `video`, `plugdev`, `sudo`, and
   **`dialout`**, the last one from `Dockerfile.thornbots`'s entrypoint
@@ -220,7 +219,8 @@ docker exec -u admin --workdir /workspaces/isaac_ros-dev "$ISAAC_ROS_CONTAINER" 
 
 Sending `SIGINT` to just the launch process's PID doesn't reliably propagate
 to child nodes when it was started without a controlling TTY (e.g. via
-`docker exec -d`); you have to signal the whole process group. Running
+`docker exec -d`); `kill_launch.sh` signals every verified descendant, never a
+process group. Running
 `kill` as raw `docker exec` argv (no `-u admin`, no shell) was found to
 silently fail to deliver the signal at all, even though it looks like it ran;
 it has to go through `bash -c` as the user that owns the process.
@@ -230,8 +230,8 @@ that leaves orphaned children running alongside a fresh relaunch causes
 duplicate-node TF jitter.
 
 **Get the PID from `kill_launch.sh -l`, not `ps aux | grep "ros2 launch"`.**
-That grep also matches `dexec.sh`'s own bash wrapper; killing *that* PID's
-group leaves the real tree running. (The `ps aux` grep is still the right
+That grep also matches `dexec.sh`'s own bash wrapper, which `kill_launch.sh`
+refuses. (The `ps aux` grep is still the right
 tool for the different job of *detecting* whether a session is live before
 you start one.)
 
@@ -270,8 +270,8 @@ you start one.)
 | peers-free XML | none | 0 (14 multicast) |
 | peers-free XML | `LOCALHOST` | 0 |
 
-So `LOCALHOST` does not suppress the peers; for a launch, off means no profile
-plus the range. `LOCALHOST` also re-adds the SHM transport to a UDP-only XML (8 segments
+So `LOCALHOST` does not suppress the peers; for a launch, off means `thornbots_pkg`'s
+`fastdds_local.xml` and no range. `LOCALHOST` also re-adds the SHM transport to a UDP-only XML (8 segments
 under `/dev/shm`, 0 without it), so the pinned UDP-only nodes use loopback-only
 `*_local.xml` twins (interface whitelist and peer `127.0.0.1`) and
 `ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT`; those interoperate with
@@ -488,9 +488,11 @@ do nothing.
   layer picks it up, not in the Dockerfile. Sim-only deps stay out of the
   image (`install-sim.sh`).
 - A new first-party package needs its ROS package name (from `package.xml`,
-  not its directory: `dji_serial_bridge`, `roi_depth_query` and
+  not its directory: `dji_serial_bridge`, `roi_depth_query`, `thornbots_nav` and
   `realsense_yolov8_nitros_bridge` differ) in the `--packages-select` list;
-  the `COPY`s pick it up. Fold any new file into
+  the `COPY`s pick it up. Add it to the overlay's lists too:
+  `robot_overlay_build.sh`, `robot_image_contract.py` and startup's
+  `workspace-setup.sh`. Fold any new file into
   the existing config `RUN` rather than adding a layer.
 
 
