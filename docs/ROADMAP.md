@@ -87,8 +87,8 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
   [Measured limits](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
 <a id="issues-found"></a>
 
-- **RULES-S2 — sim — open:** The sim MCB sends a fixed 240 W referee limit, not the 80 W (3v3) or 120 W
-  (Tournament) that the [firmware](../firmware/MCBV3/README.md#chassis-power-limit) now follows
+- **RULES-S2 — sim — open:** The sim referee sends the 80 W (3v3) limit, or 120 W (Tournament) when set, that the
+  [firmware](../firmware/MCBV3/README.md#chassis-power-limit) follows
   ([audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03)). Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
   publishes: Season 2 Site Manual, dot-matrix

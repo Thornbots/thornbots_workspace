@@ -394,6 +394,10 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Sim: the referee sends the sentry an 80 W chassis power limit (ARCC Season 2
+  3v3) instead of 240 W; `chassis_power_limit` sets 120 W for the Sentry
+  Tournament ([sim #189](https://github.com/Thornbots/sim/pull/189)).
+
 - A TensorRT load that hangs for 300 s restarts the stack, at most once per
   boot; a second hang leaves the rest running without detections. Engine builds
   have no limit unless configured. Robots need `install.sh` re-run
