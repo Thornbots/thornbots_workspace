@@ -12,6 +12,13 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- The robot and `ros-ci` images ship Fast DDS 2.14.8 instead of 2.14.7, which
+  fixes crashes and resource exhaustion from malformed network packets. Builds
+  fail below 2.14.8. Robots need a new image and a stack restart; the Isaac ROS
+  nodes have not run on it yet
+  ([isaac_ros_common #41](https://github.com/Thornbots/isaac_ros_common/pull/41),
+  [#339](https://github.com/Thornbots/thornbots_workspace/pull/339)).
+
 - **Real-robot behavior (sentry), reflash the MCB:** the chassis is capped at
   80 W during 3v3 initialization and countdown (was 100 W), and at 80 W when the
   referee's limit is missing, zero or over 1 s old. The Sentry Tournament follows
