@@ -40,7 +40,7 @@ What the script refuses or guarantees, so you do not have to:
 - **Domain/partition:** a unique `ROS_DOMAIN_ID` (100-199, never the robots'
   1, 3 or 7) and `GZ_PARTITION=agent-<task>-<domain>` per container; collisions with
   any other container are refused. `dexec.sh` re-asserts them after
-  `/etc/bash.bashrc`, which hardcodes domain 1, so use it, not bare
+  `/etc/bash.bashrc`, which hardcodes domain 1 in images built before common #38, so use it, not bare
   `docker exec`. sim's MCB PTY link derives from both
   (`/tmp/mcb_emulator_pty-<partition>-<domain>`) in the container's own `/tmp`.
 - **Network:** default bridge, private IPC, no published ports, not
@@ -160,7 +160,7 @@ that touch shared interfaces.
   `src/` and keeps its own `build/`, `install/`, `log/` volumes, gone with it.
   Packages are at `/workspaces/isaac_ros-dev/src/<pkg>`; a path missing that
   `src/` resolves to nothing instead of erroring.
-- `ROS_DOMAIN_ID` is 1 in this image's shells. Robot stacks run on their own
+- `ROS_DOMAIN_ID` defaults to 1 in this image's shells. Robot stacks run on their own
   domain (sentry 7, standard 3, hero 1;
   [domain per robot](../../../isaac-ros-startup/README.md#design-notes)), so
   cross-machine work exports the robot's domain.
@@ -236,7 +236,7 @@ stack it inspects must agree on remote DDS and `ROS_DOMAIN_ID`, or neither sees
 the other. List nodes with `ros2 node list --no-daemon --spin-time 10`; a
 shorter wait gives partial lists. Its recorded invariants were measured on
 Fast DDS 2.6 (Humble); Jazzy ships 2.14 and they are due a re-measure
-([ROADMAP T38](../../../docs/ROADMAP.md#later-needs-a-robot)).
+([T38](../../../docs/ROBOT_TESTS.md#robot-acceptance)).
 
 Two things in that file look removable and aren't: the `239.255.0.1` peer
 (without it local discovery breaks, the 2026-07-20 postmortem) and
@@ -247,20 +247,22 @@ Two things in that file look removable and aren't: the `239.255.0.1` peer
 2026-09-20 note that SHM hides nodes from a robot shell (1 of 15 in `ros2 node
 list`) was most likely logind's `RemoveIPC=yes`; the mechanism and the fix are
 in [isaac-ros-startup's README](../../../isaac-ros-startup/README.md#design-notes).
-A process started by `docker exec` into the running stack still finds few or
-none, which `isaac-ros-startup/AGENTS.md` lists as open (2026-10-03). If it
-reappears, check `ls /dev/shm | grep -c fastrtps` against a node's
+Shells in images built since common #38
+[find every node](../../../isaac_ros_common/docker/README.md#shell-discovery); the
+robot check is [E-discovery](../../../docs/ROBOT_TESTS.md#consolidated-hardware-checks). If nodes
+go missing, check `ls /dev/shm | grep -c fastrtps` against a node's
 `grep -c fastrtps /proc/<pid>/maps`: mapped but missing means deleted.
 
 `auto.launch.py` still pins the small high-level publishers
 (`dji_serial_bridge`, `pose_translator`, `odom_tf_broadcaster`,
-`robot_state_publisher`, `target_tracker`, `point_to_cv_target`) to
-`thornbots_pkg/config/fastdds_udp_only.xml`, and
+`robot_state_publisher`, `target_tracker`, `target_manager`, `point_to_cv_target`,
+`mmm`, `match_wifi_guard`) to `thornbots_pkg/config/fastdds_udp_only_local.xml`
+(`fastdds_udp_only.xml`, with the robots' peers, when remote DDS is on), and
 `dds_transport:=udp_only` puts every node that file launches on UDP (not
 `sentry_localization`'s nodes or the camera launch). One-off CLI calls can borrow the profile:
 
 ```bash
-export FASTRTPS_DEFAULT_PROFILES_FILE=$(ros2 pkg prefix thornbots_pkg)/share/thornbots_pkg/config/fastdds_udp_only.xml
+export FASTRTPS_DEFAULT_PROFILES_FILE=$(ros2 pkg prefix thornbots_pkg)/share/thornbots_pkg/config/fastdds_udp_only_local.xml
 ```
 
 `sentry_localization` keeps its own copy of the same profile for
@@ -307,13 +309,13 @@ dexec.sh -- ps aux | grep -E 'gz sim|gz_server|slam_toolbox|amcl|map_server|ekf_
 If something is running, **ask before touching it**; it may be the user's own
 work. Afterwards, tear down what you started (`kill_launch.sh <pid>`, or
 a `sim::LaunchTree` that goes out of scope for ad hoc C++: its destructor SIGINTs, then SIGKILLs, the whole process group) and re-run the
-check. reference.md covers the official suites and the `--headless` flag.
+check. reference.md covers the official suites and `headless:=true`.
 
 ## Troubleshooting quick hits
 
 - `ros2 topic list` nearly empty, `hz`/`echo` hang, `tf2_echo` says the frame
   doesn't exist, rviz Fixed Frame empty → the DDS profile, above, or a
-  `ROS_DOMAIN_ID` mismatch (shells start on 1; robots use 7, 3, 1).
+  `ROS_DOMAIN_ID` mismatch (shells default to 1; robots use 7, 3, 1).
 - Every drift scenario fails `stack NOT ready` → one possibility is a stale
   DDS profile; check `/etc/fastdds/profile.xml` against the DDS section.
 - Nodes visible from another machine but not from a shell on the robot, or a

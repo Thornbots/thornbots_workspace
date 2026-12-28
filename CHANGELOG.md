@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior, re-run `install.sh` and restart the stack:** with
+  remote DDS off (the default), the YOLO launch, video republisher, bag
+  recorder and Foxglove use the same loopback Fast DDS profile as
+  `auto.launch.py`, so processes past participant id 31 can find each other.
+  Not yet run on a robot: needs the
+  [DDS-startup check](docs/ROBOT_TESTS.md#robot-acceptance)
+  ([startup #47](https://github.com/Thornbots/isaac-ros-startup/pull/47)).
+
 - The robot and `ros-ci` images ship Fast DDS 2.14.8 instead of 2.14.7, which
   fixes crashes and resource exhaustion from malformed network packets. Builds
   fail below 2.14.8. Robots need a new image and a stack restart; the Isaac ROS
@@ -198,14 +206,13 @@ a dated release section when promoting the workspace to main.
 - **Real-robot behavior (sentry):** the pitch head no longer shakes at about
   9 Hz when auto aim is on. Chicken mode is off on the sentry: its pitch loop
   holds the joint again, while POSE `head_pitch` (the camera TF) and the fire
-  gate still include base tilt. With auto aim on and no target, the 5–15 Hz
-  pitch shake fell from 0.53° to 0.28° RMS and the 8 Hz peak went away. During
-  braking the barrel now tilts with the chassis again (up to ~4° in sim).
-  Infantry and hero keep chicken mode. The head is still a little shaky, at
+  gate still include base tilt. MCBV3 #179 (above) has since turned chicken mode
+  back on. With auto aim on and no target, the 5–15 Hz pitch shake fell from
+  0.53° to 0.28° RMS and the 8 Hz peak went away.
+  Infantry and hero kept chicken mode. The head is still a little shaky, at
   about 5 Hz ([MCBV3 #164](https://github.com/Thornbots/MCBV3/issues/164))
   ([MCBV3 #163](https://github.com/Thornbots/MCBV3/pull/163),
-  [sim #139](https://github.com/Thornbots/sim/pull/139); re-enabling is
-  [MCBV3 #162](https://github.com/Thornbots/MCBV3/issues/162)).
+  [sim #139](https://github.com/Thornbots/sim/pull/139)).
 - **Real-robot behavior (sentry):** aim no longer shakes when a tracked target
   briefly drops. Run 301 (2026-12-06) assigned and cleared the target 60 times
   in 50 s, and each clear pitched the head down to the 0.15 m idle height.
@@ -223,14 +230,15 @@ a dated release section when promoting the workspace to main.
   UART 12 and CAN 9/12), blocking STOP/BUSY waits are removed from `atomic::Lock`
   and ISRs, task-context GPIO recovery presets open-drain `ODR` high and verifies
   both lines release across 9 clocks + STOP with a 20 ms retry gate, and
-  `MT6701` transactions abort into deferred recovery after a 10 ms stall. Still
+  `MT6701` transactions abort into deferred recovery after a 10 ms stall
+  (400 ms on the sentry since MCBV3 #181). Still
   needs on-robot `MCB-I2C` hardware fault-injection acceptance
   ([MCBV3 #158](https://github.com/Thornbots/MCBV3/pull/158),
   [investigation](docs/investigations/mcb-i2c-irq-starvation-2026-12-06.html),
   [ROBOT_TESTS MCB-I2C](docs/ROBOT_TESTS.md#robot-acceptance)).
 
-- **Real-robot behavior (sentry):** sentry buzzer output (pod-fault double beep,
-  MMM Ready tone, and hit tone) now sounds only while the remote controller is
+- **Real-robot behavior (sentry):** the stale-pod double beep is off by default,
+  and sentry buzzer output (MMM Ready tone and hit tone) now sounds only while the remote controller is
   connected, silencing bench alarms when the controller is off; `OdomFault`
   latching and red LEDs stay active across disconnects
   ([MCBV3 README](firmware/MCBV3/README.md#mcb-mapping-machine-sentry),
@@ -315,8 +323,8 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #151](https://github.com/Thornbots/MCBV3/pull/151),
   [bridge #55](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/55)).
 - **Real-robot behavior (sentry):** a stalled STM32 I2C bus recovery no longer leaves the Pico odometry read
-  running forever at startup, and an active mapping (MMM) session latches into OdomFault, stops drive and saves,
-  and sounds a repeating double beep whenever pod reads are stale
+  running forever at startup, and an active mapping (MMM) session latches into OdomFault and stops drive and saves
+  whenever pod reads are stale
   ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152),
   [MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116); robot proof:
   [ROBOT_TESTS](docs/ROBOT_TESTS.md#robot-acceptance) MCB-I2C).
@@ -325,23 +333,18 @@ a dated release section when promoting the workspace to main.
   Off by default ([isaac-ros-startup #19](https://github.com/Thornbots/isaac-ros-startup/pull/19); robot proof:
   [ROBOT_TESTS](docs/ROBOT_TESTS.md#robot-acceptance) CAM-hub).
 
-- **Real-robot behavior:** boot the 832 px `26-mid-season-model-v3` pose
-  model (`yolo26s_26_midseason_v3.onnx`, `NETWORK_IMAGE_SIZE=832`). On its
-  held-out sim test it finds 88.6% of plates at 96.4% precision (v2: 85.3%);
-  on the sticker-era real set it is not better than v2 (72.7% vs 75.6% recall).
-  The service now forwards `YOLO_DECODER`, `NUM_KEYPOINTS` and
+- **Real-robot behavior:** the service now forwards `YOLO_DECODER`, `NUM_KEYPOINTS` and
   `NETWORK_IMAGE_SIZE` into the container; before, launch.env values for the
   decoder were ignored. Robots keep their existing `/etc/thornbots/launch.env`
-  until it is updated, and need the v3 ONNX copied in
-  ([isaac-ros-startup #31](https://github.com/Thornbots/isaac-ros-startup/pull/31),
+  until it is updated. The 832 px v3 model this change booted is superseded
+  by v4 (above) ([isaac-ros-startup #31](https://github.com/Thornbots/isaac-ros-startup/pull/31),
   [trained-models #2](https://github.com/Thornbots/trained-models/pull/2),
   [model-training #5](https://github.com/Thornbots/model-training/pull/5),
   [T44](docs/ROBOT_TESTS.md#lidar-and-camera)).
 - **Real-robot behavior:** switch the robot boot stack default from YOLO11s
-  boxes to the sim-only `yolo26s_26_midseason` (`yolo26s-pose`) corner-keypoint
-  model (`decoder:=yolo26`, `num_keypoints:=4`,
-  `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_fp16.plan`); first boot
-  without the `.plan` builds the TensorRT engine from `best.onnx`
+  boxes to a sim-only `yolo26s-pose` corner-keypoint model (`decoder:=yolo26`,
+  `num_keypoints:=4`; now v4, above); first boot without the `.plan` builds the
+  TensorRT engine from the ONNX
   ([isaac-ros-startup #30](https://github.com/Thornbots/isaac-ros-startup/pull/30),
   [trained-models #1](https://github.com/Thornbots/trained-models/pull/1),
   [model-training #4](https://github.com/Thornbots/model-training/pull/4)).
@@ -363,7 +366,7 @@ a dated release section when promoting the workspace to main.
   ([bridge #14](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/14),
   [T42](docs/ROBOT_TESTS.md#lidar-and-camera)). Add the YOLO26 corner-keypoint
   pipeline: `decoder:=yolo26` publishes light-bar keypoints at any square
-  network size (832 on robots), `roi_depth_node` solves plate pose and normal,
+  network size (960 on robots), `roi_depth_node` solves plate pose and normal,
   and `target_tracker` uses the normal's yaw. The robot boot stack already
   passes `decoder:=yolo26`, which nightly's camera bridge ignored: it ran its
   YOLOv8 box decoder on the pose model's output, so robots on nightly had no
@@ -400,6 +403,10 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- The operator preflight's rejected lidar scan stamp error now reports the
+  scan's age and allowed range, step, stamp, clock and accepted count
+  ([thornbots_pkg #129](https://github.com/Thornbots/thornbots_pkg/pull/129)).
 
 - The serial bridge reopens its port after a read error or hangup, skips false
   frame heads that could block reception for about 20 s, and stamps each frame
@@ -509,8 +516,7 @@ a dated release section when promoting the workspace to main.
   first answer ([localization #64](https://github.com/Thornbots/sentry_localization/pull/64)).
 
 - All camera launch flags accept `true`/`false`/`1`/`0` in any case; any
-  other value stops the launch and names the argument. Check `ENABLE_SNAPSHOT`
-  before deploying ([YOLO bridge #24](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/24)).
+  other value stops the launch and names the argument ([YOLO bridge #24](https://github.com/Thornbots/realsense-yolov8-nitros-bridge/pull/24)).
 
 - Snapshot encode, write and disk-check errors stay inside the snapshot node
   instead of stopping the camera and detector
@@ -529,6 +535,24 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- Sim tests check that tracking-bench filters only select cells and don't change
+  how a cell runs ([sim #194](https://github.com/Thornbots/sim/pull/194)).
+
+- MCBV3's dev container gets a host udev rule so its non-root user can open the
+  CMSIS-DAP probe for flashing ([MCBV3 #126](https://github.com/Thornbots/MCBV3/pull/126)).
+
+- The hosted firmware build checks for `jinja2` before it starts and names the
+  package to install ([sim #192](https://github.com/Thornbots/sim/pull/192)).
+
+- Live dated investigations are now HTML pages with a shared stylesheet, cut
+  to claims linked to their evidence. The 21 historical or superseded
+  investigations and audits are deleted, with every pointer removed ([sim #105](https://github.com/Thornbots/sim/pull/105),
+  [thornbots_pkg #77](https://github.com/Thornbots/thornbots_pkg/pull/77),
+  [sentry_localization #50](https://github.com/Thornbots/sentry_localization/pull/50),
+  [serial bridge #47](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/47)). Charts
+  and diagrams use yellow and green series colors; red and blue are reserved
+  for the ARCC red/blue teams ([AGENTS](AGENTS.md#documentation)).
 
 - `mcb.launch.py` passes its camera latency to the tracker as well as the
   simulated detector ([sim #191](https://github.com/Thornbots/sim/pull/191)).
@@ -702,8 +726,7 @@ a dated release section when promoting the workspace to main.
 - `exact_stamp_sync` recovers after a missing depth frame or late
   calibration ([ROI depth #35](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/pull/35)).
 
-- Sentry firmware can low-pass the base tilt for chicken mode, which stays
-  off, so sentry behavior is unchanged ([MCBV3 #175](https://github.com/Thornbots/MCBV3/pull/175)).
+- Sentry firmware low-passes the base tilt that chicken mode holds against ([MCBV3 #175](https://github.com/Thornbots/MCBV3/pull/175)).
 
 - `mcb_drive` retries shots it cannot score yet and fails if scored shots
   do not equal launcher exits ([sim #159](https://github.com/Thornbots/sim/pull/159)).
@@ -761,7 +784,7 @@ a dated release section when promoting the workspace to main.
 
 - Add `mcb_chicken_suite`, a colcon gtest that pitches the hosted-firmware
   sentry's chassis ±4° in gz while it aims through CV_TARGET and TARGET_STATE.
-  It checks that the barrel holds world pitch (peak 0.93° vs a 1.3° bound),
+  It checks that the barrel holds world pitch (peak 0.93° when added; bound now 1.2°),
   that `desired_head_pitch` stays in the world frame, and that POSE
   `head_pitch` matches the barrel. It fails without tilt compensation (4.0°)
   and on pre-#155 firmware (setpoint jumps 7.9°)
@@ -820,8 +843,8 @@ a dated release section when promoting the workspace to main.
 - Make sim's `compare_runs` reject comparisons that establish nothing: no
   shared records, a missing counterpart, malformed or non-object trace records
   and invalid tolerances now fail, absent optional outputs are reported as not
-  compared, and booleans no longer compare equal to numbers. Merge
-  [sim #70](https://github.com/Thornbots/sim/pull/70) first.
+  compared, and booleans no longer compare equal to numbers
+  ([sim #70](https://github.com/Thornbots/sim/pull/70)).
 - Stop tracking sim's committed colcon `build/`, `install/` and `log/`
   output and ignore those directories
   ([sim #125](https://github.com/Thornbots/sim/pull/125)).
@@ -1083,7 +1106,7 @@ unavailable). Robot acceptance stays open in
   and use the ROS apt `robot_localization` package for robot images
   ([common #25](https://github.com/Thornbots/isaac_ros_common/pull/25),
   [startup #28](https://github.com/Thornbots/isaac-ros-startup/pull/28)).
-  Publication validation remains open; see the [investigation](docs/investigations/robot-publication-2026-11-11.html).
+  See the [investigation](docs/investigations/robot-publication-2026-11-11.html).
 - CV targeting now requests fire on every eligible 40 Hz publish tick instead
   of throttling requests to 2 Hz; the MCB filters pending requests. Confidence,
   detection freshness, planner shot windows and the 25 ms default delay floor
@@ -1727,15 +1750,6 @@ unavailable). Robot acceptance stays open in
   smooth spline, so Onshape imports it without self-intersection. In the gz
   world only the pole visual mesh changes
   ([sim #104](https://github.com/Thornbots/sim/pull/104)).
-
-- Live dated investigations are now HTML pages with a shared stylesheet, cut
-  to claims linked to their evidence. The 21 historical or superseded
-  investigations and audits are deleted, with every pointer removed ([sim #105](https://github.com/Thornbots/sim/pull/105),
-  [thornbots_pkg #77](https://github.com/Thornbots/thornbots_pkg/pull/77),
-  [sentry_localization #50](https://github.com/Thornbots/sentry_localization/pull/50),
-  [serial bridge #47](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/47)). Charts
-  and diagrams use yellow and green series colors; red and blue are reserved
-  for the ARCC red/blue teams ([AGENTS](AGENTS.md#documentation)).
 
 - Refresh package CI dependency pins for `thornbots_pkg`, `sim` and the serial
   bridge so their ROS jobs include `thornbots_nav` and build compatible

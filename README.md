@@ -3,7 +3,7 @@
 The `src/` root of the Thornbots Sentry's Isaac ROS dev workspace.
 
 `main` is on ROS 2 Jazzy and Isaac ROS 4.6. The `humble` branch here and in
-every package holds the Humble tree, **frozen since 2026-09-27**: it takes no
+the packages that existed then holds the Humble tree, **frozen since 2026-09-27**: it takes no
 more work; every robot now runs JetPack 7.2.1, so it is history only.
 A GitHub ruleset makes it read-only (no pushes or deletion, admins
 included).

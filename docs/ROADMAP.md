@@ -10,7 +10,7 @@ landed.
 
 | Area | Current evidence | Home |
 | --- | --- | --- |
-| Localization | Native suite passes recorded | [Drift](../sim/README.md#localization-drift-suite), [EKF](../sim/README.md#ekf-ground-truth-suite), [native validation](https://github.com/Thornbots/sim/commit/4e9445a6c1be7562e188d70a94435a47bad8043d) |
+| Localization | Native suite passes recorded, but `jerk_with_motion` fails in most AMCL runs ([thresholds](../sim/README.md#thresholds)) | [Drift](../sim/README.md#localization-drift-suite), [EKF](../sim/README.md#ekf-ground-truth-suite), [native validation](https://github.com/Thornbots/sim/commit/4e9445a6c1be7562e188d70a94435a47bad8043d) |
 | Estimation | Bench baseline recorded | [Bench](../sim/README.md#run-the-tests), [baseline](../sim/docs/cv-bench-results-2026-09-28.md) |
 | Firmware / CV | Raw aim is isolated from navigation; board stages pass diagnostic tier. Fresh Mac hosted repeats clear all spinning cells and improve every stage; three accepted board drive/match repeats improve hits over nightly | [Type C](../sim/README.md#type-c-board-execution-with-renode), [board verification](../sim/docs/mcb-auto-drive-2026-10-12.md), [accuracy repeats](../sim/docs/aim-accuracy-2026-10-12.md#spinning-correction-and-board-comparison) |
 | Robots | All four Orins on JetPack 7.2.1/Jazzy; robot acceptance remains; each robot runs its own ROS domain ([T38](ROBOT_TESTS.md#robot-acceptance)) | [T38](ROBOT_TESTS.md#robot-acceptance) |
@@ -61,10 +61,18 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 ### Paused sim work
 
 Paused 2026-11-05 until sim/robot comparisons show where it matters: match combat floors and sim model
-(A-combat, A-model), estimation accuracy (G.1–G.3, T15, T7, T8), moving-aim floors (B-moving), suite speed
+(A-combat, A-model), estimation accuracy (G.1–G.3, T15, T8), moving-aim floors (B-moving), suite speed
 (D-speed, which also owns the RTF gates E-launch once listed), lidar-guided aiming stages 2–4 (T23), mapping diagnostics (E-map-graph, E-map-freshness),
 sim route checks (T40 ingress, NAV-route) and sim field integration under
 RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
+
+- **T7 — thornbots_pkg — swept 2026-12-27:** Keep `process_noise_accel` at 2.0: no value from 0.5 to 8 fixes the
+  velocity lag at path reversals. Follow-up: re-test 4.0 with the aim bench after the tracker's radius change.
+  [Sweep and other follow-ups](investigations/tracker-accel-noise-2026-12-27.html).
+- **T8 — sim — partly done:** The fault where `speeds:=4` changed the target's spin is fixed
+  ([sim 2c20a78](https://github.com/Thornbots/sim/commit/2c20a78)), and
+  [sim #194](https://github.com/Thornbots/sim/pull/194) tests the fix. Left: a small carry-over between tracking-bench cells, at most 0.0002 (m or rad) in 2 of 12 cells.
+  [Estimation bench](../sim/README.md#run-the-tests).
 
 ### F. CV nodes into their own repo
 
@@ -84,7 +92,7 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 
 <a id="issues-found"></a>
 
-- **RULES-S2 — sim — open:** The sim referee sends the 80 W (3v3) limit, or 120 W (Tournament) when set, that the
+- **RULES-S2 — external — waiting on ARC publications:** The sim referee sends the 80 W (3v3) limit, or 120 W (Tournament) when set, that the
   [firmware](../firmware/MCBV3/README.md#chassis-power-limit) follows
   ([audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03)). Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC

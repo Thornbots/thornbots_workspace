@@ -68,12 +68,9 @@ not a target point). In order:</p>
 <li><strong>Hit</strong>, 2 s: follow the gun so the head stays where firmware's
 hit turn left it. The newer of 1 and 2 wins.</li>
 <li><strong>Lidar track worth checking</strong> (head integration is stage 4).</li>
-<li><strong>Enemy starting zone.</strong> Raw odometry is field-centred: firmware
-boots red at (-<code>START_X</code>, <code>START_Y</code>) facing +x, blue at
-(+<code>START_X</code>, <code>START_Y</code>) facing -x
-(<code>OdometrySubsystemConstants.hpp</code>; <code>START_X</code> 4.625 m, not yet
-measured on the field). The enemy zone is our start with x negated. Team comes from
-the REF_SYS blue flag as firmware uses it, so with no referee both sides assume red.</li>
+<li><strong>Enemy starting zone.</strong> The other team's configured start
+(<a href="../thornbots_pkg/README.md#point_to_cv_target">point_to_cv_target</a>).
+Team comes from the REF_SYS blue flag as firmware uses it, so with no referee both sides assume red.</li>
 </ol>
 <p>Aim height is armor height (~0.15 m; Standard-class panels sit 60-150 mm up),
 not lidar height. Turns are rate capped to limit lidar smear.</p>
@@ -138,7 +135,9 @@ Physical gates: <a href="ROBOT_TESTS.md#consolidated-hardware-checks">ROBOT_TEST
 <p><code>auto.launch.py</code> arguments, set through <code>AUTO_LAUNCH_ARGS</code> in
 <code>/etc/thornbots/launch.env</code>; a change needs a <code>thornbots</code>
 restart. Patrol is not an option. <code>fire_max_state_age_s</code> stays a node
-parameter.</p>
+parameter. Only
+<code>idle_direction</code> exists today; <code>lidar_looks</code> and
+<code>lidar_obstacle_margin_m</code> belong to stages 2-4.</p>
 <table>
 <tr><th>Argument</th><th>Default</th><th>Effect</th></tr>
 <tr><td><code>lidar_looks</code></td><td><code>true</code></td><td><code>false</code>: lidar tracks never steer the head; last-enemy, hit-hold and idle looks remain. Also off by itself with no saved map</td></tr>
