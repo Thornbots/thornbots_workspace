@@ -523,6 +523,9 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `mcb.launch.py` passes its camera latency to the tracker as well as the
+  simulated detector ([sim #191](https://github.com/Thornbots/sim/pull/191)).
+
 - Remote DDS over Tailscale has a documented limit of 8,000 bytes per message,
   with the cause of late large messages
   ([payload limit](isaac_ros_common/docker/README.md#remote-dds-payload-limit),
