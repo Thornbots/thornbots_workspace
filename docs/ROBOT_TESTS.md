@@ -170,6 +170,15 @@ and the limits of the host checks.
 
 ## Robot acceptance
 
+- **DDS-startup — isaac-ros-startup — pending, each robot:** Pull, run `sudo bash install.sh` and restart
+  `thornbots` with `THORNBOTS_REMOTE_DDS=false`. `journalctl -b -u thornbots | grep '\[boot\]'` must show
+  `DDS profile …/config/fastdds_local.xml, range unset`, with no `WARNING: no …fastdds_local.xml`. With the full
+  stack running, Foxglove must show live `/detections_output`, `/cv/panel_detections` and
+  `/color/image_raw/compressed`, and the run's bag must hold messages on those and `/color/camera_info`
+  (bag and video recording on, the defaults). Then set `THORNBOTS_REMOTE_DDS=true`, restart, and confirm that
+  `ros2 node list` on a laptop with the same `ROS_DOMAIN_ID` still lists the robot's nodes; restore the setting.
+  Record `docker exec thornbots-runtime dpkg -l ros-jazzy-fastrtps`
+  ([Remote DDS](../isaac-ros-startup/README.md), [startup #47](https://github.com/Thornbots/isaac-ros-startup/pull/47)).
 - **RULES-S2 power — MCBV3 sentry — pending:** With the referee system connected, drive and spin in a 3v3 countdown
   and in game. The buffer must never reach 0 J and the chassis must never be cut. Unplug the referee UART: it must
   still drive, capped at 80 W. When a Sentry Tournament mode is available, record its game type and confirm a 120 W
