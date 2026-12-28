@@ -12,9 +12,9 @@ and the linked package procedures before running hardware.
   `auto.launch.py`'s unmeasured ARCC Season 2 start centres (red -5.25, -3.0; blue 5.25, -3.0 m).
   Routes live on the Jetson in `thornbots_nav`'s `waypoint_nav` (`nav_route`, default `pipes`); firmware only tracks
   the NAV_GOAL point and waits for the first RELOCALIZE.
-  [Configuration](../thornbots_pkg/README.md#point_to_cv_target),
+  [Configuration](../sentry_localization/README.md#initial-field-position),
   [wire contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#message-types).
-  The failed ARCC-world ingress remains software work under [T40](ROADMAP.md#short-todos).
+  The failed ARCC-world ingress remains software work under [T40](ROADMAP.md#paused-sim-work).
 
 ## Robot image workflow
 
