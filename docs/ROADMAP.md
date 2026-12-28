@@ -17,6 +17,9 @@ landed.
 
 ## Short todos
 
+- **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
+  axes, coupling and tool frame, then define the joint-space control interface.
+  [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).
 - **T29 — workspace / common — Mac shipping validation open:** Ship the full robot image from the
   Mac mini to `ts-nano-dev`, a nonrobot board that only `archlinux`'s second Tailscale network
   reaches; from the Mini, a per-command SSH `ProxyCommand` through `archlinux` works. Needs at least
