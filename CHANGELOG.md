@@ -513,6 +513,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Remote DDS over Tailscale has a documented limit of 8,000 bytes per message,
+  with the cause of late large messages
+  ([payload limit](isaac_ros_common/docker/README.md#remote-dds-payload-limit),
+  [isaac_ros_common #39](https://github.com/Thornbots/isaac_ros_common/pull/39)).
+
 - Add offline travel checks for the engineer arm's three bounded CAD joints
   and document the proposed ROS 2 IK / MCB joint-control split
   ([MCBV3 #184](https://github.com/Thornbots/MCBV3/pull/184),

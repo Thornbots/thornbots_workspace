@@ -81,10 +81,7 @@ RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_w
 - **PORTABILITY-WSL — common — external validation dependency:** The documented Windows/WSL2 workflow is untested
   end to end and requires an x86_64 NVIDIA GPU host. Preserve that validation commitment and prerequisite; it cannot
   be accepted from this Mini-only run and is not robot work. [Workflow](../isaac_ros_common/docker/README.md#windows-wsl2).
-- **DDS-large-reliable — common — unassigned:** Reliable messages of 60 kB and more over Tailscale can set off a
-  retransmission burst (20,000 packets/s peak measured) and arrive late or not at all. Find the cause and a tested
-  profile or QoS fix. An interface whitelist and a 1200-byte `maxMessageSize` did not stop it.
-  [Measured limits](../.claude/skills/isaac-ros-docker/reference.md#cross-machine-ros-2-over-tailscale).
+
 <a id="issues-found"></a>
 
 - **RULES-S2 — sim — open:** The sim referee sends the 80 W (3v3) limit, or 120 W (Tournament) when set, that the
