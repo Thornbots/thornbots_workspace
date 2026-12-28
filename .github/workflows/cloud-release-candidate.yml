@@ -1,0 +1,138 @@
+# Temporary: runs the sim suites on the release candidate. Not for merging.
+name: Cloud release candidate
+
+on:
+  push:
+    branches: [cloud/run-release-suites]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-release-candidate-3
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {name: registered-tests, suite: registered, args: ''}
+          - {name: ekf-diagnostics-quiet, suite: ekfdiag, args: ''}
+          - {name: drift, suite: localization_drift, args: ''}
+          - {name: ekf, suite: ekf, args: ''}
+          - {name: estimation, suite: tracking, args: ''}
+          - {name: aim-real-time, suite: aim, args: 'real_time_factor:=1'}
+          - {name: mcb_physics, suite: mcb_physics, args: ''}
+          - {name: mcb_parked, suite: mcb_parked, args: 'backend:=hosted'}
+          - {name: mcb_drive, suite: mcb_drive, args: 'backend:=hosted'}
+          - {name: mcb_match-seed1, suite: mcb_match, args: 'backend:=hosted amcl_seed:=1'}
+          - {name: mcb_match-seed2, suite: mcb_match, args: 'backend:=hosted amcl_seed:=2'}
+    steps:
+      - name: Make room for the image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ws/src
+          persist-credentials: false
+      - name: Checkout pinned packages
+        working-directory: ws/src
+        run: |
+          git submodule update --init --checkout --depth 1 --jobs 9 -- \
+            thornbots_pkg sim sentry_localization rf2o_laser_odometry \
+            ros2_dji_serial_bridge Realsense_ROI_Depth_Rectifier sllidar_ros2 nav_pkg \
+            robot_localization firmware/MCBV3 isaac_ros_common isaac-ros-startup
+          git -C firmware/MCBV3 submodule update --init --checkout --depth 1 -- taproot-scripts
+          git submodule status | tee ../pins.txt
+          python3 - > ../revisions.json <<'PY'
+          import json
+          rows = [line.strip(' +-').split() for line in open('../pins.txt')]
+          print(json.dumps({row[1]: row[0] for row in rows}))
+          PY
+      - name: Build the 2026-09-11 snapshot image
+        run: |
+          mkdir -p img
+          cat > img/Dockerfile <<'DOCKER'
+          FROM ghcr.io/thornbots/isaac-ros:ros-ci-49aaa6dadd5cd392c681e76a-amd64
+          RUN set -e; apt-get update; apt-get install -y --no-install-recommends gnupg curl; \
+              export GNUPGHOME=$(mktemp -d); \
+              gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA; \
+              gpg --export 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA > /usr/share/keyrings/ros-snapshots.gpg; \
+              grep -rl packages.ros.org /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null | xargs -r mv -t /root; \
+              echo 'deb [signed-by=/usr/share/keyrings/ros-snapshots.gpg] http://snapshots.ros.org/jazzy/2026-09-11/ubuntu noble main' > /etc/apt/sources.list.d/ros-snapshot.list; \
+              printf 'Package: *\nPin: origin snapshots.ros.org\nPin-Priority: 1001\n' > /etc/apt/preferences.d/ros-snapshot; \
+              apt-get update; apt-get dist-upgrade -y --allow-downgrades; \
+              rm /etc/apt/preferences.d/ros-snapshot; mv /root/ros*.list /root/ros*.sources /etc/apt/sources.list.d/ 2>/dev/null || true; \
+              apt-get update; apt-get install -y --only-upgrade ros-jazzy-fastrtps ros-jazzy-fastcdr ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-fastrtps-shared-cpp; \
+              dpkg --compare-versions "$(dpkg-query -W -f='${Version}' ros-jazzy-fastrtps)" ge 2.14.8; rm -rf /var/lib/apt/lists/*
+          DOCKER
+          for i in 1 2 3; do docker build -t rc-sim:snapshot img && exit 0; sleep 20; done
+          exit 1
+      - name: Build and run
+        env:
+          SUITE: ${{ matrix.suite }}
+          SUITE_ARGS: ${{ matrix.args }}
+        run: |
+          mkdir -p ws/out
+          if [ "$SUITE" = registered ] || [ "$SUITE" = ekfdiag ]; then
+            cp ws/src/.github/cloud/*.sh ws/out/
+            mkdir ws/out/stock-src
+            git -C ws/src/robot_localization fetch -q --unshallow origin
+            git -C ws/src/robot_localization archive 9596c40 | tar -x -C ws/out/stock-src
+            D=(docker run --rm --network host --ipc host -v "$PWD/ws:/workspaces/isaac_ros-dev"
+               -v "$PWD/ws/out:/evidence" -w /workspaces/isaac_ros-dev rc-sim:snapshot)
+            if [ "$SUITE" = registered ]; then
+              "${D[@]}" bash /evidence/local.sh
+              cat ws/out/status.tsv ws/out/versions.txt; grep -h '^Summary' ws/out/test-result.txt ws/out/rl-result.txt
+              ! grep -qv 'rc=0' <(grep rc= ws/out/status.tsv)
+            else
+              "${D[@]}" bash -c 'I=/evidence/inner2.sh; bash $I build > /evidence/build.log 2>&1 && bash $I stock > /evidence/stock.log 2>&1 && bash $I ekfdiag fork && bash $I ekfdiag stock' | tee ws/out/ekfdiag.txt
+              grep -q '^stock localhost_only=off run=5' ws/out/ekfdiag.txt
+            fi
+            exit
+          fi
+          cat > ws/run.sh <<'RUN'
+          set -eo pipefail
+          export MCB_FIRMWARE_BINARY=/ws/src/firmware/MCBV3/MCB-project/build/sim/scons-release/MCB-project.elf
+          export SIM_BUILD_REVISIONS=/ws/revisions.json
+          (cd src/firmware/MCBV3/MCB-project && /opt/mcb-tools/bin/scons build-sim robot=sentry \
+            profile=release compiler-suffix=-14 -j"$(nproc)") > out/firmware.log 2>&1 \
+            || { tail -60 out/firmware.log; exit 1; }
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths src/thornbots_pkg src/sim src/sentry_localization \
+            src/rf2o_laser_odometry src/ros2_dji_serial_bridge src/Realsense_ROI_Depth_Rectifier \
+            src/sllidar_ros2 src/nav_pkg src/robot_localization \
+            --parallel-workers "$(nproc)" --cmake-args -DBUILD_TESTING=ON \
+            -DCMAKE_BUILD_TYPE=Release > out/build.log 2>&1 || { tail -80 out/build.log; exit 1; }
+          source install/setup.bash
+          dpkg -l | grep -E 'gz-(sim|physics|sensors|transport)-vendor|nav2-amcl |rmw-fastrtps-cpp |jazzy-fastrtps ' \
+            | awk '{print $2, $3}' | tee out/versions.txt
+          nproc | tee -a out/versions.txt
+          read -ra extra <<< "$SUITE_ARGS"
+          rc=0
+          if [ "$SUITE" = mcb_physics ]; then
+            SIM_MCB_BACKEND=hosted ros2 run sim mcb_physics_suite > out/console.log 2>&1 || rc=$?
+          else
+            src/sim/tools/run_suite.sh "$SUITE" headless:=true foxglove:=false "${extra[@]}" \
+              log_dir:=/ws/out/run > out/console.log 2>&1 || rc=$?
+          fi
+          tail -60 out/console.log
+          grep -iE 'RTF' -A 40 out/console.log | tail -60 || true
+          [ ! -f out/run/summary.json ] || cat out/run/summary.json
+          exit $rc
+          RUN
+          docker run --rm --network host --ipc host -v "$PWD/ws:/ws" -w /ws \
+            -e ROS_LOCALHOST_ONLY=1 -e SUITE -e SUITE_ARGS rc-sim:snapshot bash /ws/run.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rc-${{ matrix.name }}
+          path: |
+            ws/out
+            ws/pins.txt
+          retention-days: 14

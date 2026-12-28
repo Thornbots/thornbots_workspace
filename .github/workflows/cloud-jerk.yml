@@ -1,0 +1,87 @@
+# Temporary: paired jerk_with_motion runs, candidate against the 2026-12-26 nightly. Not for merging.
+name: Cloud jerk comparison
+
+on:
+  push:
+    branches: [cloud/run-release-jerk]
+
+permissions:
+  contents: read
+
+jobs:
+  jerk:
+    name: pair ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        runner: [1, 2, 3, 4, 5]
+    steps:
+      - name: Make room for the image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {path: new/src, persist-credentials: false}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {path: old/src, ref: f2d4fd5cc942d376a1fa257328574c628bd386dc, persist-credentials: false}
+      - name: Checkout pinned packages
+        run: |
+          for a in new old; do
+            (cd $a/src && git submodule update --init --checkout --depth 1 --jobs 9 -- \
+              thornbots_pkg sim sentry_localization rf2o_laser_odometry ros2_dji_serial_bridge \
+              Realsense_ROI_Depth_Rectifier sllidar_ros2 nav_pkg robot_localization firmware/MCBV3
+             git submodule status > ../pins.txt)
+          done
+      - name: Build the 2026-09-11 snapshot image
+        run: |
+          mkdir -p img
+          cat > img/Dockerfile <<'DOCKER'
+          FROM ghcr.io/thornbots/isaac-ros:ros-ci-49aaa6dadd5cd392c681e76a-amd64
+          RUN set -e; apt-get update; apt-get install -y --no-install-recommends gnupg curl; \
+              export GNUPGHOME=$(mktemp -d); \
+              gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA; \
+              gpg --export 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA > /usr/share/keyrings/ros-snapshots.gpg; \
+              grep -rl packages.ros.org /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null | xargs -r mv -t /root; \
+              echo 'deb [signed-by=/usr/share/keyrings/ros-snapshots.gpg] http://snapshots.ros.org/jazzy/2026-09-11/ubuntu noble main' > /etc/apt/sources.list.d/ros-snapshot.list; \
+              printf 'Package: *\nPin: origin snapshots.ros.org\nPin-Priority: 1001\n' > /etc/apt/preferences.d/ros-snapshot; \
+              apt-get update; apt-get dist-upgrade -y --allow-downgrades; \
+              rm /etc/apt/preferences.d/ros-snapshot; mv /root/ros*.list /root/ros*.sources /etc/apt/sources.list.d/ 2>/dev/null || true; \
+              apt-get update; apt-get install -y --only-upgrade ros-jazzy-fastrtps ros-jazzy-fastcdr ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-fastrtps-shared-cpp; \
+              dpkg --compare-versions "$(dpkg-query -W -f='${Version}' ros-jazzy-fastrtps)" ge 2.14.8; rm -rf /var/lib/apt/lists/*
+          DOCKER
+          for i in 1 2 3; do docker build -t rc-sim:snapshot img && exit 0; sleep 20; done
+          exit 1
+      - name: Build both and alternate
+        run: |
+          mkdir -p out
+          cat > out/build.sh <<'RUN'
+          source /opt/ros/jazzy/setup.bash
+          cd /workspaces/isaac_ros-dev && MAKEFLAGS=-j2 colcon build --base-paths src/thornbots_pkg src/sim \
+            src/sentry_localization src/rf2o_laser_odometry src/ros2_dji_serial_bridge \
+            src/Realsense_ROI_Depth_Rectifier src/sllidar_ros2 src/nav_pkg src/robot_localization \
+            --parallel-workers 2 --cmake-args -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+          RUN
+          cat > out/run.sh <<'RUN'
+          source /opt/ros/jazzy/setup.bash; cd /workspaces/isaac_ros-dev; source install/setup.bash
+          src/sim/tools/run_suite.sh localization_drift scenario:=jerk_with_motion headless:=true \
+            foxglove:=false log_dir:=/out/$1 > /out/$1.console 2>&1
+          RUN
+          in_c() { docker run --rm --network host --ipc host -e ROS_LOCALHOST_ONLY=1 -v "$PWD/$1:/workspaces/isaac_ros-dev" \
+            -v "$PWD/out:/out" rc-sim:snapshot bash "${@:2}"; }
+          for a in new old; do in_c $a /out/build.sh > out/build-$a.log 2>&1 || { tail -60 out/build-$a.log; exit 1; }; done
+          for i in 1 2 3 4 5 6; do
+            if [ $((i % 2)) = 1 ]; then order="new old"; else order="old new"; fi
+            for a in $order; do
+              rc=0; in_c $a /out/run.sh $a-$i || rc=$?
+              echo "RESULT $a $i rc=$rc trials=$(grep -m1 -oE 'jerk_with_motion: [0-9]/8' out/$a-$i.console | grep -oE '[0-9]/8') rtf=$(awk '/tests-1\]   total/ {print $NF}' out/$a-$i.console)" | tee -a out/results.txt
+            done
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: jerk-${{ matrix.runner }}
+          path: |
+            out
+            */pins.txt
+          retention-days: 14
