@@ -314,7 +314,7 @@ changed.
   which is harmless. No interface whitelist is needed for delivery.
 - **Keep large reliable topics off this link.** Reliable 60 kB and 300 kB
   messages set off retransmission bursts and arrived late or not at all
-  ([DDS-large-reliable](../../../docs/ROADMAP.md#additional-mini-work)).
+  ([payload limit](../../../isaac_ros_common/docker/README.md#remote-dds-payload-limit)).
 
 To repeat it, run [`dds_link_probe.py`](../../../scripts/dds_link_probe.py) in a
 ROS container on each machine, with an unused domain and no robot peers:

@@ -12,9 +12,9 @@ and the linked package procedures before running hardware.
   `auto.launch.py`'s unmeasured ARCC Season 2 start centres (red -5.25, -3.0; blue 5.25, -3.0 m).
   Routes live on the Jetson in `thornbots_nav`'s `waypoint_nav` (`nav_route`, default `pipes`); firmware only tracks
   the NAV_GOAL point and waits for the first RELOCALIZE.
-  [Configuration](../thornbots_pkg/README.md#point_to_cv_target),
+  [Configuration](../sentry_localization/README.md#initial-field-position),
   [wire contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#message-types).
-  The failed ARCC-world ingress remains software work under [T40](ROADMAP.md#short-todos).
+  The failed ARCC-world ingress remains software work under [T40](ROADMAP.md#paused-sim-work).
 
 ## Robot image workflow
 
@@ -106,6 +106,14 @@ and the limits of the host checks.
 
 ## Lidar and camera
 
+- **SEED-retry — sentry_localization — pending:** Start with the lidar unplugged, run
+  `pkill -KILL -f 'localization_backend amcl'` in the container, then plug it in: AMCL should localize from the team
+  start. Then drive and kill `ekf_node`: expect `Navigation continues after the EKF restart`
+  ([sentry_localization #74](https://github.com/Thornbots/sentry_localization/pull/74)).
+- **ENGINE-hang — isaac-ros-startup — pending:** With a saved plan, reboot, set `ENGINE_LOAD_TIMEOUT_S=1` and start:
+  expect one restart, then `running without detections, no further restart`, then detections once the load finishes.
+  The plan and its `.sha256` stay unchanged. Clear the setting afterwards
+  ([startup #46](https://github.com/Thornbots/isaac-ros-startup/pull/46)).
 - **ENGINE-plan — isaac-ros-startup — pending:** With the ONNX present, re-run `install.sh` and start: the log
   should show `engine plan loaded and marked complete` with no rebuild. Then stop, delete the plan's `.sha256`,
   run `truncate -s 1M` on the plan and start: expect one restart, a rebuild, then detections
@@ -189,6 +197,8 @@ and the limits of the host checks.
 - **UART-cold-boot — bridge — pending:** Cold-boot the sentry at least three times with the MCB connected. If the
   fault appears, the log shows `UART TX dead on`, then `UART TX is accepting and draining bytes again`, and the
   MCB receives without a restart ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).
+- **UART-replug — bridge — pending:** With the stack running, unplug and replug the MCB's serial link: POSE should
+  resume without a restart, within 30 s ([bridge #63](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/63)).
 - **Sentry match Wi-Fi acceptance:** eduroam (priority 20, ClearPass-registered)
   autoconnects on sentry, standard and dev; sentry rejoined after a reboot
   2026-10-30. Hero still needs it. Install the
@@ -303,7 +313,10 @@ and the limits of the host checks.
   speed under the existing <25 m/s stand/e-stop/eye-protection requirement. [Wire](../ros2_dji_serial_bridge/UART_PROTOCOL.md).
 - **MCB-engineer — firmware — calibration pending:** Calibrate engineer homing offset and power-limiter torque scaling
   before admitting engineer to CI; do not enable it from hosted fake-hardware tests.
-  [Owner](../firmware/MCBV3/AGENTS.md).
+  For arm commissioning, confirm the driven axes, coupling, tool frame, motor buses and IDs,
+  encoder signs, ratios and zeros, usable strokes and homing sensors. Measure scheduler timing
+  under load and verify the response to stale commands, lost feedback and faults on gravity-loaded axes.
+  [Owner](../firmware/MCBV3/AGENTS.md) · [Arm control design](investigations/engineer-arm-ik-2026-12-05.md).
 - **SIM-plant-calibration — sim / firmware:** Measure tire/braking/suspension and board gimbal/indexer response before
   treating simulated gains, feed geometry or timing as physical calibration. Subsequent model implementation and Mini
   regressions remain [SIM-plant-model](ROADMAP.md#additional-mini-work); keep current limits while unmeasured. [Plant limits](../sim/README.md#mcb-emulator).
