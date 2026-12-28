@@ -409,6 +409,10 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- The operator preflight's rejected lidar scan stamp error now reports the
+  scan's age and allowed range, step, stamp, clock and accepted count
+  ([thornbots_pkg #129](https://github.com/Thornbots/thornbots_pkg/pull/129)).
+
 - The serial bridge reopens its port after a read error or hangup, skips false
   frame heads that could block reception for about 20 s, and stamps each frame
   by its own last byte
