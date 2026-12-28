@@ -60,12 +60,35 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 
 ### Paused sim work
 
-Paused 2026-11-05 until sim/robot comparisons show where it matters: match combat floors and sim model
-(A-combat, A-model), estimation accuracy (G.1–G.3, T15, T8), moving-aim floors (B-moving), suite speed
-(D-speed, which also owns the RTF gates E-launch once listed), lidar-guided aiming stages 2–4 (T23), mapping diagnostics (E-map-graph, E-map-freshness),
-sim route checks (T40 ingress, NAV-route) and sim field integration under
-RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
+Paused 2026-12-28. Each open item says in its PR or issue what works, what is missing and the next step.
+Not started: match combat floors and sim model (A-combat, A-model), moving-aim floors (B-moving), and sim field
+integration under RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
 
+- **Release to `main` — blocked:** needs a decision on [MCBV3 #183](https://github.com/Thornbots/MCBV3/pull/183), a
+  reliable `jerk_with_motion`, and every suite passing on one commit. [Status and steps](https://github.com/Thornbots/thornbots_workspace/issues/344).
+- **`jerk_with_motion` — sim — likely cause found:** it fails in about two of three drift runs, on old and new code,
+  mostly when the shoved robot ends up leaning on the Central Wall. No fix tested.
+  [Findings and next experiment](https://github.com/Thornbots/sim/issues/201).
+- **Nav2 path planning — draft, off by default:** [nav_pkg #17](https://github.com/Thornbots/nav_pkg/pull/17),
+  [thornbots_pkg #128](https://github.com/Thornbots/thornbots_pkg/pull/128),
+  [sim #196](https://github.com/Thornbots/sim/pull/196). Avoiding other robots is on nav_pkg's `feat/nav2-live-obstacles`.
+- **T23, lidar-guided aiming — draft, off by default:** [sim #197](https://github.com/Thornbots/sim/pull/197),
+  [thornbots_pkg #134](https://github.com/Thornbots/thornbots_pkg/pull/134) and
+  [#135](https://github.com/Thornbots/thornbots_pkg/pull/135) need the match and drift comparisons.
+- **MCB reboot while driving — draft:** [rf2o #38](https://github.com/Thornbots/rf2o_laser_odometry/pull/38) stops the
+  odometry restart from reading as motion. Relay recovery is merged but off, because a rebooted MCB also loses its
+  heading ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)). Next: restore the heading.
+- **Firmware — open:** [last goal never expires](https://github.com/Thornbots/MCBV3/issues/188),
+  [yaw encoder zeroed at any head angle](https://github.com/Thornbots/MCBV3/issues/189),
+  [`sysid=odo` builds normal firmware](https://github.com/Thornbots/MCBV3/issues/190).
+- **T15, G.1 — sim — the tracker needs no change:** two panel centres can't fix yaw and both radii. The robot also sends
+  plate normals, and with them the stationary 45° cells are accurate. `update_facing()` already re-applies the radius
+  limit. Left: [correct the bench's inputs](https://github.com/Thornbots/sim/issues/199). G.2 and G.3 are not started.
+- **T40 route checks — sim — board backend open:** [localization diverges while the robot is moved back between
+  games](https://github.com/Thornbots/sim/issues/200).
+- **D-speed — draft:** [sim #198](https://github.com/Thornbots/sim/pull/198) makes the lockstep stages 14-16% faster.
+- **Mapping saves — sim — one cause open:** under CPU load the sim publishes `/clock` 0.2 to 0.8 s behind the scans, so
+  the save check is right to reject them. [Investigation](investigations/mapping-diagnostics-2026-12-27.html).
 - **T7 — thornbots_pkg — swept 2026-12-27:** Keep `process_noise_accel` at 2.0: no value from 0.5 to 8 fixes the
   velocity lag at path reversals. Follow-up: re-test 4.0 with the aim bench after the tracker's radius change.
   [Sweep and other follow-ups](investigations/tracker-accel-noise-2026-12-27.html).

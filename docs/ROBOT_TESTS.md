@@ -81,6 +81,15 @@ and the limits of the host checks.
 - **RECOVERY-start — sentry_localization — pending, do first:** Start normally as red and as blue at the team start.
   The map pose should match the start, and `Withholding` must not keep repeating in the log
   ([localization #69](https://github.com/Thornbots/sentry_localization/pull/69)).
+- **REBOOT-heading — thornbots_pkg / MCBV3 — pending, required before `recover_after_mcb_reboot:=true`:** Parked 2 m from the
+  start with the head turned about 90°, reset only the MCB; keep the Jetson running. Compare POSE yaw with the real heading
+  before the first RELOCALIZE. With recovery off, the robot must stay parked
+  ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)).
+- **CARRY-games — sentry — pending:** After a practice game, move the robot from the pipes point back to the Starting Zone
+  without restarting, once lifted and once rolled. Record `/localization/map_odom`, `/odom`, `/mcb/navigation_odom`,
+  `/dji_serial_bridge/relocalize`, `/scan` and `/joint_states`. `/mcb/navigation_odom` must be within 0.3 m of the taped
+  start before the next game, and the route must then run. Until this passes, power-cycle the whole robot in the Starting
+  Zone between games ([sim #200](https://github.com/Thornbots/sim/issues/200)).
 - **MAPPING-start — thornbots_pkg / sentry_localization — pending:** Start at the team start with
   `LOCALIZATION_MODE=mapping` and a referee team. `/dji_serial_bridge/relocalize` must show that start within
   5 s (proposed) of the EKF starting, and `/mcb/navigation_odom` must publish. Parked, turn the head 180°: the position must
