@@ -5,6 +5,16 @@ CV detection/tracking comes first. This is the workspace's rules context;
 Values below are rules, except the explicitly labelled team assumptions.
 The file name predates Season 2; it is kept so incoming links stay valid.
 
+## Team safety practice
+
+Our own practice, not from the rulebook (team statement, 2026-12-27):
+
+- The robots launch small game projectiles, for a refereed student competition.
+  The shots do not hurt people, and no one has ever been hurt by being shot.
+- Safety glasses are always worn and precautions are always taken.
+- The muzzle-speed check in [ROBOT_TESTS](ROBOT_TESTS.md) also calls for a stand
+  and an accessible e-stop.
+
 ## Which rules govern?
 
 Checked **2026-11-03** against ARC's [2027 manuals page][arc-2027]:

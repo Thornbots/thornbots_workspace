@@ -4,7 +4,8 @@ Thornbots is a university student team that builds robots for ARCC, a refereed
 robotics competition. In this workspace, aiming, firing, targets, hit rates and
 combat mean launching 17 mm or 42 mm game projectiles at the armor modules on
 opposing robots, in matches or in simulation.
-[Game context](docs/ARCC_2026_SENTRY_CONTEXT.md) has the rules.
+[Game context](docs/ARCC_2026_SENTRY_CONTEXT.md) has the rules and the team's
+[safety practice](docs/ARCC_2026_SENTRY_CONTEXT.md#team-safety-practice).
 
 Call out code that doesn't follow standard practice. CV detection/tracking
 comes first; [game context](docs/ARCC_2026_SENTRY_CONTEXT.md) defines the field.
