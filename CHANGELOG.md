@@ -394,6 +394,11 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- The serial bridge reopens its port after a read error or hangup, skips false
+  frame heads that could block reception for about 20 s, and stamps each frame
+  by its own last byte
+  ([ros2_dji_serial_bridge #63](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/63)).
+
 - Lockstep `mcb_*` stages run with either Gazebo lidar timing. With
   `gz-sensors-vendor` 0.0.8 they stalled at 0.408 s, which would have blocked
   nightly robot images once the Mac image was rebuilt

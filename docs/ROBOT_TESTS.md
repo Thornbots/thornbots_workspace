@@ -197,6 +197,8 @@ and the limits of the host checks.
 - **UART-cold-boot — bridge — pending:** Cold-boot the sentry at least three times with the MCB connected. If the
   fault appears, the log shows `UART TX dead on`, then `UART TX is accepting and draining bytes again`, and the
   MCB receives without a restart ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).
+- **UART-replug — bridge — pending:** With the stack running, unplug and replug the MCB's serial link: POSE should
+  resume without a restart, within 30 s ([bridge #63](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/63)).
 - **Sentry match Wi-Fi acceptance:** eduroam (priority 20, ClearPass-registered)
   autoconnects on sentry, standard and dev; sentry rejoined after a reboot
   2026-10-30. Hero still needs it. Install the
