@@ -412,6 +412,13 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- The MCB relay can resume position corrections after an MCB reboot
+  (`recover_after_mcb_reboot`, off by default). Keep it off: a rebooted MCB also
+  loses its heading, so the robot could drive the wrong way. `dead_odom_std`, also
+  off, loosens `/odom` while the pods are dead, and `seed_explicit_team` now opens
+  the relay's start gate for practice without a referee
+  ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)).
+
 - The operator preflight's rejected lidar scan stamp error now reports the
   scan's age and allowed range, step, stamp, clock and accepted count
   ([thornbots_pkg #129](https://github.com/Thornbots/thornbots_pkg/pull/129)).
@@ -543,6 +550,20 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- Sim stage `mcb_route` drives the current field route over two games and fails
+  within 10 mm of the field, or on a skipped waypoint
+  ([sim #193](https://github.com/Thornbots/sim/pull/193)). The estimation bench
+  works at real time and stops cleanly when interrupted at start
+  ([sim #202](https://github.com/Thornbots/sim/pull/202)). The EKF timestamp test
+  waits for its connections, so it no longer fails on a busy machine
+  ([robot_localization #4](https://github.com/Thornbots/robot_localization/pull/4)).
+
+- `operator_workflow --sim-time` receives over UDP, so a stalled `/clock` no
+  longer rejects a good scan when saving a map. Saves can still fail on a busy
+  machine, where the sim's clock runs late
+  ([thornbots_pkg #136](https://github.com/Thornbots/thornbots_pkg/pull/136),
+  [investigation](docs/investigations/mapping-diagnostics-2026-12-27.html)).
 
 - Per-team planning maps built from the sim's collision mesh, for the coming
   opt-in Nav2 route planner; nothing loads them yet
