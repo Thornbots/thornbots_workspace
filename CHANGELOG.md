@@ -394,6 +394,32 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- The serial bridge reopens its port after a read error or hangup, skips false
+  frame heads that could block reception for about 20 s, and stamps each frame
+  by its own last byte
+  ([ros2_dji_serial_bridge #63](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/63)).
+
+- Lockstep `mcb_*` stages run with either Gazebo lidar timing. With
+  `gz-sensors-vendor` 0.0.8 they stalled at 0.408 s, which would have blocked
+  nightly robot images once the Mac image was rebuilt
+  ([scan schedule](sim/README.md#lidar-scan-schedule), [sim #190](https://github.com/Thornbots/sim/pull/190)).
+
+- Sim: the referee sends the sentry an 80 W chassis power limit (ARCC Season 2
+  3v3) instead of 240 W; `chassis_power_limit` sets 120 W for the Sentry
+  Tournament ([sim #189](https://github.com/Thornbots/sim/pull/189)).
+
+- A TensorRT load that hangs for 300 s restarts the stack, at most once per
+  boot; a second hang leaves the rest running without detections. Engine builds
+  have no limit unless configured. Robots need `install.sh` re-run
+  ([Engine plan](isaac-ros-startup/README.md),
+  [isaac-ros-startup #46](https://github.com/Thornbots/isaac-ros-startup/pull/46)).
+
+- A first EKF or AMCL start that crashes before giving a position starts over,
+  instead of waiting for a position that never existed. A robot moved before
+  that first position is still placed at its team start
+  ([restart behavior](sentry_localization/README.md),
+  [sentry_localization #74](https://github.com/Thornbots/sentry_localization/pull/74)).
+
 - `ros2 run thornbots_pkg chain_benchmark` replays a bag, or a synthetic stream,
   through the targeting nodes and prints callback times, latency, drops and CPU.
   A real-bag run on the Orin is still needed
@@ -496,6 +522,14 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- `mcb.launch.py` passes its camera latency to the tracker as well as the
+  simulated detector ([sim #191](https://github.com/Thornbots/sim/pull/191)).
+
+- Remote DDS over Tailscale has a documented limit of 8,000 bytes per message,
+  with the cause of late large messages
+  ([payload limit](isaac_ros_common/docker/README.md#remote-dds-payload-limit),
+  [isaac_ros_common #39](https://github.com/Thornbots/isaac_ros_common/pull/39)).
 
 - Add offline travel checks for the engineer arm's three bounded CAD joints
   and document the proposed ROS 2 IK / MCB joint-control split
