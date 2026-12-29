@@ -15,7 +15,8 @@ Neither item blocks the release. Last updated 2026-12-29.
 
 ## Shot speed
 
-**What we want:** the sentry targets 23 m/s, and we can tune it while the robot runs.
+**What we want:** the sentry always shoots at a constant 23 m/s. The MCB tunes itself to hold that speed from the
+barrel's measurements. The Jetson isn't involved and doesn't need the data.
 
 **What we know**
 - At the last robot test, shots left at about 26 m/s with a 22 m/s target.
@@ -24,18 +25,17 @@ Neither item blocks the release. Last updated 2026-12-29.
 - The barrel measures each shot's speed and tells the MCB. The firmware already uses that to
   [trim flywheel RPM](../firmware/MCBV3/README.md#muzzle-speed-trim) and correct the aim, so we don't need a separate
   chronograph.
-- The MCB doesn't send that speed to the Jetson, so we have no log of it.
-- The trim can only raise RPM by 5%, and it doesn't act on the first shot. A 23 m/s target needs a higher starting RPM
-  too.
+- The trim can only raise RPM by 5%, and it starts over at each boot, so it doesn't act on the first shot. A 23 m/s
+  target needs a higher starting RPM too.
 
 **Still to do**
-- *Agent:* get each measured speed off the MCB and into a log, so a test can be checked afterwards.
 - *Person, before the new target goes on a robot:* the MUZZLE-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs
   every shot below 25 m/s. If the robot still shoots over its target, raising the target makes that worse.
-- *Agent:* make the target tunable while the robot runs, and prepare the change to 23 m/s. This can start now.
+- *Agent:* in the firmware, set the sentry's target to 23 m/s and raise its starting RPM to match. Check in tests that
+  the trim settles at 23 m/s from above and below. This can start now.
 - *Person:* repeat MUZZLE-speed at 23 m/s.
 
-**Done when:** the target is 23 m/s, it can be tuned live, and MUZZLE-speed passes at the new target.
+**Done when:** the MCB holds 23 m/s by itself, and MUZZLE-speed passes at that target.
 
 ## Shots land high
 

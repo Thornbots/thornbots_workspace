@@ -235,7 +235,8 @@ and the limits of the host checks.
 - **IDLE-boot — thornbots_pkg — pending:** Restart the Jetson stack away from the boot spot; the head must not turn
   back toward it or pitch at the floor ([thornbots_pkg #108](https://github.com/Thornbots/thornbots_pkg/pull/108)).
 - **MUZZLE-speed — MCBV3 — pending:** Before shooting at robots, fire 10 sentry shots and read each speed the
-  barrel reports to the MCB (`bulletSpeed`): the first at about 22 m/s, all below 25 m/s. Then check impacts at 2, 4 and 6 m ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
+  barrel reports on the MCB (`bulletSpeed`): the first at about 22 m/s, all below 25 m/s. Then check impacts at 2, 4
+  and 6 m ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
 - **UART-cold-boot — bridge — pending:** Cold-boot the sentry at least three times with the MCB connected. If the
   fault appears, the log shows `UART TX dead on`, then `UART TX is accepting and draining bytes again`, and the
   MCB receives without a restart ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).
