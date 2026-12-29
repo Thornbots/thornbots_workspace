@@ -21,8 +21,15 @@ Neither item blocks the release. Last updated 2026-12-29.
 - At the last robot test, shots left at about 26 m/s with a 22 m/s target.
 - That was before the shot speed fix in [MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173). We haven't measured it
   since.
+- The barrel measures each shot's speed and tells the MCB. The firmware already uses that to
+  [trim flywheel RPM](../firmware/MCBV3/README.md#muzzle-speed-trim) and correct the aim, so we don't need a separate
+  chronograph.
+- The MCB doesn't send that speed to the Jetson, so we have no log of it.
+- The trim can only raise RPM by 5%, and it doesn't act on the first shot. A 23 m/s target needs a higher starting RPM
+  too.
 
 **Still to do**
+- *Agent:* get each measured speed off the MCB and into a log, so a test can be checked afterwards.
 - *Person, before the new target goes on a robot:* the MUZZLE-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs
   every shot below 25 m/s. If the robot still shoots over its target, raising the target makes that worse.
 - *Agent:* make the target tunable while the robot runs, and prepare the change to 23 m/s. This can start now.
