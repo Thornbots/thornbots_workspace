@@ -1,8 +1,10 @@
 # Blocked work
 
-We still want this work, but AI safeguards stopped our coding agents partway. **It needs a person.**
+We want this work done, and **agents can pick it up.** AI safeguards stopped our coding agents partway last time.
 
-**Agents:** don't start, reword, split up or hand off anything here unless Blaise asks you to by name.
+**Agents:** take an item, do the parts marked *agent*, and update this page as you go. If a safeguard stops you, don't
+work around it. Write down which step it stopped, then carry on with the other steps. The parts marked *person* need
+someone at the robot.
 
 Neither item blocks the release. Last updated 2026-12-29.
 
@@ -20,8 +22,11 @@ Neither item blocks the release. Last updated 2026-12-29.
 - That was before the shot speed fix in [MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173). We haven't measured it
   since.
 
-**Do first:** the MUZZLE-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs every shot below 25 m/s. If the robot
-still shoots over its target, raising the target makes that worse.
+**Still to do**
+- *Person, before the new target goes on a robot:* the MUZZLE-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs
+  every shot below 25 m/s. If the robot still shoots over its target, raising the target makes that worse.
+- *Agent:* make the target tunable while the robot runs, and prepare the change to 23 m/s. This can start now.
+- *Person:* repeat MUZZLE-speed at 23 m/s.
 
 **Done when:** the target is 23 m/s, it can be tuned live, and MUZZLE-speed passes at the new target.
 
@@ -44,8 +49,11 @@ still shoots over its target, raising the target makes that worse.
   `/etc/thornbots/launch.env`.
 
 **Still to do**
-- Measure the angle between the camera and the barrel. The robot model assumes they're parallel.
-- Measure how high shots land at 1, 2 and 4 m, and add that check to [ROBOT_TESTS](ROBOT_TESTS.md).
-- Check the aim math from the camera image to the pitch command.
+- *Agent:* check the aim math from the camera image to the pitch command.
+- *Agent:* add a check to [ROBOT_TESTS](ROBOT_TESTS.md) for how high shots land at 1, 2 and 4 m.
+- *Agent:* look for image size overrides in each robot's `/etc/thornbots/launch.env`.
+- *Person:* measure the angle between the camera and the barrel. The robot model assumes they're parallel.
+- *Person:* run the shot height check.
+- *Agent:* fix the cause once we know it.
 
 **Done when:** we know the cause, and shots land on center at 1, 2 and 4 m.
