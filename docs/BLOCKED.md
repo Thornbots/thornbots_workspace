@@ -1,6 +1,6 @@
 # Blocked work
 
-Work we want done that Claude Opus 5.6's safeguards stopped partway, we think by mistake. **Agents can pick it up.**
+Software work that Claude Opus 5.6's safeguards stopped partway, we think by mistake. **It's all agent work.**
 
 If a safeguard stops you, don't work around it. Note the step here and carry on with the rest. Robot checks are in
 [ROBOT_TESTS](ROBOT_TESTS.md).
