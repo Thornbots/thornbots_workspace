@@ -234,8 +234,12 @@ and the limits of the host checks.
   ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113)).
 - **IDLE-boot — thornbots_pkg — pending:** Restart the Jetson stack away from the boot spot; the head must not turn
   back toward it or pitch at the floor ([thornbots_pkg #108](https://github.com/Thornbots/thornbots_pkg/pull/108)).
-- **MUZZLE-speed — MCBV3 — pending:** Before shooting at robots, chronograph 10 sentry shots: the first at about
-  22 m/s, all below 25 m/s. Then check impacts at 2, 4 and 6 m ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)).
+- **Muzzle speed — MCBV3 — pending:** Before shooting at robots, fire 10 sentry shots and read each speed the
+  barrel reports on the MCB (`bulletSpeed`): the first at about 22 m/s, all below 25 m/s. Then check impacts at 2, 4
+  and 6 m ([MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173)). Pass this before flashing the
+  [23 m/s target](BLOCKED.md#shot-speed), then repeat it at 23 m/s, still with every shot below 25 m/s.
+- **Shot height — sentry — pending:** Measure the angle between the camera and the barrel, and how high shots land at
+  1, 2 and 4 m. Shots should land on center at all three ([shots land high](BLOCKED.md#shots-land-high)).
 - **UART-cold-boot — bridge — pending:** Cold-boot the sentry at least three times with the MCB connected. If the
   fault appears, the log shows `UART TX dead on`, then `UART TX is accepting and draining bytes again`, and the
   MCB receives without a restart ([bridge #59](https://github.com/Thornbots/ros2_dji_serial_bridge/pull/59)).

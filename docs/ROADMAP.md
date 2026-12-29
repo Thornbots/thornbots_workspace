@@ -17,6 +17,8 @@ landed.
 
 ## Short todos
 
+- **Shot speed and high shots — agent work:** AI safeguards stopped this work partway. Steps are in
+  [BLOCKED](BLOCKED.md).
 - **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
   axes, coupling and tool frame, then define the joint-space control interface.
   [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).
