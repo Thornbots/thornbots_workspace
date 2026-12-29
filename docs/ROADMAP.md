@@ -78,9 +78,9 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
 - **MCB reboot while driving — draft:** [rf2o #38](https://github.com/Thornbots/rf2o_laser_odometry/pull/38) stops the
   odometry restart from reading as motion. Relay recovery is merged but off, because a rebooted MCB also loses its
   heading ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)). Next: restore the heading.
-- **Firmware — open:** [last goal never expires](https://github.com/Thornbots/MCBV3/issues/188),
-  [yaw encoder zeroed at any head angle](https://github.com/Thornbots/MCBV3/issues/189),
-  [`sysid=odo` builds normal firmware](https://github.com/Thornbots/MCBV3/issues/190).
+- **Firmware — open:** [powering on with the head turned sets a wrong yaw zero](https://github.com/Thornbots/MCBV3/issues/189),
+  [the yaw motor kicks when its power returns](https://github.com/Thornbots/MCBV3/issues/194). The
+  [goal timeout](https://github.com/Thornbots/MCBV3/pull/191) stays off until its robot check.
 - **T15, G.1 — sim — the tracker needs no change:** two panel centres can't fix yaw and both radii. The robot also sends
   plate normals, and with them the stationary 45° cells are accurate. `update_facing()` already re-applies the radius
   limit. Left: [correct the bench's inputs](https://github.com/Thornbots/sim/issues/199). G.2 and G.3 are not started.

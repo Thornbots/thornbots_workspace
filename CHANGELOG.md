@@ -12,6 +12,15 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (hero and standard), reflash the MCB:** the yaw zero
+  survives a remote or yaw motor dropout, so stick directions and peek headings
+  no longer reset to wherever the head points. Tell drivers: turning the remote
+  off and on no longer resets forward. To do that, restart the MCB with the head
+  straight. Not yet run on a robot: needs the
+  [YAW-zero check](docs/ROBOT_TESTS.md)
+  ([Yaw zero](firmware/MCBV3/README.md#yaw-zero-on-hero-and-standard),
+  [MCBV3 #192](https://github.com/Thornbots/MCBV3/pull/192)).
+
 - **Real-robot behavior, reflash the MCB:** firmware `nightly` now contains
   `main`'s odometry and referee rework. The sentry's flywheel stop buttons are
   locked during any refereed game, not only 3v3. Hero and standard keep their
@@ -419,6 +428,16 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- The sentry can hold position when navigation goals stop arriving
+  (`NAV_GOAL_TIMEOUT_MS`, off by default). Not yet run on a robot: needs the
+  [NAV-timeout check](docs/ROBOT_TESTS.md) before anyone turns it on
+  ([NAV_GOAL timeout](firmware/MCBV3/README.md#nav_goal-timeout),
+  [MCBV3 #191](https://github.com/Thornbots/MCBV3/pull/191)).
+
+- `sysid=odo` builds the sentry's odometry measurement firmware again instead of
+  normal firmware, and an unknown `sysid` mode stops the build
+  ([MCBV3 #193](https://github.com/Thornbots/MCBV3/pull/193)).
 
 - The MCB relay can resume position corrections after an MCB reboot
   (`recover_after_mcb_reboot`, off by default). Keep it off: a rebooted MCB also

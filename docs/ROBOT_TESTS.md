@@ -332,6 +332,15 @@ and the limits of the host checks.
   nothing. Then check that controller drive and offset look both work again on hero and standard. Moving the left switch out
   of offset look early must cancel the hold, so holding again takes the full 3 s
   ([MCBV3 #185](https://github.com/Thornbots/MCBV3/pull/185), [7c524a9](https://github.com/Thornbots/MCBV3/commit/7c524a9)).
+- **YAW-zero — MCBV3 infantry / hero — pending:** Power on with the head straight, then turn the head about 90° from
+  the chassis and switch the remote off and on. Stick directions and peek headings must still follow the original
+  forward, and the head must not move. Keep hands clear of the head when gimbal power returns
+  ([MCBV3 #194](https://github.com/Thornbots/MCBV3/issues/194)).
+  [Yaw zero](../firmware/MCBV3/README.md#yaw-zero-on-hero-and-standard), [MCBV3 #192](https://github.com/Thornbots/MCBV3/pull/192).
+- **NAV-timeout — MCBV3 sentry / nav_pkg — pending, required before setting `NAV_GOAL_TIMEOUT_MS`:** Record the gaps
+  between received NAV_GOALs over a full route; they must stay well under 1000 ms. Then build with 1000, stop
+  `waypoint_nav` mid-drive in a cleared area, and check that the sentry brakes, holds, and drives on when goals return.
+  [NAV_GOAL timeout](../firmware/MCBV3/README.md#nav_goal-timeout), [MCBV3 #191](https://github.com/Thornbots/MCBV3/pull/191).
 - **HIT-ring — MCBV3 sentry / infantry / hero — pending:** Turn the head about 90° from the chassis and trigger each
   armor panel by hand. The ring on the driver's screen must show the side that was hit, and follow the head as it
   turns ([MCBV3 #186](https://github.com/Thornbots/MCBV3/pull/186)).
