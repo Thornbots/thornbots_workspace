@@ -64,8 +64,8 @@ Paused 2026-12-28. Each open item says in its PR or issue what works, what is mi
 Not started: match combat floors and sim model (A-combat, A-model), moving-aim floors (B-moving), and sim field
 integration under RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
 
-- **Release to `main` — blocked:** needs a decision on [MCBV3 #183](https://github.com/Thornbots/MCBV3/pull/183), a
-  reliable `jerk_with_motion`, and every suite passing on one commit. [Status and steps](https://github.com/Thornbots/thornbots_workspace/issues/344).
+- **Release to `main` — blocked:** needs a reliable `jerk_with_motion` and every suite passing on one commit.
+  [MCBV3 #183](https://github.com/Thornbots/MCBV3/pull/183) is merged and pinned. [Status and steps](https://github.com/Thornbots/thornbots_workspace/issues/344).
 - **`jerk_with_motion` — sim — likely cause found:** it fails in about two of three drift runs, on old and new code,
   mostly when the shoved robot ends up leaning on the Central Wall. No fix tested.
   [Findings and next experiment](https://github.com/Thornbots/sim/issues/201).

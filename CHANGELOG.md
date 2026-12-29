@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior, reflash the MCB:** firmware `nightly` now contains
+  `main`'s odometry and referee rework. The sentry's flywheel stop buttons are
+  locked during any refereed game, not only 3v3. Hero and standard keep their
+  rule. Standard also computes a drivetrain odometry that nothing uses
+  ([experimental](firmware/MCBV3/README.md#infantry-drivetrain-odometry-experimental)).
+  Sentry odometry still comes from the pods. Not yet run on a robot: needs the
+  [robot tests in MCBV3 #183](https://github.com/Thornbots/MCBV3/pull/183).
+
 - **Real-robot behavior, reflash the MCB:** hero and standard keep controller
   drive after an IMU recalibration instead of ending up in keyboard drive, and
   leaving offset look cancels an unfinished recalibration or mapping hold
