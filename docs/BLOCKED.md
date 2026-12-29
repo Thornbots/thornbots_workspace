@@ -29,13 +29,13 @@ barrel's measurements. The Jetson isn't involved and doesn't need the data.
   target needs a higher starting RPM too.
 
 **Still to do**
-- *Person, before the new target goes on a robot:* the MUZZLE-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs
+- *Person, before the new target goes on a robot:* the Muzzle-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs
   every shot below 25 m/s. If the robot still shoots over its target, raising the target makes that worse.
 - *Agent:* in the firmware, set the sentry's target to 23 m/s and raise its starting RPM to match. Check in tests that
   the trim settles at 23 m/s from above and below. This can start now.
-- *Person:* repeat MUZZLE-speed at 23 m/s.
+- *Person:* repeat Muzzle-speed at 23 m/s.
 
-**Done when:** the MCB holds 23 m/s by itself, and MUZZLE-speed passes at that target.
+**Done when:** the MCB holds 23 m/s by itself, and Muzzle-speed passes at that target.
 
 ## Shots land high
 
