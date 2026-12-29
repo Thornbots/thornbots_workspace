@@ -578,6 +578,11 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- `shot_hit_suite` adds moving-shooter cells (strafe at 0.5, 1, and 2 m/s, moving
+  target while strafing, radial at 1 m/s, spinning chassis at 1.5 Hz, and
+  `shooter_vel_lead` on vs off), and `point_shooter` rotates its `RobotPose`
+  velocity from `root` to `odom`
+  ([sim #209](https://github.com/Thornbots/sim/pull/209)).
 - Sim stage `mcb_route` drives the current field route over two games and fails
   within 10 mm of the field, or on a skipped waypoint
   ([sim #193](https://github.com/Thornbots/sim/pull/193)). The estimation bench

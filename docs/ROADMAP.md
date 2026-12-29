@@ -61,7 +61,7 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 ### Paused sim work
 
 Paused 2026-12-28. Each open item says in its PR or issue what works, what is missing and the next step.
-Not started: match combat floors and sim model (A-combat, A-model), moving-aim floors (B-moving), and sim field
+Not started: match combat floors and sim model (A-combat, A-model), calibrated radial/diagonal moving-aim floors (B-moving; `ShotShooterSuite` in `shot_hit_suite` now covers moving-shooter cells and `lead=on` vs `lead=off`), and sim field
 integration under RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
 
 - **Release to `main` — blocked:** needs a reliable `jerk_with_motion` and every suite passing on one commit.
