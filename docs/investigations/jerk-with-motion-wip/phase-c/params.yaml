@@ -1,0 +1,54 @@
+/rf2o_laser_odometry:
+  ros__parameters:
+    angular_velocity_covariance: 0.01
+    base_frame_id: root
+    confidence_enabled: true
+    degraded_position_variance: 0.01
+    extrinsic_lookahead_s: 0.0
+    fail_valid_fraction: 0.25
+    failed_variance_rate: 0.05
+    fixed_heading: true
+    init_pose_from_topic: /odom
+    laser_scan_topic: /scan
+    linear_velocity_covariance: 0.0025
+    max_extrinsic_age: 0.05
+    max_failed_variance: 1.0
+    max_match_sigma: 0.01
+    max_speed: 6.0
+    min_valid_fraction: 0.5
+    odom_frame_id: nav_odom
+    odom_prior_topic: /odom
+    odom_topic: /scan_odom
+    position_covariance: 0.0004
+    publish_tf: false
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    recovery_matches: 20
+    reference_max_age: 7.5
+    reference_max_offset: 0.02
+    reference_scans: true
+    reference_still_distance: 0.005
+    reference_still_time: 2.0
+    reject_odom_steps: true
+    reliable_scans: false
+    start_type_description_service: true
+    use_sim_time: false
+    yaw_covariance: 0.0025
+
