@@ -578,7 +578,7 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
-- `shot_hit_suite` adds moving-shooter cells (strafe at 1 and 2 m/s, moving
+- `shot_hit_suite` adds moving-shooter cells (strafe at 0.5, 1, and 2 m/s, moving
   target while strafing, radial at 1 m/s, spinning chassis at 1.5 Hz, and
   `shooter_vel_lead` on vs off), and `point_shooter` rotates its `RobotPose`
   velocity from `root` to `odom`
