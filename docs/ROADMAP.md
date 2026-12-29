@@ -17,8 +17,8 @@ landed.
 
 ## Short todos
 
-- **Shot speed and high shots — open to agents:** agents do the code and analysis, and a person does the robot
-  measurements. Steps are in [BLOCKED](BLOCKED.md).
+- **Shot speed and high shots — open to agents:** AI safeguards stopped this work partway. Steps are in
+  [BLOCKED](BLOCKED.md).
 - **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
   axes, coupling and tool frame, then define the joint-space control interface.
   [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).

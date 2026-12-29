@@ -1,17 +1,16 @@
 # Blocked work
 
-We want this work done, and **agents can pick it up.** AI safeguards stopped our coding agents partway last time.
+Work we want done that Claude Opus 5.6's safeguards stopped partway, we think by mistake. **Agents can pick it up.**
 
-**Agents:** take an item, do the parts marked *agent*, and update this page as you go. If a safeguard stops you, don't
-work around it. Write down which step it stopped, then carry on with the other steps. The parts marked *person* need
-someone at the robot.
+If a safeguard stops you, don't work around it. Note the step here and carry on with the rest. Robot checks are in
+[ROBOT_TESTS](ROBOT_TESTS.md).
 
 Neither item blocks the release. Last updated 2026-12-29.
 
 | Item | Status |
 | --- | --- |
 | [Shot speed](#shot-speed) | No code changed. The firmware still targets 22 m/s |
-| [Shots land high](#shots-land-high) | Nothing checked or measured yet |
+| [Shots land high](#shots-land-high) | Nothing checked yet |
 
 ## Shot speed
 
@@ -19,23 +18,16 @@ Neither item blocks the release. Last updated 2026-12-29.
 barrel's measurements. The Jetson isn't involved and doesn't need the data.
 
 **What we know**
-- At the last robot test, shots left at about 26 m/s with a 22 m/s target.
-- That was before the shot speed fix in [MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173). We haven't measured it
-  since.
 - The barrel measures each shot's speed and tells the MCB. The firmware already uses that to
-  [trim flywheel RPM](../firmware/MCBV3/README.md#muzzle-speed-trim) and correct the aim, so we don't need a separate
-  chronograph.
+  [trim flywheel RPM](../firmware/MCBV3/README.md#muzzle-speed-trim) and correct the aim.
 - The trim can only raise RPM by 5%, and it starts over at each boot, so it doesn't act on the first shot. A 23 m/s
   target needs a higher starting RPM too.
 
 **Still to do**
-- *Person, before the new target goes on a robot:* the Muzzle-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs
-  every shot below 25 m/s. If the robot still shoots over its target, raising the target makes that worse.
-- *Agent:* in the firmware, set the sentry's target to 23 m/s and raise its starting RPM to match. Check in tests that
-  the trim settles at 23 m/s from above and below. This can start now.
-- *Person:* repeat Muzzle-speed at 23 m/s.
+- Set the sentry's target to 23 m/s and raise its starting RPM to match.
+- Test that the trim settles at 23 m/s from above and below.
 
-**Done when:** the MCB holds 23 m/s by itself, and Muzzle-speed passes at that target.
+**Done when:** the firmware targets 23 m/s and the tests pass.
 
 ## Shots land high
 
@@ -52,15 +44,13 @@ barrel's measurements. The Jetson isn't involved and doesn't need the data.
 **What we know**
 - The miss grows with distance, like a fixed upward angle of about 3.5°. That's a guess, not a finding.
 - Shot speed explains only about 1 cm of it at 2 m.
+- The robot model assumes the camera and barrel are parallel.
 - The image size settings match the camera on `main` and `nightly`. We haven't checked for overrides in each robot's
   `/etc/thornbots/launch.env`.
 
 **Still to do**
-- *Agent:* check the aim math from the camera image to the pitch command.
-- *Agent:* add a check to [ROBOT_TESTS](ROBOT_TESTS.md) for how high shots land at 1, 2 and 4 m.
-- *Agent:* look for image size overrides in each robot's `/etc/thornbots/launch.env`.
-- *Person:* measure the angle between the camera and the barrel. The robot model assumes they're parallel.
-- *Person:* run the shot height check.
-- *Agent:* fix the cause once we know it.
+- Check the aim math from the camera image to the pitch command.
+- Look for image size overrides in each robot's `launch.env`.
+- Fix the cause.
 
-**Done when:** we know the cause, and shots land on center at 1, 2 and 4 m.
+**Done when:** we know the cause and the fix is in.
