@@ -1,0 +1,51 @@
+# Blocked work
+
+We still want this work, but AI safeguards stopped our coding agents partway. **It needs a person.**
+
+**Agents:** don't start, reword, split up or hand off anything here unless Blaise asks you to by name.
+
+Neither item blocks the release. Last updated 2026-12-29.
+
+| Item | Status |
+| --- | --- |
+| [Shot speed](#shot-speed) | No code changed. The firmware still targets 22 m/s |
+| [Shots land high](#shots-land-high) | Nothing checked or measured yet |
+
+## Shot speed
+
+**What we want:** the sentry targets 23 m/s, and we can tune it while the robot runs.
+
+**What we know**
+- At the last robot test, shots left at about 26 m/s with a 22 m/s target.
+- That was before the shot speed fix in [MCBV3 #173](https://github.com/Thornbots/MCBV3/pull/173). We haven't measured it
+  since.
+
+**Do first:** the MUZZLE-speed check in [ROBOT_TESTS](ROBOT_TESTS.md). It needs every shot below 25 m/s. If the robot
+still shoots over its target, raising the target makes that worse.
+
+**Done when:** the target is 23 m/s, it can be tuned live, and MUZZLE-speed passes at the new target.
+
+## Shots land high
+
+**What we want:** find out why the sentry's shots land above the plate, then fix it.
+
+**What we saw** at the last robot test, from memory rather than measurements:
+
+| Distance | Where shots landed |
+| --- | --- |
+| 0.3 m | On center |
+| 1 m | At or above the top of the plate |
+| 2 m | About half a plate above it |
+
+**What we know**
+- The miss grows with distance, like a fixed upward angle of about 3.5°. That's a guess, not a finding.
+- Shot speed explains only about 1 cm of it at 2 m.
+- The image size settings match the camera on `main` and `nightly`. We haven't checked for overrides in each robot's
+  `/etc/thornbots/launch.env`.
+
+**Still to do**
+- Measure the angle between the camera and the barrel. The robot model assumes they're parallel.
+- Measure how high shots land at 1, 2 and 4 m, and add that check to [ROBOT_TESTS](ROBOT_TESTS.md).
+- Check the aim math from the camera image to the pitch command.
+
+**Done when:** we know the cause, and shots land on center at 1, 2 and 4 m.

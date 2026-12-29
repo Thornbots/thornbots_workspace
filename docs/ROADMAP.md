@@ -17,6 +17,8 @@ landed.
 
 ## Short todos
 
+- **Needs a person:** the shot speed change and the shots that land high. Agents can't do these; see
+  [BLOCKED](BLOCKED.md).
 - **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
   axes, coupling and tool frame, then define the joint-space control interface.
   [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).
