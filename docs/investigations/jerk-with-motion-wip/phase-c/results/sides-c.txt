@@ -1,0 +1,2 @@
+b6 Node not found Double value is: 6.0 Parameter not set 
+b12 Node not found Double value is: 6.0 Double value is: 12.0 

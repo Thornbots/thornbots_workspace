@@ -1,0 +1,84 @@
+2026-12-29 17:17:25 jerk_with_motion old 1 rc=0 29s load=5.50 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:17:54 jerk_with_motion new 1 rc=0 29s load=6.32 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:18:23 jerk_with_motion new 2 rc=0 29s load=7.84 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:18:52 jerk_with_motion old 2 rc=1 29s load=6.73 users=2 contact=0 rule=0 7/8 trials passed rtf=2.14
+2026-12-29 17:19:21 jerk_with_motion old 3 rc=1 29s load=8.18 users=2 contact=0 rule=0 7/8 trials passed rtf=2.14
+2026-12-29 17:19:50 jerk_with_motion new 3 rc=0 29s load=7.39 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:20:19 jerk_with_motion new 4 rc=0 29s load=6.18 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:20:48 jerk_with_motion old 4 rc=0 29s load=6.44 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:21:17 jerk_with_motion old 5 rc=1 29s load=8.29 users=2 contact=0 rule=0 6/8 trials passed rtf=2.14
+2026-12-29 17:21:45 jerk_with_motion new 5 rc=0 28s load=9.51 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:22:14 jerk_with_motion new 6 rc=0 29s load=8.30 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:22:43 jerk_with_motion old 6 rc=0 29s load=7.36 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:23:13 jerk_with_motion old 7 rc=0 30s load=6.88 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:23:42 jerk_with_motion new 7 rc=0 29s load=7.80 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:24:11 jerk_with_motion new 8 rc=0 29s load=7.10 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:24:41 jerk_with_motion old 8 rc=0 30s load=8.70 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:25:09 jerk_with_motion old 9 rc=0 28s load=8.05 users=2 contact=0 rule=0 8/8 trials passed rtf=2.15
+2026-12-29 17:25:38 jerk_with_motion new 9 rc=0 29s load=8.66 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:26:07 jerk_with_motion new 10 rc=0 29s load=8.72 users=2 contact=0 rule=0 8/8 trials passed rtf=2.15
+2026-12-29 17:26:36 jerk_with_motion old 10 rc=0 29s load=8.10 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:27:05 jerk_with_motion old 11 rc=0 29s load=8.95 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:27:34 jerk_with_motion new 11 rc=0 29s load=8.84 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:28:03 jerk_with_motion new 12 rc=0 29s load=8.96 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:28:32 jerk_with_motion old 12 rc=0 29s load=8.46 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:29:01 jerk_with_motion old 13 rc=0 29s load=8.91 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:29:29 jerk_with_motion new 13 rc=0 28s load=9.69 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:29:58 jerk_with_motion new 14 rc=0 29s load=9.12 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:30:27 jerk_with_motion old 14 rc=0 29s load=9.29 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:30:56 jerk_with_motion old 15 rc=0 29s load=10.17 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:31:25 jerk_with_motion new 15 rc=0 29s load=8.69 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:31:54 jerk_with_motion new 16 rc=0 29s load=11.80 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:32:22 jerk_with_motion old 16 rc=0 28s load=10.29 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:32:51 jerk_with_motion old 17 rc=0 29s load=8.02 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:33:19 jerk_with_motion new 17 rc=0 28s load=8.86 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:33:48 jerk_with_motion new 18 rc=0 29s load=10.46 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:34:17 jerk_with_motion old 18 rc=0 29s load=12.17 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:34:46 jerk_with_motion old 19 rc=1 29s load=11.16 users=2 contact=0 rule=0 7/8 trials passed rtf=2.13
+2026-12-29 17:35:15 jerk_with_motion new 19 rc=0 29s load=8.93 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:35:44 jerk_with_motion new 20 rc=0 29s load=7.10 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:36:14 jerk_with_motion old 20 rc=0 30s load=7.36 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:36:43 jerk_with_motion old 21 rc=0 29s load=7.15 users=2 contact=0 rule=0 8/8 trials passed rtf=2.12
+2026-12-29 17:37:12 jerk_with_motion new 21 rc=0 29s load=7.73 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:37:41 jerk_with_motion new 22 rc=0 29s load=9.14 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:38:10 jerk_with_motion old 22 rc=1 29s load=8.42 users=2 contact=0 rule=0 7/8 trials passed rtf=2.13
+2026-12-29 17:38:39 jerk_with_motion old 23 rc=0 29s load=8.77 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:39:07 jerk_with_motion new 23 rc=0 28s load=6.34 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:39:36 jerk_with_motion new 24 rc=0 29s load=7.91 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:40:05 jerk_with_motion old 24 rc=0 29s load=7.32 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:40:34 jerk_with_motion old 25 rc=0 29s load=7.80 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:41:03 jerk_with_motion new 25 rc=0 29s load=6.77 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:41:32 jerk_with_motion new 26 rc=0 29s load=7.41 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:42:01 jerk_with_motion old 26 rc=0 29s load=7.91 users=2 contact=0 rule=0 8/8 trials passed rtf=2.15
+2026-12-29 17:42:30 jerk_with_motion old 27 rc=0 29s load=7.41 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:42:59 jerk_with_motion new 27 rc=0 29s load=7.36 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:43:28 jerk_with_motion new 28 rc=0 29s load=7.35 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:43:57 jerk_with_motion old 28 rc=0 29s load=7.62 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:44:26 jerk_with_motion old 29 rc=0 29s load=7.53 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:44:54 jerk_with_motion new 29 rc=0 28s load=7.60 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:45:23 jerk_with_motion new 30 rc=0 29s load=6.87 users=2 contact=0 rule=0 8/8 trials passed rtf=2.13
+2026-12-29 17:45:52 jerk_with_motion old 30 rc=0 29s load=7.57 users=2 contact=0 rule=0 8/8 trials passed rtf=2.14
+2026-12-29 17:46:36 reboot_while_driving old 1 rc=0 44s load=8.58 users=2 contact=0 rule=2  rtf=2.14
+2026-12-29 17:47:19 reboot_while_driving new 1 rc=0 43s load=12.47 users=2 contact=0 rule=2  rtf=2.14
+2026-12-29 17:48:02 reboot_while_driving new 2 rc=0 43s load=10.15 users=2 contact=0 rule=2  rtf=2.14
+2026-12-29 17:48:46 reboot_while_driving old 2 rc=0 44s load=8.59 users=2 contact=0 rule=2  rtf=2.14
+2026-12-29 17:49:29 reboot_while_driving old 3 rc=0 43s load=8.89 users=2 contact=0 rule=2  rtf=2.15
+2026-12-29 17:50:12 reboot_while_driving new 3 rc=0 43s load=8.21 users=2 contact=0 rule=2  rtf=2.14
+2026-12-29 17:50:49 ekf old 1 rc=0 37s load=7.10 users=2 contact=0 rule=0  rtf=2.16
+2026-12-29 17:51:26 ekf new 1 rc=0 37s load=7.35 users=2 contact=0 rule=0  rtf=2.16
+2026-12-29 17:52:02 ekf new 2 rc=0 36s load=5.56 users=2 contact=0 rule=0  rtf=2.16
+2026-12-29 17:52:39 ekf old 2 rc=0 37s load=6.88 users=2 contact=0 rule=0  rtf=2.16
+2026-12-29 17:53:15 ekf old 3 rc=0 36s load=5.41 users=2 contact=0 rule=0  rtf=2.16
+2026-12-29 17:53:52 ekf new 3 rc=0 37s load=5.22 users=2 contact=0 rule=0  rtf=2.16
+2026-12-29 17:58:10 all old 1 rc=0 258s load=9.50 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:02:29 all new 1 rc=0 259s load=12.91 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:06:47 all new 2 rc=0 258s load=9.74 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:11:05 all old 2 rc=0 258s load=11.25 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:15:27 all old 3 rc=0 262s load=9.49 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:19:45 all new 3 rc=0 258s load=7.30 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:24:04 all new 4 rc=0 259s load=10.37 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:28:22 all old 4 rc=0 258s load=11.22 users=2 contact=0 rule=1 8/8 trials passed rtf=2.15
+2026-12-29 18:32:45 all old 5 rc=0 263s load=8.63 users=2 contact=0 rule=1 8/8 trials passed rtf=2.07
+2026-12-29 18:37:09 all new 5 rc=0 264s load=12.75 users=2 contact=0 rule=1 8/8 trials passed rtf=2.04
+2026-12-29 18:41:37 all new 6 rc=0 268s load=12.24 users=2 contact=0 rule=1 8/8 trials passed rtf=2.04
+2026-12-29 18:46:08 all old 6 rc=0 271s load=12.93 users=2 contact=0 rule=1 8/8 trials passed rtf=2.05

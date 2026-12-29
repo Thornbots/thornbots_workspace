@@ -1,0 +1,55 @@
+2026-12-29 13:37:37 builds start | load 1.79 1.05 0.70 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 13:37:39 build jerk-new rc=1 | load 1.88 1.08 0.71 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 13:38:38 builds start | load 1.63 1.12 0.74 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 13:49:02 build jerk-new rc=0 | load 7.04 5.33 3.28 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 13:54:38 build jerk-old rc=0 | load 4.65 5.30 3.91 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:01:05 build rf2o-old rc=0 | load 3.58 4.83 4.18 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:07:31 build rf2o-new rc=0 | load 2.77 4.11 4.11 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:14:31 build localhost rc=0 | load 2.37 3.77 4.02 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:16:31 test jerk-new [sim] rc=0 | load 1.74 3.09 3.74 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:16:38 test rf2o-new [rf2o_laser_odometry sim] rc=1 | load 1.68 3.06 3.72 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:18:16 test localhost [sim thornbots_pkg] rc=0 | load 1.36 2.58 3.48 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:18:17 tests done | load 1.36 2.58 3.48 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:18:32 jerk_with_motion 1-30 start | load 1.20 2.49 3.44 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:48:42 jerk_with_motion 1-30 end | load 16.36 13.55 11.49 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:49:05 rf2o fix build | load 11.60 12.65 11.25 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:49:24 rf2o fix test rc=0 | load 9.60 12.16 11.11 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:49:40 ekf 1-3 start | load 7.32 11.48 10.91 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:53:18 ekf 1-3 end | load 16.17 13.09 11.61 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:53:18 reboot_while_driving 1-3 start | load 16.17 13.09 11.61 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:55:51 reboot_while_driving 1-3 end | load 15.90 13.89 12.12 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 14:55:51 all 1-6 start | load 15.90 13.89 12.12 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:47:16 all 1-6 end | load 19.64 17.10 16.84 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:47:16 next start | load 19.64 17.10 16.84 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:47:53 sim build rf2o-old rc=0 | load 12.16 15.52 16.32 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:48:31 sim build rf2o-new rc=0 | load 7.18 13.82 15.72 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:48:31 reboot_while_driving 4-6 start | load 7.18 13.82 15.72 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:54:05 reboot_while_driving 4-6 end | load 15.68 15.06 15.75 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 15:54:05 ekf 4-13 start | load 15.68 15.06 15.75 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:05:45 ekf 4-13 end | load 12.18 12.36 13.61 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:09:16 lo-old-baseline rc=0 23s | load 4.77 8.16 11.71 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:09:40 lo-new-baseline rc=0 24s | load 5.24 8.04 11.59 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:13:53 lo-new-full rc=1 253s | load 17.92 13.49 12.96 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:18:42 sim tests with new reboot scenario rc=0 | load 1.04 5.62 9.69 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:18:43 next end | load 1.04 5.62 9.69 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:18:44 reboot2 start | load 1.04 5.62 9.69 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:18:59 sim build rf2o-old rc=0 | load 1.50 5.51 9.59 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:19:14 sim build rf2o-new rc=0 | load 2.09 5.45 9.50 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:19:14 reboot_while_driving 7-9 start | load 2.09 5.45 9.50 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:23:17 reboot_while_driving 7-9 end | load 13.56 9.71 10.26 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:25:15 sim tests rc=0 | load 2.79 6.89 9.16 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:25:16 reboot2 end | load 2.65 6.79 9.12 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 16:59:30 b6 build start | load 0.66 0.72 1.51 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:10:31 build b6 rc=0 | load 4.09 4.89 3.52 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:10:48 build b12 rc=0 | load 3.57 4.73 3.49 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:10:50 jerk_with_motion 1-30 start | load 3.57 4.73 3.49 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:15:48 build b12 rc=0 | load 6.74 5.57 4.17 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:16:56 jerk_with_motion 1-30 start | load 5.50 5.75 4.36 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:45:52 jerk_with_motion 1-30 end | load 8.58 7.66 7.28 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:45:52 reboot_while_driving 1-3 start | load 8.58 7.66 7.28 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:50:12 reboot_while_driving 1-3 end | load 7.10 7.96 7.58 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:50:12 ekf 1-3 start | load 7.10 7.96 7.58 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:53:52 ekf 1-3 end | load 9.50 7.65 7.47 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 17:53:52 all 1-6 start | load 9.50 7.65 7.47 | free 29G | who 1001@seat0,1001@tty2
+2026-12-29 18:46:08 all 1-6 end | load 14.07 13.73 12.19 | free 27G | who 1001@seat0,1001@tty2
+2026-12-29 18:46:08 loop end | load 14.07 13.73 12.19 | free 27G | who 1001@seat0,1001@tty2
