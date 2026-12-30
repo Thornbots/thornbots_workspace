@@ -32,15 +32,15 @@ $ACM run my-task -- bash my-script.sh                     # up + run + down, eve
 Use `run` for anything scripted: its trap removes the container on failure or
 SIGTERM. With separate `up`/`down` calls, `down` is yours even after errors.
 Stale ones: `$ACM ls`, and `$ACM clean -t 6 [-n]` removes only labelled
-containers older than 6 hours whose processes are just init, `sleep` and a
-ros2 daemon (`-n` previews).
+containers older than 6 hours that are stopped, or whose processes are just
+init, `sleep` and a ros2 daemon (`-n` previews).
 
 What the script refuses or guarantees, so you do not have to:
 
 - **Domain/partition:** a unique `ROS_DOMAIN_ID` (100-199, never the robots'
   1, 3 or 7) and `GZ_PARTITION=agent-<task>-<domain>` per container; collisions with
   any other container are refused. `dexec.sh` re-asserts them after
-  `/etc/bash.bashrc`, which hardcodes domain 1, so use it, not bare
+  `/etc/bash.bashrc`, which hardcodes domain 1 in images built before common #38, so use it, not bare
   `docker exec`. sim's MCB PTY link derives from both
   (`/tmp/mcb_emulator_pty-<partition>-<domain>`) in the container's own `/tmp`.
 - **Network:** default bridge, private IPC, no published ports, not
@@ -48,8 +48,8 @@ What the script refuses or guarantees, so you do not have to:
   its DDS, gz or Foxglove sockets (Foxglove 8765 is the container's own).
 - **Off-machine traffic:** DDS and Foxglove are off. The container env has
   `THORNBOTS_REMOTE_DDS=false` and `THORNBOTS_FOXGLOVE=false`; `dexec.sh`
-  gives its shells `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` and no
-  `FASTRTPS_DEFAULT_PROFILES_FILE`, and launches start no Foxglove bridge.
+  gives its shells a [loopback-only profile](../../../isaac_ros_common/docker/README.md#shell-discovery), and
+  launches start no Foxglove bridge.
   Turn one on for a task that tests it: `up -F` (Foxglove; or `foxglove:=true`
   on the launch) and `up -T` (remote DDS, below). On Colima the VM also drops
   bridged traffic to Tailscale's `100.64.0.0/10` (`THORNBOTS-AGENT` chain in
@@ -57,11 +57,10 @@ What the script refuses or guarantees, so you do not have to:
   `thornbots-agent-guard` systemd unit, so it survives `colima stop/start`
   and every `up` re-asserts it idempotently. `-T` puts that task on its own
   bridge outside the rule and sets `THORNBOTS_REMOTE_DDS=true`, for
-  [PORTABILITY-DDS](../../../docs/ROADMAP.md#additional-mini-work)-style
-  cross-machine runs; it is refused off Colima and with `-n`. Without these,
+  [cross-machine runs](reference.md#cross-machine-ros-2-over-tailscale); it is refused off Colima and with `-n`. Without these,
   a bridged container's SPDP to the robots' Tailscale IPs ran at ~125
   packets/s per `ros2` process and filled Lima's userspace NAT until the VM
-  hung ([2026-11-06](../../../docs/investigations/colima-dds-egress-2026-11-06.md)).
+  hung (2026-11-06).
   The user's host-network container never crosses `DOCKER-USER`'s bridge rules.
 - **Mounts:** only your worktree (`-w`, default the checkout holding the
   script) at `/workspaces/isaac_ros-dev/src`, an optional `/evidence`, and
@@ -103,11 +102,50 @@ Run it before trusting any measurement in your container. It never creates
 one. Step 4 prints the package-resolution table through both entry points,
 the fastest way to see whether your edit is the code that will run; step 6
 refuses to launch on top of a session someone else started; `--sim` tears
-down with `kill_launch.sh`.
+down with `kill_launch.sh`. It exits 1, naming the launch log, unless `/clock`
+publishes and the launch is still running.
 
 `--sim` passes `gui:=false`, which drops only the gz window. **rviz** has its
 own `rviz:=` argument, on by default when a display is reachable, so a window
 still opens on the user's display.
+
+## Long jobs: start detached, wait once
+
+Anything that can run past a minute (sim suites, benches, `install-sim.sh`,
+`agent_container.sh run`, colcon over several packages) goes through
+[`scripts/agent_job.sh`](../../../scripts/agent_job.sh). It detaches the job
+on the host, streams its output to a log and writes an `rc` file when the
+job ends, so we wait on that file instead of grepping a log:
+
+```bash
+J=scripts/agent_job.sh
+$J start aim-r1 -- isaac_ros_common/scripts/dexec.sh -- src/sim/tools/run_suite.sh aim
+$J wait aim-r1                 # exit = the job's rc; 124 after 9 min: run the same wait again
+$J wait aim-r1 -m 'accepted [0-9]' -c 4   # or return once the log shows something
+$J wait -f ~/evidence/host.log -m '^rc='  # a log written by something else
+$J status; $J stop aim-r1      # stop: SIGTERM to the host side; then kill_launch.sh
+```
+
+- Run the dexec.sh call in the foreground inside the job, not `dexec.sh -d`:
+  its log lands in the container's `/tmp`, where the host cannot see it.
+- Each `wait` call blocks for up to 9 minutes (`-t`, default 540 s) and prints
+  progress every `-p` seconds. For a longer job, start the wait with
+  `run_in_background` and keep working: T3 `t3_background_wait` or the
+  completion notification wakes us when it returns. Monitor on the log with
+  `-m` patterns also works.
+- No `until grep …; sleep` or `for i in $(seq …)` poll loops, and do not end
+  the turn to idle on a job; poll loops cost us ~48 h in the month to
+  2026-11-26.
+- Job names are never reused; the job directory
+  (`~/.local/state/agent-jobs/<name>`) keeps `cmd`, `log` and `rc` as
+  evidence. `wait` returns 125 when the runner was SIGKILLed before it could
+  write `rc`.
+
+Builds: a fresh agent container has empty `build/` and `install/`, so start
+with `colcon build --packages-up-to <pkg>` (`--packages-select` fails on
+missing dependencies), then iterate with `--packages-select <pkg>`. Test with
+`colcon test --packages-select <pkg>`; a workspace-wide build is for changes
+that touch shared interfaces.
 
 ## Key facts
 
@@ -122,7 +160,7 @@ still opens on the user's display.
   `src/` and keeps its own `build/`, `install/`, `log/` volumes, gone with it.
   Packages are at `/workspaces/isaac_ros-dev/src/<pkg>`; a path missing that
   `src/` resolves to nothing instead of erroring.
-- `ROS_DOMAIN_ID` is 1 in this image's shells. Robot stacks run on their own
+- `ROS_DOMAIN_ID` defaults to 1 in this image's shells. Robot stacks run on their own
   domain (sentry 7, standard 3, hero 1;
   [domain per robot](../../../isaac-ros-startup/README.md#design-notes)), so
   cross-machine work exports the robot's domain.
@@ -139,7 +177,8 @@ still opens on the user's display.
   cuts `docker` off; re-run the script instead.
 - **A fresh container has no gz-sim.** Before any `sim` launch, run once:
   `dexec.sh -r -- src/isaac_ros_common/docker/scripts/install-sim.sh`.
-  Background it and budget minutes: it pulls a few hundred apt packages. A
+  Run it as a [long job](#long-jobs-start-detached-wait-once) and budget
+  minutes: it pulls a few hundred apt packages. A
   foreground call that times out gets SIGKILLed and leaves gz installed but
   `sim` unbuilt, which then fails in a way that looks unrelated. Re-running
   is safe.
@@ -190,12 +229,14 @@ uses SIMPLE discovery, so nodes on one machine find each other with no env
 changes, and lists the robots' tailscale IPs as unicast initial peers for
 cross-machine work. It applies only with **remote DDS on**
 (`THORNBOTS_REMOTE_DDS=true`, launch argument `remote_dds:=true`). Off, the
-default everywhere (robot, sim, agent containers), the shell has no profile
-and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`: a profile listing peers defeats
-the range (measured), so both go together. A shell and the stack it inspects
-must agree, or neither sees the other. Its recorded invariants were measured on
+default everywhere (robot, sim, agent containers), the shell gets a
+[loopback-only profile](../../../isaac_ros_common/docker/README.md#shell-discovery)
+picked by its user, without `ROS_AUTOMATIC_DISCOVERY_RANGE`. A shell and the
+stack it inspects must agree on remote DDS and `ROS_DOMAIN_ID`, or neither sees
+the other. List nodes with `ros2 node list --no-daemon --spin-time 10`; a
+shorter wait gives partial lists. Its recorded invariants were measured on
 Fast DDS 2.6 (Humble); Jazzy ships 2.14 and they are due a re-measure
-([ROADMAP T38](../../../docs/ROADMAP.md#later-needs-a-robot)).
+([T38](../../../docs/ROBOT_TESTS.md#robot-acceptance)).
 
 Two things in that file look removable and aren't: the `239.255.0.1` peer
 (without it local discovery breaks, the 2026-07-20 postmortem) and
@@ -206,20 +247,22 @@ Two things in that file look removable and aren't: the `239.255.0.1` peer
 2026-09-20 note that SHM hides nodes from a robot shell (1 of 15 in `ros2 node
 list`) was most likely logind's `RemoveIPC=yes`; the mechanism and the fix are
 in [isaac-ros-startup's README](../../../isaac-ros-startup/README.md#design-notes).
-A process started by `docker exec` into the running stack still finds few or
-none, which `isaac-ros-startup/AGENTS.md` lists as open (2026-10-03). If it
-reappears, check `ls /dev/shm | grep -c fastrtps` against a node's
+Shells in images built since common #38
+[find every node](../../../isaac_ros_common/docker/README.md#shell-discovery); the
+robot check is [E-discovery](../../../docs/ROBOT_TESTS.md#consolidated-hardware-checks). If nodes
+go missing, check `ls /dev/shm | grep -c fastrtps` against a node's
 `grep -c fastrtps /proc/<pid>/maps`: mapped but missing means deleted.
 
 `auto.launch.py` still pins the small high-level publishers
 (`dji_serial_bridge`, `pose_translator`, `odom_tf_broadcaster`,
-`robot_state_publisher`, `target_tracker`, `point_to_cv_target`) to
-`thornbots_pkg/config/fastdds_udp_only.xml`, and
+`robot_state_publisher`, `target_tracker`, `target_manager`, `point_to_cv_target`,
+`mmm`, `match_wifi_guard`) to `thornbots_pkg/config/fastdds_udp_only_local.xml`
+(`fastdds_udp_only.xml`, with the robots' peers, when remote DDS is on), and
 `dds_transport:=udp_only` puts every node that file launches on UDP (not
 `sentry_localization`'s nodes or the camera launch). One-off CLI calls can borrow the profile:
 
 ```bash
-export FASTRTPS_DEFAULT_PROFILES_FILE=$(ros2 pkg prefix thornbots_pkg)/share/thornbots_pkg/config/fastdds_udp_only.xml
+export FASTRTPS_DEFAULT_PROFILES_FILE=$(ros2 pkg prefix thornbots_pkg)/share/thornbots_pkg/config/fastdds_udp_only_local.xml
 ```
 
 `sentry_localization` keeps its own copy of the same profile for
@@ -260,19 +303,19 @@ Check for a live session first, since a collision corrupts measurements
 silently rather than erroring:
 
 ```bash
-dexec.sh -- ps aux | grep -E 'gz sim|slam_toolbox|amcl|map_server|ekf_filter_node|pose_translator|pose_emulator|ros2 launch' | grep -v grep
+dexec.sh -- ps aux | grep -E 'gz sim|gz_server|slam_toolbox|amcl|map_server|ekf_filter_node|pose_translator|pose_emulator|ros2 launch' | grep -v grep
 ```
 
 If something is running, **ask before touching it**; it may be the user's own
 work. Afterwards, tear down what you started (`kill_launch.sh <pid>`, or
 a `sim::LaunchTree` that goes out of scope for ad hoc C++: its destructor SIGINTs, then SIGKILLs, the whole process group) and re-run the
-check. reference.md covers the official suites and the `--headless` flag.
+check. reference.md covers the official suites and `headless:=true`.
 
 ## Troubleshooting quick hits
 
 - `ros2 topic list` nearly empty, `hz`/`echo` hang, `tf2_echo` says the frame
   doesn't exist, rviz Fixed Frame empty → the DDS profile, above, or a
-  `ROS_DOMAIN_ID` mismatch (shells start on 1; robots use 7, 3, 1).
+  `ROS_DOMAIN_ID` mismatch (shells default to 1; robots use 7, 3, 1).
 - Every drift scenario fails `stack NOT ready` → one possibility is a stale
   DDS profile; check `/etc/fastdds/profile.xml` against the DDS section.
 - Nodes visible from another machine but not from a shell on the robot, or a

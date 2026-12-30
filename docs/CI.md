@@ -1,23 +1,23 @@
 # CI and robot images
 
 `nightly` integrates package changes; `main` receives promoted releases.
-Only `main` builds an image and runs the full CI: workspace and package CI run
-on pushes to `main`, on PRs into `main` and on manual dispatch. `nightly` runs
-no CI on pushes or PRs; authors run the
-[local checks](#local-checks-for-prs-into-nightly) before merging, and the
-[nightly tests](#nightly-tests) run on the Mac mini each night. All thirteen `.gitmodules` entries track `nightly`
+Only `main` builds a robot image. Workspace CI runs on pushes and PRs into
+`main` and `nightly` and on manual dispatch; package CI runs only for `main`
+and dispatch, so package authors run the
+[local checks](#local-checks-for-prs-into-nightly) before merging into
+`nightly`. The [nightly tests](#nightly-tests) run on the Mac mini each night. All thirteen `.gitmodules` entries track `nightly`
 on this integration branch, with exact gitlink pins. Sim and MCB firmware are
 initialized by normal submodule checkout, like the other packages.
 
 | Repositories | Automatic validation |
 | --- | --- |
 | Workspace and packages | Ruff, ShellCheck, targeted C++ lint, XML/YAML parsing, actionlint; [checker tests](../.github/quality/test_check.py) |
-| Workspace and seven portable ROS packages | Ubuntu 24.04/Jazzy build and registered colcon tests; logs and install artifact |
+| Workspace and eight portable ROS packages | Ubuntu 24.04/Jazzy build and registered colcon tests; logs and install artifact |
 | Workspace and isaac-ros-startup | Native CMake/CTest [log and CUDA-probe tests](../isaac-ros-startup/tests), with an error on empty discovery |
 | Workspace and isaac_ros_common | [Subprocess](../isaac_ros_common/isaac_common_py/tests) and [robot-image helper](../isaac_ros_common/tests) tests |
 | Workspace | Native arm64 robot-image build and package tests |
 | Workspace, covering bumped package commits | [Repository policy](#repository-policy) and its [regression tests](../.github/quality/test_policy.py) |
-| MCBV3 | ARM builds in all robot/sysid combinations and hosted control/UART tests on `main` pushes and PRs into `main` |
+| MCBV3 | ARM builds for infantry, hero and sentry in every sysid mode and hosted control/UART tests on `main` pushes and PRs into `main` |
 
 The `robot_localization` fork has no workflow of its own yet: its 750-test suite runs locally
 (`colcon test --packages-select robot_localization`; `test_filter_base_diagnostics_timestamps`
@@ -27,13 +27,15 @@ lists, so a robot keeps the apt 3.8.3.
 
 Portable packages are thornbots_pkg, sim, sentry_localization,
 rf2o_laser_odometry, ros2_dji_serial_bridge, Realsense_ROI_Depth_Rectifier,
-and sllidar_ros2. Package workflows pin reusable tooling to existing immutable
-workspace commits retained by `ci-tooling-884bfe6` and `ci-ros-58b7bf0` tags.
+sllidar_ros2, and nav_pkg. Package workflows pin reusable tooling to existing immutable
+workspace commits on `nightly`.
 Their `workspace-ref` independently pins the integrated dependency workspace.
-Refresh this immutable dependency pin across all seven portable package
+Refresh this immutable dependency pin across all eight portable package
 workflows when integrated interfaces change. Updating workspace nightly alone
 does not move package CI's dependency checkout. Keep the reusable tooling pins
 unchanged unless the tooling itself changes.
+Package ROS jobs that move to a `ros.yml` with [content keys](#warm-portable-ros-ci)
+should also pass its `tooling-ref`; otherwise its scripts come from `workspace-ref`.
 Startup pins the native host-test tooling introduced by the C++ CI repair.
 When updating reusable tooling, move workflow references and their
 `tooling-ref` inputs together; dependency pins must continue to describe
@@ -44,7 +46,9 @@ reports. Package quality workflows use the same
 
 ## Local checks for PRs into nightly
 
-Before merging into `nightly`, in each changed repo (workspace included):
+Workspace PRs into `nightly` run CI automatically. Before merging into
+`nightly`, in each changed package repo (and for the workspace, anything CI
+does not cover):
 
 - Python 3.12 venv with `.github/quality/requirements.txt`: `python
   .github/quality/check.py` and `actionlint -shellcheck=""`; checker changes
@@ -58,6 +62,8 @@ Before merging into `nightly`, in each changed repo (workspace included):
 - Optional GitHub run on a pushed branch:
   `gh workflow run CI -R Thornbots/<repo> --ref <branch>`.
 
+For PRs that change a sim suite, see [how to record a suite video](../sim/README.md#record-a-suite-video).
+
 Push-time [policy hooks](#repository-policy) still check commits and gitlinks.
 
 ## Nightly tests
@@ -66,19 +72,23 @@ Push-time [policy hooks](#repository-policy) still check commits and gitlinks.
 (`blaises-mini`) at 02:17 local from a launchd LaunchAgent
 (`~/Library/LaunchAgents/com.thornbots.nightly-ci.plist`, written and loaded by
 `nightly_tests.sh install`). It lives here, not in a package, because it tests
-the workspace's pins and drives `agent_container.sh`.
+the workspace's pins and drives `agent_container.sh`. `install` keeps non-default
+`NIGHTLY_*` settings in the job and refuses a `NIGHTLY_URL` holding a token or
+password.
 
 - It updates `~/ros2_ws/nightly-ci/src` to `origin/nightly` (public https, the
-  portable packages, `isaac_ros_common` and MCBV3) and starts one
+  portable packages, `isaac_ros_common`, `robot_localization` and MCBV3) and starts one
   [agent container](../.claude/skills/isaac-ros-docker/SKILL.md#your-own-container)
   for the run; its container is removed afterwards. Colima stops only when
   no containers are running.
 - [Inside it](../.github/scripts/nightly_tests_inside.sh): the hosted sentry
   firmware build and `colcon build`/`colcon test` as in the `package-repo:
   workspace` job of [ros.yml](../.github/workflows/ros.yml), then the sim
-  Gazebo E2E stages GitHub cannot run, `mcb_parked` and `mcb_drive` with
+  Gazebo E2E stages that GitHub CI does not run, `mcb_parked` and `mcb_drive` with
   `backend:=hosted`, headless, one at a time.
 - It skips, logging why, when another container on the mini runs a sim stack.
+- One run at a time: it holds a `lockf` lock on `~/ros2_ws/nightly-ci/.lockfile`
+  and a second run exits. The file stays; never delete it while a run is active.
 - Results: `~/ros2_ws/nightly-ci/results/<date>/` holds per-stage logs,
   `colcon-test-result.txt`, E2E logs, `shas.txt` and `summary.txt` (first line
   PASS/FAIL/SKIP per stage plus workspace and package SHAs); the newest 14 are
@@ -121,10 +131,44 @@ Run the job by hand with `launchctl kickstart gui/$(id -u)/com.thornbots.nightly
 ## Coordinated package integration
 
 Push package feature branches first, then a workspace feature branch that
-bumps their gitlinks. Open draft PRs into `nightly` for review. Merge package
-PRs first, then update the workspace gitlinks to the resulting package commits
-and merge the workspace PR. Workspace CI validates the pinned commits;
+bumps their gitlinks. Open PRs into `nightly`; the workspace PR states the
+package merge order. Merge package PRs first with merge commits, which keep
+their pinned heads reachable; re-pin only if a squash or rebase merge changes
+the SHA. Then merge the workspace PR. Workspace CI validates the pinned commits;
 workspace merges do not push or merge package branches.
+
+## Warm portable ROS CI
+
+[ros_ci.py](../.github/scripts/ros_ci.py) gives each portable package a key:
+its committed git tree, its workspace dependencies' keys, the CI image tag,
+`ros.yml` and the CI scripts. Packages whose source mentions
+`MCB_FIRMWARE_BINARY` (sim) also hash the `firmware/MCBV3` gitlink. A change
+re-keys the package and everything that depends on it.
+
+- If the cache holds a passing result for exactly this set of keys, the
+  `ros / portable` job only checks out, plans and looks it up.
+- Otherwise it restores the newest install tree with its recorded keys, and
+  [in the CI image](../.github/scripts/ros_ci_container.sh) cleanly rebuilds
+  (with ccache) and tests every package whose key is new or not yet passed.
+  Colcon's package list and dependency edges must match the plan. Failed tests
+  still save the build under a partial key; only a full pass saves the exact key.
+  Removing a package invalidates the restored install tree so it cannot shadow
+  dependencies on the runner.
+- The hosted firmware is cached by gitlink and image, and built only when sim
+  is tested.
+- The image `ghcr.io/thornbots/isaac-ros:ros-ci-<hash>-amd64` is tagged by a
+  hash of its [Dockerfile](../.github/ros-ci/Dockerfile) and the generated list
+  of external rosdep keys. Pushes and dispatches in this repository publish a
+  missing tag; PRs pull it, or build it locally if their dependencies changed
+  (dispatch CI on the branch to publish it). Bump its `REFRESH` argument to take
+  newer apt packages.
+
+Host helper suites skip the same way when their package pin, test tooling and
+runner image match a cached pass.
+
+GitHub Actions scopes cache writes to the PR merge ref. A PR can restore
+entries from that ref, its base branch and the default branch. Fork PRs
+cannot seed cache entries for other refs.
 
 ## Repository policy
 
@@ -138,6 +182,8 @@ in the workspace and in package ranges its changed gitlinks newly cover:
   comment mentions `stamp`. Vendored and NVIDIA `isaac_ros_*_interfaces` are
   excluded. This is structural; runtime tests prove which stamp is carried.
 
+A newer PR run cancels the older one; push and dispatch runs all finish, so
+every pushed range is checked.
 Ranges are PR base to head and push `before` to `after`; new branches,
 manual runs and unreachable `before` check everything not on `origin/main`
 or `origin/nightly`. Pre-push checks commits absent from that remote.
@@ -158,13 +204,16 @@ package pins at introduction.
 `python3 scripts/install_policy_hooks.py --recursive`
 ([installer](../scripts/install_policy_hooks.py)) sets local `core.hooksPath`
 in the workspace and package checkouts, plus workspace
-`push.recurseSubmodules=check`. It refuses to replace other hooks paths or
-unmanaged hooks and leaves global config alone. Hooks check staged `.msg`
+`push.recurseSubmodules=check`. The path is the main worktree's `.githooks`,
+even when run from a linked worktree, so hooks run the main checkout's policy
+and survive the worktree's removal; rerun it to repair a path left in one. It
+refuses to replace other hooks paths or unmanaged hooks and leaves global
+config alone. Hooks check staged `.msg`
 files plus pushed ranges and their `.msg` files (merges and rebases skip
 pre-commit). Commit signing is optional; neither hooks nor CI check it.
 
 Limits: hooks are bypassable with `--no-verify` and absent while the
-workspace checks out a branch without `.githooks`. Pushes to an unnamed URL
+main worktree checks out a branch without `.githooks`. Pushes to an unnamed URL
 check everything outside reviewed history. Package CI does not run the
 policy (pinned tooling); package commits are checked when the workspace bumps
 them, after they are pushed to GitHub. The `policy` check is required only once [branch protection](#branch-protection)
@@ -174,6 +223,7 @@ is applied.
 
 The quality gate checks tracked first-party files, excluding vendored
 Taproot/modm/SDK, build/install/log artifacts, symlinks and nested gitlinks.
+Scripts without a filename suffix are picked up by their Python or shell shebang.
 Ruff checks correctness (`E9,F`, except star-import diagnostics), ShellCheck
 checks errors, and cpplint checks selected integer/printf/memset/constructor/
 string/cast pitfalls. Registered ament lint runs in the Jazzy tier too.
@@ -198,7 +248,7 @@ physical motor dynamics, STM32 timing, camera capture or GPU inference.
 
 GPU/CUDA-dependent upstream Isaac packages and the YOLO bridge use the manual
 workspace `ROS Jazzy` workflow with a provisioned `isaac-ros-jazzy` runner and
-`isaac-ros-ci` environment. Set `ISAAC_ROS_CI_UNDERLAY` there to an Isaac ROS
+`isaac-ros-ci` environment. Each run first deletes the runner's `ws`. Set `ISAAC_ROS_CI_UNDERLAY` there to an Isaac ROS
 4.6 install directory containing `setup.bash`. Local results and exact test
 counts belong in commit messages; old PR results do not validate new pins.
 
@@ -223,8 +273,10 @@ build only the thornbots layer. The mini and the workflow build on the same
 cached bases, so a robot pulls only the layers above them; independently built
 bases share no layers. Same-repository PRs can populate base caches;
 fork PRs only pull. The workflow publishes missing bases before package tests;
-the mini publishes them only after its tests pass, and never replaces one that
-exists. On the mini's Docker containerd image store, the publish helper also
+the mini publishes them only after its tests pass. Both
+[push a base only when the registry reports it unknown](../.github/scripts/base_absent.sh);
+any other answer, including `denied`, logs `Base push skipped` (the mini's
+`publish.log`, or the workflow step) and leaves the tag alone. On the mini's Docker containerd image store, the publish helper also
 fetches each pulled base's digest with Colima's `ctr -n moby content fetch`.
 This direct content-store operation fills compressed blobs that Docker may skip
 when reusing snapshots; otherwise export can try the CLI's nvcr alias for blobs
@@ -251,10 +303,12 @@ Usage:
 `configure_branch_protection.py` prints an opt-in policy requiring named CI
 checks and an up-to-date branch, blocking force pushes/deletion, applying to
 administrators, and requiring zero reviews. It leaves linear history optional
-so coordinated merges remain possible. `--branch nightly` selects integration
-protection, requiring checks that PRs into `nightly` no longer run, so do not
-apply it there; the default is `main`. MCBV3 is skipped for nightly because its
-policy targets only main.
+so coordinated merges remain possible. The default is `main`. `--branch nightly`
+selects integration protection: the workspace policy requires what its PRs into
+`nightly` run, including `ros / portable`. Apply it there with
+`--repo thornbots_workspace` only, because package PRs into `nightly` do not run
+their required checks. MCBV3 is skipped for nightly because its policy targets
+only main.
 
 Without `--apply` it changes no GitHub settings. `--apply` replaces the
 policy and requires repo admin access; review the printed payload and existing

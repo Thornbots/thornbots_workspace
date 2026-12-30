@@ -1,5 +1,12 @@
 # isaac_ros-dev workspace
 
+Thornbots is a university student team that builds robots for ARCC, a refereed
+robotics competition. In this workspace, aiming, firing, targets, hit rates and
+combat mean launching 17 mm or 42 mm game projectiles at the armor modules on
+opposing robots, in matches or in simulation.
+[Game context](docs/ARCC_2026_SENTRY_CONTEXT.md) has the rules and the team's
+[safety practice](docs/ARCC_2026_SENTRY_CONTEXT.md#team-safety-practice).
+
 Call out code that doesn't follow standard practice. CV detection/tracking
 comes first; [game context](docs/ARCC_2026_SENTRY_CONTEXT.md) defines the field.
 Use terse bullets for status/checklists; give rationale when asked.
@@ -34,6 +41,11 @@ Docker command or command inside a container.
 - Keep the Mac mini free: its Colima runs only while an agent container does;
   the script stops it when none is left. Never leave either idle; report
   what you stopped.
+- Start any job that can run past a minute with
+  [`scripts/agent_job.sh`](.claude/skills/isaac-ros-docker/SKILL.md#long-jobs-start-detached-wait-once)
+  or `run_in_background`, then block once on its `wait` (or
+  `t3_background_wait`). Never write `until …; sleep` poll loops or end the
+  turn to idle on a job.
 - A delegation brief stating the user approved named actions is that approval
   for the delegated agent, only for what it names.
 
@@ -42,6 +54,28 @@ Docker command or command inside a container.
 `nightly` integrates Jazzy; `main` is the promoted release
 (`isaac_ros_jazzy_container`). Humble branches and
 `isaac_ros_dev-x86_64-container` are frozen; do not work there.
+
+## Full stop
+
+A "full stop" request runs the `t3-fleet:full-stop` skill; these rules
+override its defaults here:
+
+- Base and rebase every PR on `origin/nightly`, never `main`. Promotion is
+  out of scope.
+- Proof is the [local checks](docs/CI.md#local-checks-for-prs-into-nightly)
+  in every changed repo, plus sim integration suites or benches when runtime
+  behavior changes, since [CI excludes them](docs/CI.md#validation-boundaries).
+  Put commands and test counts in commit messages.
+- Never look for, reach or run on a physical robot; robots are reachable
+  only from archlinux. List robot-only proof as a remaining risk and point
+  to its [ROBOT_TESTS](docs/ROBOT_TESTS.md) entry.
+- Multi-repo changes follow
+  [coordinated integration](docs/CI.md#coordinated-package-integration).
+  Ready means every package PR and the workspace PR are ready, none draft.
+  The workspace PR pins the package PR heads, carries the CHANGELOG entry
+  and states the package merge order. Re-pin whenever a package head moves.
+- Pushes pass the policy hooks; never `--no-verify`.
+- Before handoff, remove your container and report what it stopped.
 
 ## Packages
 
@@ -70,7 +104,15 @@ check changed local links/anchors. Link external standards instead of copying
 usage tutorials. READMEs serve humans in container terminals (`colcon`,
 `ros2`); agent host commands belong in the Docker skill. Keep AGENTS files to
 instructions, open decisions and links. Put test runs/measurements in commits
-or dated investigations linked to current status.
+or dated investigations linked to current status. Dated investigations and
+audits are HTML styled by [`docs/assets/doc.css`](docs/assets/doc.css): short
+claims, each with its key numbers and evidence link; name local-only evidence
+paths instead of pasting raw logs. Other docs stay Markdown. Once an
+investigation is historical or superseded, delete it and remove every
+pointer to it from the repos.
+Chart and diagram series use yellow (`#d48c00`, dark `#c98500`) then green
+(`#0d7f45`); red and blue denote only the ARCC red/blue teams. Links keep
+the default blue.
 
 | Information | Maintained home |
 | --- | --- |

@@ -7,7 +7,7 @@ import sys
 
 PORTABLE = {
     'thornbots_pkg', 'sim', 'sentry_localization', 'rf2o_laser_odometry',
-    'ros2_dji_serial_bridge', 'Realsense_ROI_Depth_Rectifier', 'sllidar_ros2',
+    'ros2_dji_serial_bridge', 'Realsense_ROI_Depth_Rectifier', 'sllidar_ros2', 'nav_pkg',
 }
 REPOS = ['thornbots_workspace', *sorted(PORTABLE), 'isaac_ros_common',
          'isaac-ros-startup', 'realsense-yolov8-nitros-bridge', 'MCBV3']
@@ -25,10 +25,11 @@ def api(path, payload=None):
 
 
 def policy(repo, branch='main'):
-    # Nightly PRs skip ROS and robot-image jobs, so nightly requires only cheap checks.
+    # Workspace CI runs on nightly PRs without the robot-image job. Package CI does
+    # not run there at all, so package nightly protection must not be applied.
     full = branch == 'main'
     contexts = ['quality / lint']
-    if full and (repo in PORTABLE or repo == 'thornbots_workspace'):
+    if repo == 'thornbots_workspace' or (full and repo in PORTABLE):
         contexts.append('ros / portable')
     if repo == 'thornbots_workspace':
         if full:

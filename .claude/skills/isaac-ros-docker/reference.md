@@ -70,7 +70,8 @@ wrong. `isaac_ros_common/scripts/setup_workspace.sh` links ours into place.
   `setup_workspace.sh` from the one you build.
 - The stock `/etc/isaac-ros-cli/.isaac_ros_dev-dockerargs` mounts `~/.ssh`,
   `~/.aws`, `~/.cache`, `~/.config` (read-write), `~/.gitconfig` and
-  `~/.bash_history`. The CLI also mounts the host `~/.bashrc`, `~/.profile`
+  `~/.bash_history`. `jetson_setup.sh`
+  [empties it on robots](../../../isaac_ros_common/docker/README.md#host-mounts-on-a-robot). The CLI also mounts the host `~/.bashrc`, `~/.profile`
   and `~/.bash_profile` read-only into `/home/admin`.
 
 ## Which image gets built
@@ -111,7 +112,7 @@ ground truth for a running container:
 | `realsense-yolov8-nitros-bridge` | `realsense_yolov8_nitros_bridge` |
 
 `sim` is **not** in that list. Real hardware never launches gz-sim, so it is
-the one package with no shadow copy, and a fresh container needs
+the one first-party package with no shadow copy, and a fresh container needs
 `install-sim.sh` before the first sim launch. See `SKILL.md`.
 
 ## `isaac-ros` flags and common tasks
@@ -164,8 +165,7 @@ no-root install into `~/.local` (its header says how).
 - X11 forwarding for GUI apps (rviz2, gz sim): `DISPLAY` and `.Xauthority`
   forwarded from the host
 - `--network host`, `--ipc=host`, `--privileged`
-- `ROS_DOMAIN_ID` from the host env, overridden to 1 by `/etc/bash.bashrc`
-  until the robots move to Jazzy
+- `ROS_DOMAIN_ID` from the host env, else 1
 - Container user is created/renamed on entry to match your host UID/GID
   (`workspace-entrypoint.sh`), and added to `video`, `plugdev`, `sudo`, and
   **`dialout`**, the last one from `Dockerfile.thornbots`'s entrypoint
@@ -175,7 +175,7 @@ no-root install into `~/.local` (its header says how).
   shell's default RTPS participant profile. SIMPLE discovery plus the robots' tailscale IPs
   as unicast peers; see "Cross-machine ROS 2 over Tailscale" below. Since
   2026-11-06 the bashrc exports it only when `THORNBOTS_REMOTE_DDS` is `true`/`1`;
-  otherwise it unsets it and exports `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
+  otherwise it picks a [loopback-only profile](../../../isaac_ros_common/docker/README.md#shell-discovery).
 
 ## Manual equivalents of what `dexec.sh` does
 
@@ -219,7 +219,8 @@ docker exec -u admin --workdir /workspaces/isaac_ros-dev "$ISAAC_ROS_CONTAINER" 
 
 Sending `SIGINT` to just the launch process's PID doesn't reliably propagate
 to child nodes when it was started without a controlling TTY (e.g. via
-`docker exec -d`); you have to signal the whole process group. Running
+`docker exec -d`); `kill_launch.sh` signals every verified descendant, never a
+process group. Running
 `kill` as raw `docker exec` argv (no `-u admin`, no shell) was found to
 silently fail to deliver the signal at all, even though it looks like it ran;
 it has to go through `bash -c` as the user that owns the process.
@@ -229,8 +230,8 @@ that leaves orphaned children running alongside a fresh relaunch causes
 duplicate-node TF jitter.
 
 **Get the PID from `kill_launch.sh -l`, not `ps aux | grep "ros2 launch"`.**
-That grep also matches `dexec.sh`'s own bash wrapper; killing *that* PID's
-group leaves the real tree running. (The `ps aux` grep is still the right
+That grep also matches `dexec.sh`'s own bash wrapper, which `kill_launch.sh`
+refuses. (The `ps aux` grep is still the right
 tool for the different job of *detecting* whether a session is live before
 you start one.)
 
@@ -269,15 +270,16 @@ you start one.)
 | peers-free XML | none | 0 (14 multicast) |
 | peers-free XML | `LOCALHOST` | 0 |
 
-So `LOCALHOST` does not suppress the peers; off means no profile plus the
-range. `LOCALHOST` also re-adds the SHM transport to a UDP-only XML (8 segments
+So `LOCALHOST` does not suppress the peers; for a launch, off means `thornbots_pkg`'s
+`fastdds_local.xml` and no range. `LOCALHOST` also re-adds the SHM transport to a UDP-only XML (8 segments
 under `/dev/shm`, 0 without it), so the pinned UDP-only nodes use loopback-only
 `*_local.xml` twins (interface whitelist and peer `127.0.0.1`) and
 `ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT`; those interoperate with
 `LOCALHOST` participants in both directions. 14 `LOCALHOST` participants
-discovered each other at the default peer range. Turn it on with
+discovered each other at the default peer range; past participant id 31 they do
+not ([shell discovery](../../../isaac_ros_common/docker/README.md#shell-discovery)). Turn it on with
 `THORNBOTS_REMOTE_DDS=true` / `remote_dds:=true`; the history below is the
-on-state. Record: [investigation](../../../docs/investigations/colima-dds-egress-2026-11-06.md).
+on-state.
 
 tailscale0 carries no usable multicast, so SIMPLE discovery alone never finds a
 peer on another machine, though plain UDP to its 100.x address works.
@@ -295,7 +297,37 @@ the dev container:
   with `useBuiltinTransports` false.
 - With the full profile (multicast + three unreachable robot IPs), the
   `odom_stuck` drift scenario passed in 46s, the same as with no profile.
-- Two-real-machine validation remains [ROADMAP PORTABILITY-DDS](../../../docs/ROADMAP.md#additional-mini-work).
+
+**Between two real machines (2026-12-27):** two x86_64 hosts at different
+sites, `--network host`, Fast DDS 2.14.7, this profile with only its peers
+changed.
+
+- Nodes, topics and stamped messages up to 8 kB pass in both directions. One
+  side listing the other is enough, whichever side it is. A late joiner gets
+  `transient_local` data. With no peers, nothing is discovered.
+- Fast DDS advertises every interface that is up, and sends each message to
+  each address: once over Tailscale and again to the LAN address, through a
+  subnet router where one exists. That doubles the traffic; the reader drops
+  the copy.
+- While a bridged container runs, `docker0` is up and `172.17.0.1` is
+  advertised too. A peer with its own `docker0` sends that copy to itself,
+  which is harmless. No interface whitelist is needed for delivery.
+- **Keep large reliable topics off this link.** Reliable 60 kB and 300 kB
+  messages set off retransmission bursts and arrived late or not at all
+  ([payload limit](../../../isaac_ros_common/docker/README.md#remote-dds-payload-limit)).
+
+To repeat it, run [`dds_link_probe.py`](../../../scripts/dds_link_probe.py) in a
+ROS container on each machine, with an unused domain and no robot peers:
+
+```bash
+python3 dds_link_probe.py profile fastdds_cable.xml /tmp/dds.xml --peer OTHER_TAILSCALE_IP
+export ROS_DOMAIN_ID=157 FASTRTPS_DEFAULT_PROFILES_FILE=/tmp/dds.xml
+python3 dds_link_probe.py run here there    # other machine: run there here
+```
+
+It prints counts as JSON and exits 1 if anything was undiscovered, lost or
+altered. A single lost best-effort message also counts. Compare stamps only
+after allowing for clock offset between the machines.
 
 Keep `239.255.0.1` in the list: an explicit `<initialPeersList>` replaces the
 default multicast peer, the likely cause of the 2026-07-20 postmortem below.
@@ -456,9 +488,11 @@ do nothing.
   layer picks it up, not in the Dockerfile. Sim-only deps stay out of the
   image (`install-sim.sh`).
 - A new first-party package needs its ROS package name (from `package.xml`,
-  not its directory: `dji_serial_bridge`, `roi_depth_query` and
+  not its directory: `dji_serial_bridge`, `roi_depth_query`, `thornbots_nav` and
   `realsense_yolov8_nitros_bridge` differ) in the `--packages-select` list;
-  the `COPY`s pick it up. Fold any new file into
+  the `COPY`s pick it up. Add it to the overlay's lists too:
+  `robot_overlay_build.sh`, `robot_image_contract.py` and startup's
+  `workspace-setup.sh`. Fold any new file into
   the existing config `RUN` rather than adding a layer.
 
 
@@ -504,7 +538,7 @@ through `dexec.sh`.
 **Before** launching anything (a background launch, either test launch
 file, or an ad hoc probe script), check for a live session first:
 ```bash
-dexec.sh -- ps aux | grep -E 'gz sim|slam_toolbox|amcl|map_server|ekf_filter_node|pose_translator|pose_emulator|ros2 launch' | grep -v grep
+dexec.sh -- ps aux | grep -E 'gz sim|gz_server|slam_toolbox|amcl|map_server|ekf_filter_node|pose_translator|pose_emulator|ros2 launch' | grep -v grep
 ```
 A dead `gz sim` server leaves orphaned bridges that appear in `ros2 topic
 list` but never publish; a *live* session (the user's own manual sim/CV

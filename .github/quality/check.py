@@ -26,10 +26,27 @@ def tracked_files(root):
             and (root / p).is_file() and not (root / p).is_symlink()]
 
 
+SHEBANG = re.compile(
+    rb'#!\s*(?:\S*/env\s+(?:-\S+\s+|\w+=\S*\s+)*)?(?:\S*/)?'
+    rb'(python[0-9.]*|sh|bash|dash|ksh)(?=\s|$)')
+
+
+def language(path):
+    """Ruff or ShellCheck language of a script, by suffix or else by shebang."""
+    if path.suffix:
+        return {'.py': 'python', '.sh': 'shell'}.get(path.suffix)
+    with path.open('rb') as source:
+        match = SHEBANG.match(source.readline(256))
+    if match:
+        return 'python' if match[1].startswith(b'python') else 'shell'
+    return None
+
+
 def diagnostics(root):
     files = tracked_files(root)
     findings = []
-    python_files = [p for p in files if p.endswith('.py')]
+    languages = {p: language(root / p) for p in files}
+    python_files = [p for p in files if languages[p] == 'python']
     if python_files:
         result = run([sys.executable, '-m', 'ruff', 'check', '--isolated',
                       '--select', 'E9,F', '--ignore', 'F403,F405',
@@ -37,7 +54,7 @@ def diagnostics(root):
         for item in json.loads(result.stdout):
             path = str(Path(item['filename']).relative_to(root))
             findings.append((path, item['code'], item['message']))
-    shell_files = [p for p in files if p.endswith('.sh')]
+    shell_files = [p for p in files if languages[p] == 'shell']
     if shell_files:
         result = run(['shellcheck', '--severity=error', '--format=json',
                       *shell_files], (0, 1))
@@ -49,10 +66,14 @@ def diagnostics(root):
                       '--filter=-,+runtime/int,+runtime/printf,+runtime/memset,'
                       '+runtime/explicit,+runtime/string,+readability/casting',
                       *cpp_files], (0, 1))
-        for line in result.stderr.splitlines():
-            match = re.match(r'^(.*):\d+:\s+(.*?)\s+\[([^]]+)\]\s+\[\d\]$', line)
-            if match:
-                findings.append((match[1], match[3], match[2]))
+        lines = [line for line in result.stderr.splitlines() if line.strip()]
+        matches = [re.match(r'^(.*):\d+:\s+(.*?)\s+\[([^]]+)\]\s+\[\d\]$', line)
+                   for line in lines]
+        # Python also exits 1 for a crash or a missing module.
+        if not all(matches) or (result.returncode and not matches):
+            raise RuntimeError(f'cpplint failed (exit {result.returncode}): '
+                               f'{result.stdout}{result.stderr}')
+        findings.extend((match[1], match[3], match[2]) for match in matches)
     for path in files:
         try:
             if path.endswith(('.xml', '.xacro')):

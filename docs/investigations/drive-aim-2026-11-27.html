@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcb_match drive-phase aim error</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1><code>mcb_match</code> drive-phase aim error</h1>
+<p class="meta">Investigation · 2026-11-27 · hosted headless sim, no physical robot</p>
+
+<p>We measured where the Sentry's drive-phase shots miss in hosted <code>mcb_match</code>, after making same-seed runs repeatable. Changes: <a href="https://github.com/Thornbots/thornbots_pkg/pull/87">thornbots_pkg #87</a>, <a href="https://github.com/Thornbots/sim/pull/130">sim #130</a>, <a href="https://github.com/Thornbots/sim/pull/131">sim #131</a>.</p>
+<h2 id="repeatable-runs">Repeatable runs</h2>
+<p>Two same-seed runs split in the drive leg. <code>target_manager</code>'s 5 ms timer decided confidence-decay clears at whatever time its callback ran. It also decided estimates at its own <code>now()</code>, which can trail the tracker's clock. A clear at 18.793 s came in one run and not in the other (first differing <code>MCB_UART_TRACE</code> frame). The fixes:</p>
+<ul>
+<li>Ticks run on a clock grid. A late callback catches up on the ticks it missed, an estimate first runs the ticks due by its own time, and no estimate is decided before its stamp.</li>
+<li>Sim holds lockstep on each tick.</li>
+<li>The MCB plugin's 1.5 s wall guard waits 60 s, like the coordinator's. It had failed bring-up at 2 CPUs.</li>
+</ul>
+<table>
+<thead><tr><th>Pair (hosted <code>mcb_match</code>)</th><th>UART frames</th><th>Shots</th></tr></thead>
+<tbody>
+<tr><td>seed 1, two runs, 5 CPUs</td><td>1364/1364 identical</td><td>47/47 identical</td></tr>
+<tr><td>seed 1, 5 vs 2 CPUs (RTF 0.46 vs 0.29)</td><td>identical</td><td>47/47 identical</td></tr>
+<tr><td>seed 2, red delay 0.4 s, 5 vs 2 CPUs</td><td>1366/1366 identical</td><td>48/48 identical</td></tr>
+<tr><td>seed 5, detector noise, two runs</td><td>–</td><td>59/59 identical</td></tr>
+</tbody>
+</table>
+<p><code>amcl_seed:=N</code> never reached the E2E stack: the suite starts its own launch. The "seeds" in the <a href="drive-tracker-2026-11-27.html">drive-tracker</a> and <a href="drive-wallclock-2026-11-27.html">drive-wallclock</a> runs were one encounter. sim #131 forwards <code>amcl_seed</code>, <code>red_delay_s</code>, <code>detector_seed</code> and <code>detector_noise</code>. Each Sentry shot now records a <code>miss_breakdown</code> (<a href="../../sim/README.md#shot-miss-breakdown">sim README</a>).</p>
+<h2 id="baseline-15-distinct-encounters">Baseline: 15 distinct encounters</h2>
+<p>The encounters used <code>red_delay_s</code> 0–1.5 s, seeds 1–16 and <code>detector_noise:=true</code>. One of the 16 runs hit the bring-up <code>nav_goal</code> ack timeout. The build is workspace #252.</p>
+<table>
+<thead><tr><th>Segment</th><th>Valid / attempts</th><th>Hits/s</th><th>Median miss</th><th>RMS right: miss / tracker / prediction / aim</th></tr></thead>
+<tbody>
+<tr><td>Drive</td><td class="n">78/141 (55.3%)</td><td class="n">3.58</td><td class="n">5.6 cm</td><td>8.7 / 3.9 / 2.7 / 6.1 cm</td></tr>
+<tr><td>Parked</td><td class="n">89/96 (92.7%)</td><td class="n">5.03</td><td class="n">2.5 cm</td><td>5.6 / 2.8 / 1.2 / 5.1 cm</td></tr>
+<tr><td>Spin</td><td class="n">421/491 (85.7%)</td><td class="n">2.66</td><td class="n">3.4 cm</td><td>2.3 / 0.9 / 0.6 / 1.8 cm</td></tr>
+</tbody>
+</table>
+<p>Spin is 85.7% here. It is 99–100% without detector noise, and its vertical tracker error is 4.3 cm RMS. Without noise, seed 1 with red delays 0 and 0.4 s (four runs) gives drive 16/37, parked 25/25 and spin 118/118.</p>
+<h2 id="what-limits-drive">What limits drive</h2>
+<p>The firmware logged its own predicted impact for each accepted fire request (3 encounters, 30 drive shots, hosted debug build). It matches the scorer's aim part with correlation 0.77 and an RMS difference of 3.1 cm.</p>
+<dl class="claims">
+<dt>Edge firing while the head lags.</dt>
+<dd>The full-outline gate allows a shot anywhere in the 13.5 × 12.5 cm plate. In 7 of 9 still-target misses, the firmware already predicted the impact more than 3 cm off centre. While the Sentry drives, the plan moves at ~1 rad/s and the head trails it by 0.02–0.08 rad. The first shot of each drive fires while the head still slews (head rate 1.3–1.9 rad/s against a plan rate of 0.3–0.4 rad/s).</dd>
+<dt>Tracker and prediction bias in the same direction.</dt>
+<dd>On those misses the tracker part averages −2.9 cm and the prediction part −1.8 cm right, the same side as the head's lag. The tracked centre's velocity is 0.2–0.3 m/s off across the line of sight.</dd>
+<dt>Spin-up lag.</dt>
+<dd>About a third of drive misses come while the ghost spins up at 20 rad/s². The lead is the w=0-prior moving filter throughout; the still hypothesis is not involved. Its w trails truth by 2–4 rad/s, and the tracker part reaches 6–14 cm.</dd>
+</dl>
+<h2 id="variants-tried-not-shipped">Variants tried (not shipped)</h2>
+<p>Paired with the baseline on the same encounters:</p>
+<table>
+<thead><tr><th>Variant</th><th>Encounters</th><th>Drive</th><th>Parked</th><th>Spin</th></tr></thead>
+<tbody>
+<tr><td><code>process_noise_yaw_accel</code> 15</td><td class="n">7</td><td>54.3% → 53.9%, aim RMS 5.6 → 6.6 cm</td><td>100% → 100%</td><td>86.9% → 85.4%</td></tr>
+<tr><td><code>single_panel_yaw_std</code> 0.6</td><td class="n">7</td><td>54.3% → 49.3%</td><td>100% → 97.9%</td><td>86.9% → 88.9%</td></tr>
+<tr><td>Facing as a ±0.26 rad band, not a pin</td><td class="n">14</td><td>55.8% → 51.2%</td><td>92.3% → 88.0%</td><td>85.6% → 91.0%</td></tr>
+<tr><td>Gate margin |head − plan rate| × 20 ms × range</td><td class="n">15</td><td>55.3% → 55.4%, median miss 5.6 → 5.9 cm</td><td>92.7% → 93.4%</td><td>85.7% → 91.4%, 2.66 → 3.07 hits/s</td></tr>
+</tbody>
+</table>
+<p>None reduced drive miss distance. The gate margin helps spin under detector noise. It changes firing on the robot, so it needs its own review before shipping (<code>fw-slew-margin.patch</code> in the evidence).</p>
+<h2 id="open">Open</h2>
+<ul>
+<li>Drive accuracy needs the head to track a moving plan, or a gate that rejects edge shots without losing drive hits/s (a fixed inset lost them in the <a href="sentry-shot-accuracy-2026-11-26.html#result">shot-accuracy study</a>). The tracker's cross-line-of-sight velocity bias while driving is the next tracker item.</li>
+<li>Run verdicts still depend on load, though shot outcomes do not. These rejected runs with unchanged shots:
+<ul>
+<li><code>gz_bridge</code>'s 3 s teardown watchdog;</li>
+<li><code>lidar_self_filter</code> ignoring SIGINT for 15 s;</li>
+<li>an <code>e2e_suite</code> exit hang;</li>
+<li>bring-up timeouts: a <code>nav_goal</code> ack at 0.1 s, and gz not held at 0.015 s.</li>
+</ul></li>
+</ul>
+<p>Evidence: <code>~/Movies/sim-demo-2026-11-21/drive-aim</code> (<code>RESULT.md</code>, <code>runs/</code>, <code>ana.py</code>, <code>det.py</code>, <code>tracediff.py</code>, <code>shotdbg.py</code>, patches).</p>
+</main>
+</body>
+</html>

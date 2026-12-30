@@ -5,6 +5,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$SRC"
+# shellcheck source=.github/scripts/base_absent.sh
+. "$SRC/.github/scripts/base_absent.sh"
 ACM="$SRC/isaac_ros_common/scripts/agent_container.sh"
 # A unique task lets cleanup reuse ACM's locked, idle-only Colima shutdown.
 task_dir="$(mktemp -d /tmp/nightly-publish.XXXXXXXX)"
@@ -96,8 +98,7 @@ push_tag() {
 for base in $missing_bases; do
     name="${base##*/}"
     cache="ghcr.io/thornbots/isaac-ros:base-${name%:latest}"
-    # A failed pull is not proof of absence; never replace a shared base.
-    docker manifest inspect "$cache" >/dev/null 2>&1 && continue
+    base_absent "$cache" || continue
     docker tag "$base" "$cache"
     push_tag "$cache"
 done

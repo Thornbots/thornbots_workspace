@@ -3,7 +3,7 @@
 The `src/` root of the Thornbots Sentry's Isaac ROS dev workspace.
 
 `main` is on ROS 2 Jazzy and Isaac ROS 4.6. The `humble` branch here and in
-every package holds the Humble tree, **frozen since 2026-09-27**: it takes no
+the packages that existed then holds the Humble tree, **frozen since 2026-09-27**: it takes no
 more work; every robot now runs JetPack 7.2.1, so it is history only.
 A GitHub ruleset makes it read-only (no pushes or deletion, admins
 included).
@@ -39,9 +39,10 @@ submodules have no configured branch.
 A package change takes two commits: one in the package, one here to bump the gitlink. `Dockerfile.thornbots` builds from this directory, so your image picks up the change without the bump. Skip it and everyone else builds the old code, and your next `git submodule update` rewinds the package.
 
 [CI and validation](docs/CI.md) covers repository checks, lint debt, and
-robot images. Only `main` runs CI and builds images (`nightly` is covered by
+robot images. Workspace CI runs on `main` and `nightly`; package CI runs only for
+`main`, so package changes into `nightly` rely on
 [local checks](docs/CI.md#local-checks-for-prs-into-nightly) and the
-[nightly tests](docs/CI.md#nightly-tests)); pushes to `main`
+[nightly tests](docs/CI.md#nightly-tests). Pushes to `main`
 publish tested images to `ghcr.io/thornbots/isaac-ros`, using exact gitlinks.
 
 One logical change, one bump: a bump may move several gitlinks when they belong
@@ -78,6 +79,10 @@ identifies where shared information belongs; link there instead of copying it.
 ### MCB firmware
 
 `firmware/MCBV3` is a standard workspace submodule, so a wire change and its firmware half can be checked together. `clone --recurse-submodules` and `submodule update --init --recursive` fetch it with its taproot submodules like any other package. Workspace CI and nightly tests build its hosted firmware for native UART and simulation tests. `firmware/COLCON_IGNORE` and `.dockerignore` keep firmware sources out of colcon and the ROS image.
+
+T3 Code worktrees check out the top-level packages only. **MCB: run firmware**
+fetches the hosted build tools on demand. For the full firmware dependency
+tree, run `git -C firmware/MCBV3 submodule update --init --recursive`.
 
 If an existing checkout used the former firmware opt-out, remove that local setting before updating:
 

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentry shot accuracy in mcb_match</title>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<main>
+<h1>Sentry shot accuracy in <code>mcb_match</code></h1>
+<p class="meta">Investigation · 2026-11-26 · hosted headless sim, no physical robot</p>
+
+<p class="status">Changes: <a href="https://github.com/Thornbots/MCBV3/pull/150">MCBV3 #150</a>,
+<a href="https://github.com/Thornbots/sim/pull/122">sim #122</a>,
+<a href="https://github.com/Thornbots/thornbots_pkg/pull/83">thornbots_pkg #83</a>,
+<a href="https://github.com/Thornbots/ros2_dji_serial_bridge/pull/52">ros2_dji_serial_bridge #52</a>.</p>
+
+<h2 id="result">Result</h2>
+<dl class="claims">
+<dt>Valid armor contacts per attempt rose in every segment, and so did hits per second.</dt>
+<dd>Five checker-accepted runs each of
+<code>run_suite.sh mcb_match backend:=hosted headless:=true</code>.
+Attempts exclude contacts with defeated robots and shots fired after both
+opponents fell. Hits/s is valid contacts over the segment's route time before
+both opponents fell. Before is workspace <code>nightly</code> (sim <code>a9a8b99</code>,
+MCBV3 <code>332a097</code>, thornbots_pkg <code>abf2c60</code>); after adds the four PRs.</dd>
+</dl>
+<table>
+<thead><tr><th>Segment</th><th>Before: valid/attempts</th><th>Before: rate</th><th>Before: hits/s</th><th>After: valid/attempts</th><th>After: rate</th><th>After: hits/s</th></tr></thead>
+<tbody>
+<tr><td>Drive</td><td class="n">20/37</td><td class="n">54.1%</td><td class="n">2.27</td><td class="n">25/36</td><td class="n">69.4%</td><td class="n">2.89</td></tr>
+<tr><td>Parked</td><td class="n">26/30</td><td class="n">86.7%</td><td class="n">4.81</td><td class="n">33/34</td><td class="n">97.1%</td><td class="n">5.41</td></tr>
+<tr><td>Spin</td><td class="n">149/169</td><td class="n">88.2%</td><td class="n">4.50</td><td class="n">137/142</td><td class="n">96.5%</td><td class="n">5.25</td></tr>
+</tbody>
+</table>
+
+<dl class="claims">
+<dt>The runs are close to deterministic, so changes were compared over eight detector-noise seeds per configuration.</dt>
+<dd>Repeated runs of one build fire at nearly the same instants. The seeds came
+from a local, uncommitted launch hook; the corrected sim (bias and ghost hull
+fixed) was the baseline.</dd>
+
+<dt>Firmware and tracker changes help spin and drive.</dt>
+<dd>Spin rose from 86.6% (4.54 hits/s) to 97.9% (5.25). Drive rose from 46.6%
+(1.92) to 60.7% (2.69). Parked stayed near 98%. These seeded runs used tracker
+spin noise of 15 rad/s², not the final 10.</dd>
+
+<dt>A fire margin was tried and rejected.</dt>
+<dd>A 2–3 cm inset of the firmware's panel gate left spin unchanged and lowered
+drive hits/s (2.69 → 2.54 / 2.10). The firmware keeps its documented full-outline gate.</dd>
+</dl>
+
+<h2 id="causes">Causes</h2>
+<dl class="claims">
+<dt>1. Sim launch bias (fixed in sim).</dt>
+<dd>The firmware aims against the robot-fitted <code>SHOT_PITCH_DOWN_BIAS</code>
+(0.042 rad). The scorer launched along the bore, so shots landed about
+0.042 rad × range high. Opponent_1 misses crossed 6.6–7.4 cm above centre at
+about 1.6 m.</dd>
+
+<dt>2. Ghost hull covering armor (fixed in sim).</dt>
+<dd>The 0.75-scaled hull hid half of <code>armor_0</code>. Opponent_1 late-spin
+misses had the panel face-on (phase 0 ± 0.06 rad) and recurred every 0.67 s,
+one ghost revolution. E27 R42 forbids self-obscured armor. The scale is now
+0.65, the largest tested scale that hides nothing within ±45°.</dd>
+
+<dt>3. TARGET_STATE airtime (firmware).</dt>
+<dd>The age is written before the first byte; receipt is stamped after the last,
+7.7 ms later. Early-spin opponent_0 shots landed about 7 cm left of the panel
+edge on every seed. With the fix, 57 of 58 hit.</dd>
+
+<dt>4. POSE yaw latency (firmware).</dt>
+<dd>POSE sent raw IMU yaw, 8 ms behind the head in hosted sim. The Jetson's
+camera TF lagged truth by 8–10 ms (best fit); it now lags about 2 ms. Median
+drive-phase TF yaw error fell from about 0.4° to 0.15°.</dd>
+
+<dt>5. Tracker spin-up lag (thornbots_pkg).</dt>
+<dd>The ghosts spin up at 20 rad/s² while we drive. At 5 rad/s² of spin noise
+the estimate stayed near 0 for over a second; logged true and estimated rates
+differ by up to 5 rad/s. 10 rad/s² halves the lag and passes the estimation
+limits that 5 passes. 15 rad/s² broke the steady-state spin-rate limits.</dd>
+</dl>
+
+<h2 id="open">Open</h2>
+<dl class="claims">
+<dt>Ball position at the measured exit time.</dt>
+<dd>Hits on near targets still arrive with the panel about 0.15 rad past
+face-on, about 16 ms late at 9.42 rad/s. The firmware assumes the ball leaves
+the bore front (0.173 m ahead of the pitch axis) at <code>FIRING_LATENCY_TIME</code>.
+The sim releases it at the pitch axis at that time, which accounts for about
+8 ms. Which is right depends on what the robot's 20 ms "chamber exit" measured.
+Measure on the robot before changing either side.</dd>
+
+<dt>Real Pico odometry refresh.</dt>
+<dd>The real Pico pods refresh about every 260 ms
+(<a href="../../firmware/MCBV3/README.md#aim-and-navigation-odometry">MCBV3 odometry</a>);
+the hosted sim feeds pods every 1 ms. Drive-phase aim on the robot sees stale
+pivot and ego-velocity that sim does not model. Modeling it changes navigation
+and localization suites too, so it needs its own change.</dd>
+
+<dt>Target-manager resend tolerance.</dt>
+<dd>The MCB often propagates TARGET_STATE 130–260 ms old. That is the accepted
+100 mm resend tradeoff in the
+<a href="../../ros2_dji_serial_bridge/UART_PROTOCOL.md#proposed-target-assignment-update-and-clear">TARGET_STATE contract</a>,
+which we left unchanged.</dd>
+
+<dt>Benches on this host.</dt>
+<dd>The aim bench passes 10/10 in all 12 runs, but shot-floor cells vary run to
+run. The estimation bench's shooter_speed 1 and chassis_spin 9 stationary cells
+fail identically with and without the tracker change. See
+<a href="#aim-bench-floors">aim-bench floors</a>.</dd>
+</dl>
+
+<h2 id="aim-bench-floors">Aim-bench floors</h2>
+<dl class="claims">
+<dt>The checked-in floors are not reproducible on this host for either build.</dt>
+<dd>Three runs each of lateral, radial, diagonal and lateral with
+<code>shooter_speed:=1.0</code>, once with the PR build and once with nightly.
+Every suite passed 10/10 with <code>bench ok</code>. <code>shot_floors</code>
+(lowest score minus 0.10) put 11 of 40 cells below the checked-in
+<code>FLOORS</code> for each build, in different cells. The mean floor was 0.880
+for the PR build and 0.881 for nightly. Per-run scores within a cell spread up
+to 0.09 (for example 0.996, 0.902 and 0.970). The aim bench feeds truth target
+states through the target manager to the firmware <code>AimPlanner</code>, and
+none of the PRs changes that path.</dd>
+</dl>
+</main>
+</body>
+</html>
