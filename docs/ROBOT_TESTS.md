@@ -26,6 +26,9 @@ and the linked package procedures before running hardware.
   installed, `sudo passwd -S "$USER"` must show `P`, not `NP`; set a password if it doesn't.
 - **NAV2-image — every robot — pending:** Publish and pull an image with `nav_pkg`'s Nav2 dependencies before rebuilding
   a robot's overlay, even with Nav2 off.
+- **DDS-range — every robot — pending:** With remote DDS off, discovery now stays inside one `ROS_DOMAIN_ID` (peer range
+  120). Rebuild and restart the stack; shells need the new image. Then every node must still show up in
+  `ros2 node list` ([#359](https://github.com/Thornbots/thornbots_workspace/pull/359)).
 - **COMMON-mounts — isaac_ros_common — pending:** After the
   [host mount change](../isaac_ros_common/docker/README.md#host-mounts-on-a-robot), stop `thornbots` and start a new
   `isaac-ros activate` container. `docker inspect -f '{{range .Mounts}}{{println .Source}}{{end}}' isaac_ros_jazzy_container`
