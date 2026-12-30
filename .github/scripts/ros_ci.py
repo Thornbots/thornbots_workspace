@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 IGNORE_MARKERS = ('COLCON_IGNORE', 'AMENT_IGNORE', 'CATKIN_IGNORE')
 FIRMWARE_MARKER = 'MCB_FIRMWARE_BINARY'
 FIRMWARE_PATH = 'firmware/MCBV3'
-# The fork's 750-test suite belongs to its own repository (docs/CI.md).
+# robot_localization's tests run in its own repository (docs/CI.md).
 SKIP_TESTS = frozenset({'robot_localization'})
 DEPS_PACKAGE = 'thornbots_ros_ci_deps'
 

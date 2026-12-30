@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the project root. The take owns its container, display and build.
+# Run from the project root.
 set -eo pipefail
 
 record() {
@@ -22,7 +22,7 @@ record() {
     if [[ $suite == mcb_* ]]; then
         python3 -m venv /tmp/mcb-tools
         /tmp/mcb-tools/bin/pip install scons==4.11.1 pyelftools==0.32 Jinja2==3.1.6
-        # SCons writes alongside sources; never write into the mounted checkout.
+        # SCons writes beside its sources; never write into the mounted checkout.
         tar -C src/firmware/MCBV3 --exclude=build --exclude=.git -cf - MCB-project taproot-scripts |
             tar -C /tmp -xf -
         export MCB_PROJECT=/tmp/MCB-project

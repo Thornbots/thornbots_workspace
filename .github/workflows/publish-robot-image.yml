@@ -43,8 +43,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # Base layers (isaac_ros, realsense: ~38 min) are tagged by a hash of their
-      # Dockerfiles and build args; with all of them pulled, only thornbots builds.
       - name: Pull cached base layers
         working-directory: ws/src
         run: |

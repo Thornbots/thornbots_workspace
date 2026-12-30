@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# In-container half of nightly_tests.sh (run by dexec.sh in the per-run agent
-# container). Mirrors the `package-repo: workspace` job of .github/workflows/
-# ros.yml, then runs the sim E2E stages GitHub cannot. Writes /evidence/*.log
-# and /evidence/status.tsv (name, PASS|FAIL|SKIP, seconds); always exits 0 so
-# the host decides from status.tsv.
+# In-container half of nightly_tests.sh. Always exits 0: the host decides from status.tsv.
 set -o pipefail  # no -u: ROS setup.bash reads unset variables
 
 EV=/evidence
@@ -16,8 +12,6 @@ TOOLS=/tmp/mcb-tools
 SELF="$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")"
 cd "$WS" || exit 0
 
-# stage NAME TIMEOUT_S FUNCTION [ARG]: run the function in a fresh bash under
-# timeout (so it can be killed), log to $EV/NAME.log, record the verdict.
 stage() {
     local name="$1" limit="$2" t0 rc
     shift 2
@@ -30,7 +24,7 @@ stage() {
     return $rc
 }
 skip() { printf '%s\tSKIP\t0\n' "$1" >>"$EV/status.tsv"; }
-# Only in the dedicated throwaway per-run CI container created by nightly_tests.sh.
+# Only safe in nightly_tests.sh's throwaway per-run container.
 cleanup_stack() { pkill -9 -f 'gz sim|gz_server|MCB-project.elf|ros2 launch' 2>/dev/null; sleep 2; true; }
 
 paths=(); for p in "${PKGS[@]}"; do paths+=("src/$p"); done

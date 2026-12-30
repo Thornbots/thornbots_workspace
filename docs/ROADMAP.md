@@ -10,9 +10,9 @@ landed.
 
 | Area | Current evidence | Home |
 | --- | --- | --- |
-| Localization | Native suite passes recorded. `jerk_with_motion` passed 30 of 30 runs with the shove fix ([thresholds](../sim/README.md#thresholds)) | [Drift](../sim/README.md#localization-drift-suite), [EKF](../sim/README.md#ekf-ground-truth-suite), [native validation](https://github.com/Thornbots/sim/commit/4e9445a6c1be7562e188d70a94435a47bad8043d) |
-| Estimation | Bench baseline recorded | [Bench](../sim/README.md#run-the-tests), [baseline](../sim/docs/cv-bench-results-2026-09-28.md) |
-| Firmware / CV | Raw aim is isolated from navigation; board stages pass diagnostic tier. Fresh Mac hosted repeats clear all spinning cells and improve every stage; three accepted board drive/match repeats improve hits over nightly | [Type C](../sim/README.md#type-c-board-execution-with-renode), [board verification](../sim/docs/mcb-auto-drive-2026-10-12.md), [accuracy repeats](../sim/docs/aim-accuracy-2026-10-12.md#spinning-correction-and-board-comparison) |
+| Localization | Native suite passes. `jerk_with_motion` passed 30 of 30 runs with the shove fix, with thin margin | [Floors and limits](../sim/README.md#floors-and-limits) |
+| Estimation | Bench baseline recorded | [Floors and limits](../sim/README.md#floors-and-limits) |
+| Firmware / CV | Raw aim is isolated from navigation; board stages pass diagnostic tier | [Type C](../sim/README.md#type-c-board-execution-with-renode) |
 | Robots | All four Orins on JetPack 7.2.1/Jazzy; robot acceptance remains; each robot runs its own ROS domain ([T38](ROBOT_TESTS.md#robot-acceptance)) | [T38](ROBOT_TESTS.md#robot-acceptance) |
 
 ## Short todos
@@ -28,7 +28,6 @@ landed.
   reaches; from the Mini, a per-command SSH `ProxyCommand` through `archlinux` works. Needs at least
   100 GB free on the Mini (76 GB on 2026-12-27). Equipped-robot startup is tracked in
   [ROBOT_TESTS](ROBOT_TESTS.md#robot-image-workflow).
-  [Earlier evidence](investigations/robot-publication-2026-11-11.html).
 
 ## Tracks, in order of work
 
@@ -43,13 +42,14 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 ### R. Real robot against sim
 
 - **R-compare — robot / sim — open:** For each [ROBOT_TESTS](ROBOT_TESTS.md) measurement (drift, moving-aim
-  delays, plant response, camera/lidar), run the same scenario in sim on consistent runs ([T17 record](../sim/docs/t17-consistent-runs-2026-11-05.md)), record the
-  differences in a dated investigation, and fix whichever side is wrong. The original Mac/Archlinux same-hit-sequence
+  delays, plant response, camera/lidar), run the same scenario in sim on consistent runs, record the
+  differences in the PR, and fix whichever side is wrong. The original Mac/Archlinux same-hit-sequence
   comparison remains an external dependency and is not claimed from Mini repeats.
 - **SIM-plant-model — sim / firmware — blocked on physical measurements:** Apply measured tire/braking/suspension
   and board gimbal/indexer response to the simulation, then rerun affected plant and combat regressions under
   existing limits. Depends on [SIM-plant-calibration](ROBOT_TESTS.md#consolidated-hardware-checks); measurement
-  is physical, model implementation and regression remain software work. [Model](../sim/README.md#mcb-emulator).
+  is physical, model implementation and regression remain software work. Also model the odometry Pico's roughly
+  260 ms refresh, which sim doesn't. [Model](../sim/README.md#mcb-emulator).
 
 <a id="a-the-match-test"></a>
 <a id="a-acceptance-details"></a>
@@ -83,13 +83,23 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
   angles, six head-on cells fail on angle error. The camera's uncertainty is wrong near head-on, and fixing only that
   makes turned plates worse, so the tracker has to change too
   ([ROI depth #37](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/issues/37)). G.2 and G.3 are not started.
+- **Sim gaps — sim — paused:** only `estimation.launch.py` calls `leave_sigint_to_launch`, so an early Ctrl-C can hang
+  the other suites. Tracking's two default `stationary45` cells have no accuracy limits. Drift thresholds and the 1.0 s
+  dwell are only validated at 4.0 m/s. A full board `mcb_parked` sweep has no calibrated floors.
+- **CV bench — sim — paused:** decide whether images mode should use the robot's 0.25 confidence threshold instead of
+  0.1, then check false spin and 45° outliers with real-model inputs.
+- **Moving aim — tracker / firmware — paused:** find the cause of the lag at spin-up, and of the acquisition transient
+  from chassis roll missing in POSE and TF.
 - **T40 route checks — sim — paused:** on the board backend, [localization diverges while the robot is moved back between
   games](https://github.com/Thornbots/sim/issues/200). We power-cycle between games, so matches don't hit it.
 - **Mapping saves — sim — one cause open:** under CPU load the sim publishes `/clock` 0.2 to 0.8 s behind the scans, so
-  the save check is right to reject them. [Investigation](investigations/mapping-diagnostics-2026-12-27.html).
+  the save check is right to reject them. [Investigation](https://github.com/Thornbots/thornbots_workspace/blob/bdc3303713d41669591bfcd9a3642f913d155442/docs/investigations/mapping-diagnostics-2026-12-27.html).
+- **Unknown team — thornbots_pkg — open:** until the referee gives a team, the target selector accepts both colours
+  (`is_excluded_by_team`), so our own robots can be picked.
 - **T7 — thornbots_pkg — swept 2026-12-27:** Keep `process_noise_accel` at 2.0: no value from 0.5 to 8 fixes the
   velocity lag at path reversals. Follow-up: re-test 4.0 with the aim bench after the tracker's radius change.
-  [Sweep and other follow-ups](investigations/tracker-accel-noise-2026-12-27.html).
+  Also open: launch overrides for `process_noise_jerk` and
+  `accel_time_constant_s`. [Sweep](https://github.com/Thornbots/thornbots_workspace/blob/bdc3303713d41669591bfcd9a3642f913d155442/docs/investigations/tracker-accel-noise-2026-12-27.html).
 - **T8 — sim — partly done:** The fault where `speeds:=4` changed the target's spin is fixed
   ([sim 2c20a78](https://github.com/Thornbots/sim/commit/2c20a78)), and
   [sim #194](https://github.com/Thornbots/sim/pull/194) tests the fix. Left: a small carry-over between tracking-bench cells, at most 0.0002 (m or rad) in 2 of 12 cells.

@@ -72,7 +72,7 @@ override its defaults here:
 - Multi-repo changes follow
   [coordinated integration](docs/CI.md#coordinated-package-integration).
   Ready means every package PR and the workspace PR are ready, none draft.
-  The workspace PR pins the package PR heads, carries the CHANGELOG entry
+  The workspace PR pins the package PR heads, describes the robot impact
   and states the package merge order. Re-pin whenever a package head moves.
 - Pushes pass the policy hooks; never `--no-verify`.
 - Before handoff, remove your container and report what it stopped.
@@ -85,10 +85,9 @@ override its defaults here:
 - Commit and push each tested logical change without being asked: package
   first, then one workspace gitlink bump per logical change. Never point at an
   unpushed commit.
-- Keep [CHANGELOG](CHANGELOG.md) Unreleased current: each workspace change
-  that alters behavior, interfaces or contributor workflow adds or updates
-  its entry in the same PR, under the High/Medium/Low level defined in the
-  [CHANGELOG intro](CHANGELOG.md).
+- There is no changelog. Start the PR description with what changes on a real
+  robot and what someone must do (reflash, new image, restart), or say nothing
+  does. The release PR collects these.
 - Stage explicit superproject paths; never `git commit -a`. Inspect
   `git diff --cached --stat`; only deliberately chosen gitlinks may move.
   Stale checkouts must not revert someone else's gitlink updates.
@@ -109,8 +108,7 @@ instructions, open decisions and links.
 | --- | --- |
 | Usage and design | Owning package's `README.md` |
 | Robot launch | [YOLO README](realsense-yolov8-nitros-bridge/README.md#full-robot-pipeline) |
-| Field mapping (MMM) | [thornbots_pkg](thornbots_pkg/README.md#mcb-mapping-machine); operator steps in the [Notion mapping doc](https://app.notion.com/p/fff357611caa4131b216742bb7c6e048) |
-| Node/topic diagram | [thornbots_pkg](thornbots_pkg/README.md#nodes) |
+| Field mapping | [thornbots_pkg](thornbots_pkg/README.md#field-day-and-room-workflow) |
 | Mini/software/sim work | [ROADMAP](docs/ROADMAP.md) |
 | Physical robot validation | [ROBOT_TESTS](docs/ROBOT_TESTS.md) |
 | Wire/timestamp contract | [UART_PROTOCOL](ros2_dji_serial_bridge/UART_PROTOCOL.md) |

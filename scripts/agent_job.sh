@@ -7,13 +7,8 @@
 #   agent_job.sh status [NAME]
 #   agent_job.sh stop  NAME                       # SIGTERM the job's process group
 #
-# Jobs live in $AGENT_JOB_ROOT (default ~/.local/state/agent-jobs)/NAME: cmd, log,
-# pid, rc (written atomically when the command ends, even on SIGTERM/SIGINT/SIGHUP).
-# `wait` returns as soon as rc exists (exit = the job's rc) or -m matches N times
-# (exit 0), prints progress every -p seconds (default 60), and gives up after -t
-# (default 540, under the 10-minute tool ceiling) with exit 124: re-run it.
-# 125: the runner died without writing rc (SIGKILL); 1: the job ended before -m matched.
-# Usage notes: the isaac-ros-docker skill, "Long jobs". bash 3.2 compatible.
+# wait exits with the job's rc; 0 once -m matched; 1 if the job ended first; 124 after -t
+# (re-run it); 125 if the runner was SIGKILLed before writing rc. Keep bash 3.2 compatible.
 set -uo pipefail
 
 ROOT="${AGENT_JOB_ROOT:-$HOME/.local/state/agent-jobs}"

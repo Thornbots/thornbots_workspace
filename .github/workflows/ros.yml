@@ -28,17 +28,13 @@ on:
         default: nightly
         required: true
 
-# No workflow permissions: a called workflow's top-level block caps every job,
-# which blocked the workspace caller's packages: write from reaching portable.
+# No top-level permissions: they would cap the workspace caller's packages: write.
 jobs:
-  # A warm run whose package keys all have a passing result only plans and looks
-  # up; see docs/CI.md#warm-portable-ros-ci.
   portable:
     if: inputs.package-repo != 'isaac_ros_common' && inputs.package-repo != 'realsense-yolov8-nitros-bridge'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # Inherits the caller's grant: package callers give contents: read and the
-    # workspace caller adds packages: write. Asking for more here would fail them.
+    # Inherits the caller's grant; asking for more here fails package callers.
     defaults:
       run:
         shell: bash
@@ -237,8 +233,6 @@ jobs:
       ISAAC_ROS_CI_UNDERLAY: ${{ vars.ISAAC_ROS_CI_UNDERLAY }}
       ROS_LOCALHOST_ONLY: '1'
     steps:
-      # The self-hosted runner keeps its workspace; earlier results, installs and
-      # archives must not count for this run.
       - name: Remove the previous run's workspace
         run: rm -rf -- "${GITHUB_WORKSPACE:?}/ws"
       - name: Checkout pinned workspace

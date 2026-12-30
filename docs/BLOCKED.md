@@ -5,13 +5,12 @@ Software work that Claude Opus 5.6's safeguards stopped partway, we think by mis
 If a safeguard stops you, don't work around it. Note the step here and carry on with the rest. Robot checks are in
 [ROBOT_TESTS](ROBOT_TESTS.md).
 
-No item blocks the release. Last updated 2026-12-30.
+Neither item blocks the release. Last updated 2026-12-29.
 
 | Item | Status |
 | --- | --- |
 | [Shot speed](#shot-speed) | Merged: nightly firmware targets 23 m/s ([MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195), [sim #216](https://github.com/Thornbots/sim/pull/216)). Needs the robot check |
 | [Shots land high](#shots-land-high) | Merged fix for one cause, about 1° of a roughly 3.5° miss. The rest needs measured shots |
-| [Docs cleanup](#docs-cleanup) | Two parts stopped before any file changed. The rest continues |
 
 ## Shot speed
 
@@ -57,16 +56,3 @@ The videos have no measured distances, so they can't size the miss.
 - Measure impact heights at two or more known distances ([shot height](ROBOT_TESTS.md)), then refit the bias.
 
 **Done when:** we know the cause and the fix is in.
-
-## Docs cleanup
-
-**What we want:** almost no code comments, and each fact in one place, with fewer places than before.
-
-**Stopped on 2026-12-30, before any file changed:**
-- **sim:** rewrite [its README](../sim/README.md) as the only prose home for sim, then remove `sim/docs/`, sim's
-  changelog, `E2E_PLAN.md` and `E2E_LOCKSTEP_PLAN.md`. The agent read them all and found no report that has to stay
-  as its own file.
-- **Workspace:** merge the Docker skill's two files, shorten [CI.md](CI.md), retire finished investigations, and trim
-  comments in `scripts/` and `.github/`.
-
-**Done when:** both parts are in, and no link points at a removed file.

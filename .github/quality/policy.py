@@ -65,7 +65,6 @@ def gitlinks(repo, rev, nested=False):
 
 
 def contract_errors(repo, rev=None, nested=False, label='.'):
-    """Internal .msg files carry std_msgs/Header and document header.stamp."""
     texts = {p: git(repo, 'cat-file', 'blob', o, nested=nested)
              for m, o, p in entries(repo, rev, nested)
              if m in {'100644', '100755'} and p.endswith('.msg') and not vendor(p)}
