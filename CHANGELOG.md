@@ -644,6 +644,13 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Fix two startup stalls in lockstep sim runs. The world stays at time
+  zero until the lidar's first scan has arrived and DDS discovery has gone 4.5 s
+  without dropping a packet, so a start takes about 3 s longer. The first stall
+  failed a release check; the second hit about 1 start in 100
+  ([sim #219](https://github.com/Thornbots/sim/pull/219),
+  [sim #221](https://github.com/Thornbots/sim/pull/221)).
+
 - The simulated lidar sees other robots, so earlier localization results for
   `mcb_parked`, `mcb_drive` and `mcb_match` aren't comparable. `e2e.launch.py` takes
   the lidar tracker and looks flags ([sim #197](https://github.com/Thornbots/sim/pull/197)).
