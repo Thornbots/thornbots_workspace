@@ -17,8 +17,9 @@ landed.
 
 ## Short todos
 
-- **Shot speed and high shots — agent work:** AI safeguards stopped this work partway. Steps are in
-  [BLOCKED](BLOCKED.md).
+- **Shot speed and high shots — in review:** 23 m/s and a 1° bias fix are in
+  [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195) and [sim #216](https://github.com/Thornbots/sim/pull/216);
+  the rest of the high miss needs robot measurements. Status in [BLOCKED](BLOCKED.md).
 - **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
   axes, coupling and tool frame, then define the joint-space control interface.
   [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).

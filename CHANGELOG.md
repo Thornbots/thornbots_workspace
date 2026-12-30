@@ -12,6 +12,14 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior (sentry), reflash the MCB:** the sentry shoots at a
+  constant 23 m/s instead of 22, starting at 5310 RPM, and aims about 1° lower
+  (`SHOT_PITCH_DOWN_BIAS` 0.042 to 0.024 rad) now that the head no longer sags.
+  Not yet run on a robot: needs [muzzle speed](docs/ROBOT_TESTS.md) at 23 m/s,
+  every shot under 25 m/s, and [shot height](docs/ROBOT_TESTS.md)
+  ([status](docs/BLOCKED.md), [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195),
+  [sim #216](https://github.com/Thornbots/sim/pull/216)).
+
 - **Real-robot behavior (hero and standard), reflash the MCB:** the yaw zero
   survives a remote or yaw motor dropout, so stick directions and peek headings
   no longer reset to wherever the head points. Tell drivers: turning the remote
