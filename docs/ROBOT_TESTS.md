@@ -154,13 +154,14 @@ and the limits of the host checks.
 - **LIDAR-start — sllidar_ros2 / thornbots_pkg — pending:** Start with the lidar unplugged, then plug it in;
   `/scan` and `/scan_odom` should recover without restarting the stack ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19)).
 - **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at three or more
-  speeds, with `stamp_from_first_sample` off and then on (a node parameter; `auto.launch.py` has no argument for it). Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
+  speeds, with `stamp_from_first_sample` off and then on (`lidar_stamp_from_first_sample` in `auto.launch.py`). Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
   fit heading error against pan speed. Turn it on only if its offset is about half of `scan_time` (44 ms), agrees
   within about 10 ms between directions and runs, and scatters no more than with it off
   ([steps](https://github.com/Thornbots/sllidar_ros2/pull/24), [#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
 - **T23 — sentry_localization / thornbots_pkg — hardware pending:** After merged stage 1 idle looks,
-  measure robot rf2o steps with the head idle. Software stages 2–4 remain in
-  [ROADMAP](ROADMAP.md#j-lidar-and-camera).
+  measure robot rf2o steps with the head idle. Before turning on `enable_lidar_tracker` or `lidar_looks`, check ray order
+  and scan stamps while the head turns, drift during looks, false tracks, detection range and CPU load
+  ([thornbots_pkg #135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
 - **T44 — 832 px v3 model — superseded:** Replaced by T45.
