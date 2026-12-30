@@ -10,6 +10,14 @@ a dated release section when promoting the workspace to main.
 
 ## Unreleased
 
+## 2026-12-30
+
+Promoted from `nightly` bdc33037. All 12 release jobs passed on the same files:
+builds, package and firmware tests, and the sim suites
+([results](https://github.com/Thornbots/thornbots_workspace/issues/344)). Most of
+these changes haven't run on a robot. Robot acceptance stays open in
+[ROBOT_TESTS](docs/ROBOT_TESTS.md).
+
 ### High — changes what a robot does or how you deploy/operate it
 
 - **Deploy: build the new robot image before rebuilding a robot's workspace,**
