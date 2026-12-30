@@ -12,6 +12,22 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Real-robot behavior, restart the stack:** localization keeps following when
+  the robot is shoved hard. rf2o used to reject any scan match over 6 m/s and
+  follow the wheels, which can't see a shove; it now keeps matches up to 12 m/s
+  that pass every other check. In sim, `jerk_with_motion` passed 30 of 30 runs
+  instead of 25, with little margin on the largest shoves. To undo it, set
+  `max_good_speed: 0` in `sentry_localization`'s `rf2o.yaml`. Not yet run on a
+  robot: needs the [SHOVE-match check](docs/ROBOT_TESTS.md#parked-localization)
+  ([rf2o #39](https://github.com/Thornbots/rf2o_laser_odometry/pull/39),
+  [localization #78](https://github.com/Thornbots/sentry_localization/pull/78)).
+
+- **Real-robot behavior, restart the stack:** when the MCB reboots, rf2o no
+  longer takes `/odom` restarting at zero as motion, which could move its position
+  by metres. Restarts after less than 0.5 s of silence can still be missed. Not yet
+  run on a robot ([Odometry restarts](rf2o_laser_odometry/README.md#odometry-restarts),
+  [rf2o #38](https://github.com/Thornbots/rf2o_laser_odometry/pull/38)).
+
 - **Real-robot behavior (hero and standard), reflash the MCB:** the yaw zero
   survives a remote or yaw motor dropout, so stick directions and peek headings
   no longer reset to wherever the head points. Tell drivers: turning the remote
@@ -428,6 +444,13 @@ a dated release section when promoting the workspace to main.
   parked ([localization #53](https://github.com/Thornbots/sentry_localization/pull/53)).
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- The EKF can use late rf2o positions at the time they were true
+  (`scan_pose_time_offset_s`, off by default). `ros2 run sentry_localization
+  scan_timing_test` measures the value on a robot; leave it off until then
+  ([Scan timing test](sentry_localization/README.md#scan-timing-test),
+  [localization #68](https://github.com/Thornbots/sentry_localization/pull/68),
+  [#77](https://github.com/Thornbots/sentry_localization/pull/77)).
 
 - `/scan`'s `time_increment` is negative by default, because the driver
   publishes rays in the reverse of the order it measured them. None of our nodes
