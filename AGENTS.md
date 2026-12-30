@@ -98,21 +98,12 @@ override its defaults here:
 
 ## Documentation
 
-Keep one maintained home per fact; link directly to its section elsewhere.
-Search before adding docs, update incoming links when moving sections, and
-check changed local links/anchors. Link external standards instead of copying
-usage tutorials. READMEs serve humans in container terminals (`colcon`,
-`ros2`); agent host commands belong in the Docker skill. Keep AGENTS files to
-instructions, open decisions and links. Put test runs/measurements in commits
-or dated investigations linked to current status. Dated investigations and
-audits are HTML styled by [`docs/assets/doc.css`](docs/assets/doc.css): short
-claims, each with its key numbers and evidence link; name local-only evidence
-paths instead of pasting raw logs. Other docs stay Markdown. Once an
-investigation is historical or superseded, delete it and remove every
-pointer to it from the repos.
-Chart and diagram series use yellow (`#d48c00`, dark `#c98500`) then green
-(`#0d7f45`); red and blue denote only the ARCC red/blue teams. Links keep
-the default blue.
+Each fact has one home; link to it instead of repeating it. Add to an existing
+file before creating one, and don't add dated reports: put results in the PR and
+what is still true in the README. Delete text in the change that makes it false,
+and fix incoming links. READMEs serve humans in container terminals (`colcon`,
+`ros2`); agent host commands belong in the Docker skill. AGENTS files hold only
+instructions, open decisions and links.
 
 | Information | Maintained home |
 | --- | --- |
@@ -150,5 +141,7 @@ documents its stamp; choosing the right meaning is still the author's job.
 
 ## Comments
 
-Keep comments/docstrings under 10 lines; use them for interfaces, invariants
-and tuned values. Link the README for longer design rationale.
+Default to none: names, types and tests should say it. Keep one line only for a
+trap the code can't show, units or frames, a `.msg` stamp, or a real TODO.
+Licences and tool directives stay. Longer reasons go in the package README's
+`## Constraints`; history goes in the commit or PR.

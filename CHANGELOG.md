@@ -12,6 +12,10 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Deploy: publish a new robot image before updating a robot's `isaac_ros_common`.**
+  Only comments and docs changed there, but robots compare those files with the
+  image byte for byte. See the Low entry on shorter docs.
+
 - **Deploy: build the new robot image before rebuilding a robot's workspace,**
   even with Nav2 off. `nav_pkg` now needs `nav2_planner`, `nav2_map_server`,
   `nav2_lifecycle_manager` and `nav2_msgs` to build, and only an image built from
@@ -643,6 +647,12 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- **Shorter docs, almost no code comments:** across the packages, comments that
+  repeated the code are gone and READMEs hold only what's still true, with
+  must-not-break rules under Constraints. Three dated reports are deleted. Comments
+  now default to none ([rule](AGENTS.md#comments)). No code changed. The sim docs
+  and the Docker skill aren't done ([status](docs/BLOCKED.md#docs-cleanup)).
 
 - Fix two startup stalls in lockstep sim runs. The world stays at time
   zero until the lidar's first scan has arrived and DDS discovery has gone 4.5 s
@@ -1328,7 +1338,7 @@ unavailable). Robot acceptance stays open in
   tracks, clears `turn_to_hit`; no estimate, including patrol, permits it without
   a cooldown. Remove the incorrect gun-relative Jetson hit reaction. See
   [thornbots_pkg #14](https://github.com/Thornbots/thornbots_pkg/pull/14) and its
-  [three-run hosted comparison](thornbots_pkg/docs/hit-permission-2026-10-15.md).
+  [three-run hosted comparison](https://github.com/Thornbots/thornbots_pkg/blob/54c0bd99e6e48c4cfdb522509bf490706aa4b84e/docs/hit-permission-2026-10-15.md).
 - REF_SYS hit angles now use radians relative to the current chassis heading,
   positive CCW, with firmware and hosted UART tests at nonzero head and chassis
   yaw. The wire payload is unchanged.

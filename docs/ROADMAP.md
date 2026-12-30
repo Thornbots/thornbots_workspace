@@ -32,8 +32,7 @@ landed.
 
 ## Tracks, in order of work
 
-Order (2026-11-05): R, then the remaining software items. Navigation waits
-until after the Midwest competition.
+Order: R, then the remaining software items.
 
 <a id="localization-policy"></a>
 <a id="h-slam-at-amcls-level"></a>
@@ -54,12 +53,9 @@ SLAM tuning and carried-map work are dropped. Map building for AMCL stays in sco
 
 <a id="a-the-match-test"></a>
 <a id="a-acceptance-details"></a>
-<a id="d-and-e-acceptance-details"></a>
 
-<a id="b-hit-while-we-move"></a>
 <a id="g-estimation-accuracy"></a>
 <a id="j-lidar-and-camera"></a>
-<a id="mapping-diagnostics"></a>
 
 ### Paused sim work
 
@@ -123,8 +119,6 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
   publishes: Season 2 Site Manual, dot-matrix
   armor style and dimensions (BS27 §2.1.4), zig-zag pole details (E27 §3.2.4.4).
-
-<a id="later-needs-a-robot"></a>
 
 Physical acceptance moved to [ROBOT_TESTS](ROBOT_TESTS.md#robot-acceptance). This compatibility anchor
 keeps package links working until their owning repositories update them.
