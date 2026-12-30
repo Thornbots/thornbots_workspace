@@ -429,6 +429,11 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- `/scan`'s `time_increment` is negative by default, because the driver
+  publishes rays in the reverse of the order it measured them. None of our nodes
+  read the field; RViz can draw a moving scan slightly differently. Not yet run on
+  a robot ([sllidar #25](https://github.com/Thornbots/sllidar_ros2/pull/25)).
+
 - The sentry can hold position when navigation goals stop arriving
   (`NAV_GOAL_TIMEOUT_MS`, off by default). Not yet run on a robot: needs the
   [NAV-timeout check](docs/ROBOT_TESTS.md) before anyone turns it on
