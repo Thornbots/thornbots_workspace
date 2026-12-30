@@ -12,6 +12,12 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Deploy: build the new robot image before rebuilding a robot's workspace,**
+  even with Nav2 off. `nav_pkg` now needs `nav2_planner`, `nav2_map_server`,
+  `nav2_lifecycle_manager` and `nav2_msgs` to build, and only an image built from
+  its new manifest has them ([robot image](isaac_ros_common/docker/README.md#building-the-robots-image),
+  [nav_pkg #17](https://github.com/Thornbots/nav_pkg/pull/17)).
+
 - **Real-robot behavior (sentry), reflash the MCB:** the sentry shoots at a
   constant 23 m/s instead of 22, starting at 5310 RPM, and aims about 1° lower
   (`SHOT_PITCH_DOWN_BIAS` 0.042 to 0.024 rad) now that the head no longer sags.
@@ -19,6 +25,28 @@ a dated release section when promoting the workspace to main.
   every shot under 25 m/s, and [shot height](docs/ROBOT_TESTS.md)
   ([status](docs/BLOCKED.md), [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195),
   [sim #216](https://github.com/Thornbots/sim/pull/216)).
+
+- **Real-robot behavior, restart the stack:** launches ignore
+  `ROS_LOCALHOST_ONLY`. With `remote_dds` on, setting it no longer keeps traffic on
+  the robot; turn `remote_dds` off instead
+  ([thornbots_pkg #137](https://github.com/Thornbots/thornbots_pkg/pull/137),
+  [sim #205](https://github.com/Thornbots/sim/pull/205)).
+
+- **Real-robot behavior, restart the stack:** localization keeps following when
+  the robot is shoved hard. rf2o used to reject any scan match over 6 m/s and
+  follow the wheels, which can't see a shove; it now keeps matches up to 12 m/s
+  that pass every other check. In sim, `jerk_with_motion` passed 30 of 30 runs
+  instead of 25, with little margin on the largest shoves. To undo it, set
+  `max_good_speed: 0` in `sentry_localization`'s `rf2o.yaml`. Not yet run on a
+  robot: needs the [SHOVE-match check](docs/ROBOT_TESTS.md#parked-localization)
+  ([rf2o #39](https://github.com/Thornbots/rf2o_laser_odometry/pull/39),
+  [localization #78](https://github.com/Thornbots/sentry_localization/pull/78)).
+
+- **Real-robot behavior, restart the stack:** when the MCB reboots, rf2o no
+  longer takes `/odom` restarting at zero as motion, which could move its position
+  by metres. Restarts after less than 0.5 s of silence can still be missed. Not yet
+  run on a robot ([Odometry restarts](rf2o_laser_odometry/README.md#odometry-restarts),
+  [rf2o #38](https://github.com/Thornbots/rf2o_laser_odometry/pull/38)).
 
 - **Real-robot behavior (hero and standard), reflash the MCB:** the yaw zero
   survives a remote or yaw motor dropout, so stick directions and peek headings
@@ -437,6 +465,36 @@ a dated release section when promoting the workspace to main.
 
 ### Medium — opt-in features, operator tools and fixes that keep defaults
 
+- Nav2 can plan the match route (`nav_planner:=nav2`, off by default). In sim it
+  runs closer to the wall on blue than the fixed route, 3.7 cm at the closest. Not
+  yet run on a robot ([Nav2 planner](nav_pkg/README.md#nav2-planner),
+  [nav_pkg #17](https://github.com/Thornbots/nav_pkg/pull/17),
+  [thornbots_pkg #128](https://github.com/Thornbots/thornbots_pkg/pull/128),
+  [sim #196](https://github.com/Thornbots/sim/pull/196)).
+
+- The lidar can track other robots (`enable_lidar_tracker`), and an idle head can
+  look at them (`lidar_looks`). Both are off by default. In sim, looks found 40 of
+  48 opponents that appeared around a parked robot, against 10 without. Keep them
+  off until the [T23 check](docs/ROBOT_TESTS.md#lidar-and-camera)
+  ([lidar_tracker](thornbots_pkg/README.md#lidar_tracker),
+  [thornbots_pkg #134](https://github.com/Thornbots/thornbots_pkg/pull/134),
+  [#135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
+
+- `auto.launch.py` takes `lidar_stamp_from_first_sample` (off by default) for the
+  lidar timing check ([thornbots_pkg #138](https://github.com/Thornbots/thornbots_pkg/pull/138)).
+
+- The EKF can use late rf2o positions at the time they were true
+  (`scan_pose_time_offset_s`, off by default). `ros2 run sentry_localization
+  scan_timing_test` measures the value on a robot; leave it off until then
+  ([Scan timing test](sentry_localization/README.md#scan-timing-test),
+  [localization #68](https://github.com/Thornbots/sentry_localization/pull/68),
+  [#77](https://github.com/Thornbots/sentry_localization/pull/77)).
+
+- `/scan`'s `time_increment` is negative by default, because the driver
+  publishes rays in the reverse of the order it measured them. None of our nodes
+  read the field; RViz can draw a moving scan slightly differently. Not yet run on
+  a robot ([sllidar #25](https://github.com/Thornbots/sllidar_ros2/pull/25)).
+
 - The sentry can hold position when navigation goals stop arriving
   (`NAV_GOAL_TIMEOUT_MS`, off by default). Not yet run on a robot: needs the
   [NAV-timeout check](docs/ROBOT_TESTS.md) before anyone turns it on
@@ -585,6 +643,26 @@ a dated release section when promoting the workspace to main.
   [MCBV3 #156](https://github.com/Thornbots/MCBV3/pull/156)).
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
+
+- The simulated lidar sees other robots, so earlier localization results for
+  `mcb_parked`, `mcb_drive` and `mcb_match` aren't comparable. `e2e.launch.py` takes
+  the lidar tracker and looks flags ([sim #197](https://github.com/Thornbots/sim/pull/197)).
+
+- `shot_hit_suite` uses one scorer for the whole run and waits for it, so a slow
+  machine no longer loses samples. Shots no longer launch along an aim up to 25 ms old
+  ([sim #203](https://github.com/Thornbots/sim/pull/203)).
+
+- The tracking bench starts the staggered target where it should, which fixes the
+  moving-shooter and spinning-chassis cells. `normal_model:=none|analytic|node`
+  replaces `emit_normal` ([sim #207](https://github.com/Thornbots/sim/pull/207)).
+
+- Lockstep `mcb_*` stages run 14-16% faster
+  ([sim #198](https://github.com/Thornbots/sim/pull/198)).
+
+- The drift suite caps the sim at 2x real time (`real_time_factor:=0` removes it),
+  so results depend less on the machine ([sim #213](https://github.com/Thornbots/sim/pull/213)). An opt-in
+  `scenario:=reboot_while_driving` tests an MCB reboot at 2 m/s
+  ([sim #206](https://github.com/Thornbots/sim/pull/206)).
 
 - `shot_hit_suite` adds moving-shooter cells (strafe at 0.5, 1, and 2 m/s, moving
   target while strafing, radial at 1 m/s, spinning chassis at 1.5 Hz, and

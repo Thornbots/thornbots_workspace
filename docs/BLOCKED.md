@@ -9,20 +9,20 @@ Neither item blocks the release. Last updated 2026-12-29.
 
 | Item | Status |
 | --- | --- |
-| [Shot speed](#shot-speed) | 23 m/s target in review: [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195), [sim #216](https://github.com/Thornbots/sim/pull/216) |
-| [Shots land high](#shots-land-high) | One cause, about 1° of the miss, fixed in the same PRs. The rest is unexplained |
+| [Shot speed](#shot-speed) | Merged: nightly firmware targets 23 m/s ([MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195), [sim #216](https://github.com/Thornbots/sim/pull/216)). Needs the robot check |
+| [Shots land high](#shots-land-high) | Merged fix for one cause, about 1° of a roughly 3.5° miss. The rest needs measured shots |
 
 ## Shot speed
 
 **What we want:** the sentry always shoots at a constant 23 m/s. The MCB tunes itself to hold that speed from the
 barrel's measurements. The Jetson isn't involved and doesn't need the data.
 
-**Done in [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195):** the
+**Merged in [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195):** the
 [trim](../firmware/MCBV3/README.md#muzzle-speed-trim) targets 23 m/s and the starting RPM is 5310, scaled from one
 measurement (26 m/s at 6000 RPM). Tests show the trim settling at 23 m/s from above and below. The trim's 5% ceiling
 is about 24.2 m/s.
 
-**Still to do:** merge after review, then pass [muzzle speed](ROBOT_TESTS.md) on the robot at 23 m/s.
+**Still to do:** pass [muzzle speed](ROBOT_TESTS.md) on the robot before any match on this firmware.
 
 ## Shots land high
 
@@ -36,16 +36,16 @@ is about 24.2 m/s.
 | 1 m | At or above the top of the plate |
 | 2 m | About half a plate above it |
 
-Phone videos from 2026-12-29 show the same: most balls cross at or above the top edge of the plates. A registered
-hit blinks the target's lights off for about 0.2 s, which makes hits countable in video. The videos have no measured
-distances, so they can't size the miss.
+Phone videos from 2026-12-29 show the same: most balls cross at or above the top edge of the plates. In one of
+them, a registered hit turns all the target's lights off for about 0.2 s, which makes hits countable from the video.
+The videos have no measured distances, so they can't size the miss.
 
 **What we know**
 - The miss grows with distance, like a fixed upward angle of about 3.5°. That's a guess, not a finding.
 - Shot speed explains only about 1 cm of it at 2 m.
 - **About 1° found:** the pitch bias was fitted while the head sagged about 1° below its setpoint. The 2026-12-26
-  sentry pitch gains removed the sag but kept the bias. [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195)
-  subtracts it (0.042 to 0.024 rad). This is calculated, not refit.
+  sentry pitch gains removed the sag but kept the bias. [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195),
+  merged, subtracts it (0.042 to 0.024 rad). This is calculated, not refit.
 - No error found in the aim math from the camera image to the pitch command.
 - The robot model assumes the camera and barrel are parallel.
 - The image size settings match the camera on `main` and `nightly`. We haven't checked for overrides in each robot's
