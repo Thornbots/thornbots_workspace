@@ -168,7 +168,10 @@ and the limits of the host checks.
 - **T45 — 960 px v4 model — unmeasured:** Copy the square export
   `scratch/armor-gen/runs/26-mid-season-model-v4/weights/best_960x960.onnx` from the Mac mini
   to `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v4.onnx` in the robot workspace;
-  SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`.
+  SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`. That Mac mini copy is gone and the
+  sentry has the only one, so don't wipe the sentry: next time it's reachable, run
+  `tools/archive_from_robot.sh` from [trained-models](https://github.com/Thornbots/trained-models) on archlinux to
+  open a PR adding it there.
   The [training record](https://github.com/Thornbots/model-training/blob/cv-aiming/docs/26-mid-season-model-v4.md)
   describes the export; it does not specify a publication location. Update the existing
   `/etc/thornbots/launch.env` to the [startup defaults](../isaac-ros-startup/launch.env).
