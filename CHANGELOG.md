@@ -12,6 +12,20 @@ a dated release section when promoting the workspace to main.
 
 ### High — changes what a robot does or how you deploy/operate it
 
+- **Deploy: build the new robot image before rebuilding a robot's workspace,**
+  even with Nav2 off. `nav_pkg` now needs `nav2_planner`, `nav2_map_server`,
+  `nav2_lifecycle_manager` and `nav2_msgs` to build, and only an image built from
+  its new manifest has them ([robot image](isaac_ros_common/docker/README.md#building-the-robots-image),
+  [nav_pkg #17](https://github.com/Thornbots/nav_pkg/pull/17)).
+
+- **Real-robot behavior (sentry), reflash the MCB:** the sentry shoots at a
+  constant 23 m/s instead of 22, starting at 5310 RPM, and aims about 1° lower
+  (`SHOT_PITCH_DOWN_BIAS` 0.042 to 0.024 rad) now that the head no longer sags.
+  Not yet run on a robot: needs [muzzle speed](docs/ROBOT_TESTS.md) at 23 m/s,
+  every shot under 25 m/s, and [shot height](docs/ROBOT_TESTS.md)
+  ([status](docs/BLOCKED.md), [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195),
+  [sim #216](https://github.com/Thornbots/sim/pull/216)).
+
 - **Real-robot behavior, restart the stack:** launches ignore
   `ROS_LOCALHOST_ONLY`. With `remote_dds` on, setting it no longer keeps traffic on
   the robot; turn `remote_dds` off instead

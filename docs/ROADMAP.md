@@ -17,8 +17,9 @@ landed.
 
 ## Short todos
 
-- **Shot speed and high shots — agent work:** AI safeguards stopped this work partway. Steps are in
-  [BLOCKED](BLOCKED.md).
+- **High shots — sentry — needs measured shots:** 23 m/s and a bias fix for about 1° of a roughly 3.5° miss are
+  merged ([MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195), [sim #216](https://github.com/Thornbots/sim/pull/216)).
+  The rest needs shot heights measured on the robot. Status in [BLOCKED](BLOCKED.md).
 - **Engineer arm — firmware / ROS — hardware map pending:** Confirm the driven
   axes, coupling and tool frame, then define the joint-space control interface.
   [IK and joint control design](investigations/engineer-arm-ik-2026-12-05.md).
