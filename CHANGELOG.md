@@ -10,6 +10,17 @@ a dated release section when promoting the workspace to main.
 
 ## Unreleased
 
+### Medium — opt-in features, operator tools and fixes that keep defaults
+
+- With remote DDS off, ROS discovery no longer reaches the next `ROS_DOMAIN_ID` on
+  the same machine: the stack and container shells look for 120 participants, not
+  128, which is every one a domain has ports for. Robots run one stack each, so
+  nothing changes in normal use. Not run on a robot. The stack needs a rebuild and
+  restart, and shells need a new image
+  ([thornbots_pkg #139](https://github.com/Thornbots/thornbots_pkg/pull/139),
+  [isaac_ros_common #43](https://github.com/Thornbots/isaac_ros_common/pull/43),
+  [#353](https://github.com/Thornbots/thornbots_workspace/issues/353)).
+
 ## 2026-12-30
 
 Promoted from `nightly` bdc33037. All 12 release jobs passed on the same files:
