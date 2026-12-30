@@ -85,7 +85,11 @@ and the limits of the host checks.
   start with the head turned about 90°, reset only the MCB; keep the Jetson running. Compare POSE yaw with the real heading
   before the first RELOCALIZE. With recovery off, the robot must stay parked
   ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)).
-- **CARRY-games — sentry — pending:** After a practice game, move the robot from the pipes point back to the Starting Zone
+- **SHOVE-match — rf2o / sentry_localization — pending:** Compare `/localization/map_odom` with tape marks before and after
+  each: shove the parked robot 0.3 m and then 0.6 m, spin it at full speed, and drive past a long flat wall. It should end
+  within 0.4 m each time, and never jump while parked. If it's worse than with `max_good_speed: 0`, leave it at 0
+  ([localization #78](https://github.com/Thornbots/sentry_localization/pull/78)).
+- **CARRY-games — sentry — not needed while we power-cycle between games:** After a practice game, move the robot from the pipes point back to the Starting Zone
   without restarting, once lifted and once rolled. Record `/localization/map_odom`, `/odom`, `/mcb/navigation_odom`,
   `/dji_serial_bridge/relocalize`, `/scan` and `/joint_states`. `/mcb/navigation_odom` must be within 0.3 m of the taped
   start before the next game, and the route must then run. Until this passes, power-cycle the whole robot in the Starting
@@ -104,8 +108,8 @@ and the limits of the host checks.
   `thornbots`. CV must stay up with `NAVIGATION UNAVAILABLE` logged; back at the start, navigation should resume
   ([localization #65](https://github.com/Thornbots/sentry_localization/pull/65)).
 - **LATE-scan — sentry_localization — unmeasured:** Bag straight 2 m legs both ways at 2 m/s or more, head still.
-  Fit the time shift that best aligns `/scan_odom` with `/odom` and set `scan_pose_time_offset_s` to it. Needed
-  before merging [localization #68](https://github.com/Thornbots/sentry_localization/pull/68).
+  `ros2 run sentry_localization scan_timing_test` guides the drive and gives `scan_pose_time_offset_s`. Average four
+  headings a quarter turn apart before using it ([steps](../sentry_localization/README.md#scan-timing-test)).
 - **T39 — rf2o / sentry_localization — open; references enabled by default, robot run confirms:** Bound parked rf2o drift. Parked, rf2o
   integrated scan-to-scan match noise (about 0.55 mm/s, head still or slewing) and the EKF follows its x/y; wheels held
   still. `reference_scans` is now on by default in `sentry_localization`'s `rf2o.yaml` (enabled before this robot run by user
@@ -150,13 +154,14 @@ and the limits of the host checks.
 - **LIDAR-start — sllidar_ros2 / thornbots_pkg — pending:** Start with the lidar unplugged, then plug it in;
   `/scan` and `/scan_odom` should recover without restarting the stack ([sllidar #19](https://github.com/Thornbots/sllidar_ros2/pull/19)).
 - **LIDAR-stamp — sllidar_ros2 — unmeasured:** With the chassis still, pan the head both ways at three or more
-  speeds, with `stamp_from_first_sample` off and then on (a node parameter; `auto.launch.py` has no argument for it). Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
+  speeds, with `stamp_from_first_sample` off and then on (`lidar_stamp_from_first_sample` in `auto.launch.py`). Record `/scan_raw`, `/scan`, `/tf` and `/tf_static`, and
   fit heading error against pan speed. Turn it on only if its offset is about half of `scan_time` (44 ms), agrees
   within about 10 ms between directions and runs, and scatters no more than with it off
   ([steps](https://github.com/Thornbots/sllidar_ros2/pull/24), [#279](https://github.com/Thornbots/thornbots_workspace/issues/279)).
 - **T23 — sentry_localization / thornbots_pkg — hardware pending:** After merged stage 1 idle looks,
-  measure robot rf2o steps with the head idle. Software stages 2–4 remain in
-  [ROADMAP](ROADMAP.md#j-lidar-and-camera).
+  measure robot rf2o steps with the head idle. Before turning on `enable_lidar_tracker` or `lidar_looks`, check ray order
+  and scan stamps while the head turns, drift during looks, false tracks, detection range and CPU load
+  ([thornbots_pkg #135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
 - **T44 — 832 px v3 model — superseded:** Replaced by T45.

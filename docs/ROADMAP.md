@@ -10,7 +10,7 @@ landed.
 
 | Area | Current evidence | Home |
 | --- | --- | --- |
-| Localization | Native suite passes recorded, but `jerk_with_motion` fails in most AMCL runs ([thresholds](../sim/README.md#thresholds)) | [Drift](../sim/README.md#localization-drift-suite), [EKF](../sim/README.md#ekf-ground-truth-suite), [native validation](https://github.com/Thornbots/sim/commit/4e9445a6c1be7562e188d70a94435a47bad8043d) |
+| Localization | Native suite passes recorded. `jerk_with_motion` passed 30 of 30 runs with the shove fix ([thresholds](../sim/README.md#thresholds)) | [Drift](../sim/README.md#localization-drift-suite), [EKF](../sim/README.md#ekf-ground-truth-suite), [native validation](https://github.com/Thornbots/sim/commit/4e9445a6c1be7562e188d70a94435a47bad8043d) |
 | Estimation | Bench baseline recorded | [Bench](../sim/README.md#run-the-tests), [baseline](../sim/docs/cv-bench-results-2026-09-28.md) |
 | Firmware / CV | Raw aim is isolated from navigation; board stages pass diagnostic tier. Fresh Mac hosted repeats clear all spinning cells and improve every stage; three accepted board drive/match repeats improve hits over nightly | [Type C](../sim/README.md#type-c-board-execution-with-renode), [board verification](../sim/docs/mcb-auto-drive-2026-10-12.md), [accuracy repeats](../sim/docs/aim-accuracy-2026-10-12.md#spinning-correction-and-board-comparison) |
 | Robots | All four Orins on JetPack 7.2.1/Jazzy; robot acceptance remains; each robot runs its own ROS domain ([T38](ROBOT_TESTS.md#robot-acceptance)) | [T38](ROBOT_TESTS.md#robot-acceptance) |
@@ -66,29 +66,28 @@ Paused 2026-12-28. Each open item says in its PR or issue what works, what is mi
 Not started: match combat floors and sim model (A-combat, A-model), calibrated radial/diagonal moving-aim floors (B-moving; `ShotShooterSuite` in `shot_hit_suite` now covers moving-shooter cells and `lead=on` vs `lead=off`), and sim field
 integration under RULES-S2. Full text: [previous roadmap](https://github.com/Thornbots/thornbots_workspace/blob/4331d436c84d02b9b983a616e2bb969b10e999f4/docs/ROADMAP.md).
 
-- **Release to `main` — blocked:** needs a reliable `jerk_with_motion` and every suite passing on one commit.
-  [MCBV3 #183](https://github.com/Thornbots/MCBV3/pull/183) is merged and pinned. [Status and steps](https://github.com/Thornbots/thornbots_workspace/issues/344).
-- **`jerk_with_motion` — sim — likely cause found:** it fails in about two of three drift runs, on old and new code,
-  mostly when the shoved robot ends up leaning on the Central Wall. No fix tested.
-  [Findings and next experiment](https://github.com/Thornbots/sim/issues/201).
-- **Nav2 path planning — draft, off by default:** [nav_pkg #17](https://github.com/Thornbots/nav_pkg/pull/17),
-  [thornbots_pkg #128](https://github.com/Thornbots/thornbots_pkg/pull/128),
-  [sim #196](https://github.com/Thornbots/sim/pull/196). Avoiding other robots is on nav_pkg's `feat/nav2-live-obstacles`.
-- **T23, lidar-guided aiming — draft, off by default:** [sim #197](https://github.com/Thornbots/sim/pull/197),
-  [thornbots_pkg #134](https://github.com/Thornbots/thornbots_pkg/pull/134) and
-  [#135](https://github.com/Thornbots/thornbots_pkg/pull/135) need the match and drift comparisons.
-- **MCB reboot while driving — draft:** [rf2o #38](https://github.com/Thornbots/rf2o_laser_odometry/pull/38) stops the
-  odometry restart from reading as motion. Relay recovery is merged but off, because a rebooted MCB also loses its
-  heading ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)). Next: restore the heading.
+- **Release to `main` — open:** needs every suite to pass on one commit, except `ekf` failures matching sim #211.
+  [Steps](https://github.com/Thornbots/thornbots_workspace/issues/344),
+  [status](https://github.com/Thornbots/thornbots_workspace/issues/347).
+- **Large shoves — localization — thin margin:** the fix keeps good scan matches up to 12 m/s, but the largest shoves
+  still end close to the 0.4 m limit. [Findings](https://github.com/Thornbots/sim/issues/201).
+- **Random `ekf` failures — sim — accepted:** the emulator's parked noise fails about one run in eight. We keep the noise
+  and record a failure that matches [sim #211](https://github.com/Thornbots/sim/issues/211).
+- **Nav2 path planning — merged, off by default:** needs a robot run. Next: check for room before a
+  [Nav2 hold spins the robot](https://github.com/Thornbots/nav_pkg/issues/19). Avoiding other robots is on nav_pkg's `feat/nav2-live-obstacles`.
+- **T23, lidar-guided aiming — merged, off by default:** needs the [robot check](ROBOT_TESTS.md#lidar-and-camera).
+- **MCB reboot while driving — partly done:** odometry restarts no longer read as motion. Relay recovery is merged but
+  off, because a rebooted MCB also loses its heading ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)). Next: restore
+  the heading.
 - **Firmware — open:** [powering on with the head turned sets a wrong yaw zero](https://github.com/Thornbots/MCBV3/issues/189),
   [the yaw motor kicks when its power returns](https://github.com/Thornbots/MCBV3/issues/194). The
   [goal timeout](https://github.com/Thornbots/MCBV3/pull/191) stays off until its robot check.
-- **T15, G.1 — sim — the tracker needs no change:** two panel centres can't fix yaw and both radii. The robot also sends
-  plate normals, and with them the stationary 45° cells are accurate. `update_facing()` already re-applies the radius
-  limit. Left: [correct the bench's inputs](https://github.com/Thornbots/sim/issues/199). G.2 and G.3 are not started.
-- **T40 route checks — sim — board backend open:** [localization diverges while the robot is moved back between
-  games](https://github.com/Thornbots/sim/issues/200).
-- **D-speed — draft:** [sim #198](https://github.com/Thornbots/sim/pull/198) makes the lockstep stages 14-16% faster.
+- **T15, G.1 — tracker / camera — after the release:** the bench's inputs are corrected. With the robot's own plate
+  angles, six head-on cells fail on angle error. The camera's uncertainty is wrong near head-on, and fixing only that
+  makes turned plates worse, so the tracker has to change too
+  ([ROI depth #37](https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier/issues/37)). G.2 and G.3 are not started.
+- **T40 route checks — sim — paused:** on the board backend, [localization diverges while the robot is moved back between
+  games](https://github.com/Thornbots/sim/issues/200). We power-cycle between games, so matches don't hit it.
 - **Mapping saves — sim — one cause open:** under CPU load the sim publishes `/clock` 0.2 to 0.8 s behind the scans, so
   the save check is right to reject them. [Investigation](investigations/mapping-diagnostics-2026-12-27.html).
 - **T7 — thornbots_pkg — swept 2026-12-27:** Keep `process_noise_accel` at 2.0: no value from 0.5 to 8 fixes the
