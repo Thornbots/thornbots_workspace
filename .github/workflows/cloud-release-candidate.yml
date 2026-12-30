@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloud-release-candidate-3
+  group: cloud-release-candidate-4
   cancel-in-progress: true
 
 jobs:
@@ -19,12 +19,13 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 12
       matrix:
         include:
           - {name: registered-tests, suite: registered, args: ''}
           - {name: ekf-diagnostics-quiet, suite: ekfdiag, args: ''}
           - {name: drift, suite: localization_drift, args: ''}
+          - {name: drift-reboot, suite: localization_drift, args: 'scenario:=reboot_while_driving use_rf2o:=true'}
           - {name: ekf, suite: ekf, args: ''}
           - {name: estimation, suite: tracking, args: ''}
           - {name: aim-real-time, suite: aim, args: 'real_time_factor:=1'}
@@ -58,7 +59,7 @@ jobs:
         run: |
           mkdir -p img
           cat > img/Dockerfile <<'DOCKER'
-          FROM ghcr.io/thornbots/isaac-ros:ros-ci-49aaa6dadd5cd392c681e76a-amd64
+          FROM ghcr.io/thornbots/isaac-ros:ros-ci-ec49967fa3fbf1d18171b4fb-amd64
           RUN set -e; apt-get update; apt-get install -y --no-install-recommends gnupg curl; \
               export GNUPGHOME=$(mktemp -d); \
               gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA; \
