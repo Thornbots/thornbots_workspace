@@ -19,8 +19,9 @@ barrel's measurements. The Jetson isn't involved and doesn't need the data.
 
 **Merged in [MCBV3 #195](https://github.com/Thornbots/MCBV3/pull/195):** the
 [trim](../firmware/MCBV3/README.md#muzzle-speed-trim) targets 23 m/s and the starting RPM is 5310, scaled from one
-measurement (26 m/s at 6000 RPM). Tests show the trim settling at 23 m/s from above and below. The trim's 5% ceiling
-is about 24.2 m/s.
+measurement (26 m/s at 6000 RPM). Tests show the trim settling at 23 m/s from above and below. The trim caps RPM, not
+speed: its 5% ceiling is about 24.2 m/s only if speed scales with RPM as in that measurement. The first shot after
+boot is untrimmed, and the trim reacts only after a shot, so nothing in firmware keeps a shot below 25 m/s.
 
 **Still to do:** pass [muzzle speed](ROBOT_TESTS.md) on the robot before any match on this firmware.
 
