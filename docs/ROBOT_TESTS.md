@@ -26,6 +26,10 @@ and the linked package procedures before running hardware.
   installed, `sudo passwd -S "$USER"` must show `P`, not `NP`; set a password if it doesn't.
 - **NAV2-image — every robot — pending:** Publish and pull an image with `nav_pkg`'s Nav2 dependencies before rebuilding
   a robot's overlay, even with Nav2 off.
+- **NAV2-hold — sentry — pending:** In a controlled area with `nav_planner:=nav2` and someone on the remote, stop
+  `nav2_planner_host` while the robot is in the doorway, then beside a wall. Each time it must log `HOLDING POSITION`,
+  drive to a point with [room to spin](../nav_pkg/README.md#nav2-planner), spin there and touch nothing. Note how far
+  it drove and its closest gap. Then repeat with the pose stopped instead of the planner.
 - **DDS-range — every robot — pending:** With remote DDS off, discovery now stays inside one `ROS_DOMAIN_ID` (peer range
   120). Rebuild and restart the stack; shells need the new image. Then every node must still show up in
   `ros2 node list` ([#359](https://github.com/Thornbots/thornbots_workspace/pull/359)).
