@@ -30,6 +30,9 @@ and the linked package procedures before running hardware.
   `nav2_planner_host` while the robot is in the doorway, then beside a wall. Each time it must log `HOLDING POSITION`,
   drive to a point with [room to spin](../nav_pkg/README.md#nav2-planner), spin there and touch nothing. Note how far
   it drove and its closest gap. Then repeat with the pose stopped instead of the planner.
+- **NAV2-wrong-pose — sentry — pending:** In open floor, robot clear of everything, make its pose read more than 10 cm
+  inside a wall. Before any goal it must stay still and log `NO NAV_GOAL`. After a goal it holds where it is and **may
+  spin without checking for room**: stand clear, and note whether it does.
 - **DDS-range — every robot — pending:** With remote DDS off, discovery now stays inside one `ROS_DOMAIN_ID` (peer range
   120). Rebuild and restart the stack; shells need the new image. Then every node must still show up in
   `ros2 node list` ([#359](https://github.com/Thornbots/thornbots_workspace/pull/359)).
