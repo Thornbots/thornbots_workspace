@@ -71,7 +71,7 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
 - **Random `ekf` failures — sim — accepted:** the emulator's parked noise fails about one run in eight. We keep the noise
   and record a failure that matches [sim #211](https://github.com/Thornbots/sim/issues/211).
 - **Nav2 path planning — merged, off by default:** needs the
-  [robot check](ROBOT_TESTS.md#robot-image-workflow) (NAV2-hold). Avoiding other robots is on nav_pkg's `feat/nav2-live-obstacles`.
+  [robot checks](ROBOT_TESTS.md#nav2-holds). Avoiding other robots is on nav_pkg's `feat/nav2-live-obstacles`.
 - **T23, lidar-guided aiming — merged, off by default:** needs the [robot check](ROBOT_TESTS.md#lidar-and-camera).
 - **MCB reboot while driving — partly done:** odometry restarts no longer read as motion. Relay recovery is merged but
   off, because a rebooted MCB also loses its heading ([thornbots_pkg #130](https://github.com/Thornbots/thornbots_pkg/pull/130)). Next: restore
