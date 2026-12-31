@@ -237,11 +237,70 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T43 — CV keypoint pipeline — unmeasured:** With T45's v4 pose model running (`decoder:=yolo26`, the boot
   default), confirm TensorRT's output reaches `Yolo26DecoderNode` as `[1,300,18]` and
   `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
-  normal yaw error against a plate at known pose, and replace the placeholder `armor_geometry.yaml` from
-  the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
+  normal yaw error against a plate at known pose, and check `armor_geometry.yaml` (0.131 × 0.055 m from
+  CAD) as in PLATE-yaw step 1. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
   Also dump one frame's 960x960 encoder tensor from Isaac's DnnImageEncoder and compare it with
   sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
   unverified on the Mac.
+- **PLATE-yaw — roi_depth_query / target_tracker — unmeasured, after T43:** Checks the plate angles that
+  `target_tracker` fuses by default (`use_measured_normal`, on) on this robot's panels, and turns them off
+  if they don't help. Two people: one holds the sentry's remote, one records in the robot's container
+  terminal. [Yaw std](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose),
+  [switch](../thornbots_pkg/README.md#measured-plate-normals).
+
+  **Safety, before power and before every start:** no projectiles anywhere on either robot (hoppers and
+  feed paths empty); the sentry remote's right switch in the middle and left switch not up; e-stop in the
+  remote holder's hand; safety glasses on everyone; 3 m of clear floor around both robots. Nobody steps
+  inside it while a recording runs. The opponent stays unpowered, or powered with its drive off, except in
+  the spinning case. The sentry stays in its normal boot (`thornbots` service) and doesn't move.
+
+  1. **Panel size.** With a ruler, measure on two of the opponent's panels the distance between the middle
+     lines of the two lit strips (across) and the length of one lit strip (along). On a T43 keypoint
+     overlay, check the keypoints sit on those points. Both must be within 2 mm of
+     `plate.light_bar_spacing_m` (0.131) and `plate.light_bar_length_m` (0.055) in `armor_geometry.yaml`.
+     If not, stop: write the numbers here and fix the file first. A wrong size reads as a turn, and the
+     node can't notice it.
+  2. **Floor marks.** Tape a line on the floor straight ahead of the sentry's camera, with crosses at 2, 3
+     and 4 m. At 3 m, tape the opponent's chassis outline square to the line (0°), and turned 20° and 45°
+     to the left, set with a protractor against the line. The outlines are the real headings, good to
+     about ±2°.
+  3. **Corner noise.** Opponent on the 2 m cross, then the 4 m cross, square to the camera. For 20 s each,
+     run `ros2 topic echo --csv /cv/armor_keypoints > corners_<range>.csv`. In a spreadsheet, take the
+     standard deviation of each corner's x and y column, and write the largest down here (px).
+  4. **Head-on readings.** Opponent on its 3 m, 0° outline. For 20 s run
+     `ros2 topic echo /cv/panel_detections | grep normal_yaw_std > headon.txt`, then
+     `awk '{n++; if ($2 > 2.0) k++} END {print k / n}' headon.txt`. It must print 0.95 or more: at least
+     95% of head-on readings must say their yaw is unknown (σ above 2 rad).
+  5. **Targets, normals on and off.** For each case, record 20 s with normals on, then 20 s off
+     (`ros2 param set /target_tracker use_measured_normal true`, then `false`):
+     `ros2 topic echo /cv/tracker/target_state --field yaw | grep -v -- --- > <case>_<on|off>.txt`, and
+     the same with `--field yaw_rate` in the spinning case. Cases: still on the 0°, 20° and 45° outlines;
+     still at 20° with every panel but the facing one covered with card; still at 20° with the facing
+     panel half covered; spinning in place at 3 m (its driver spins it at about 1 turn/s; everyone else
+     stays outside the clear floor). Set the switch back to `true` at the end.
+     - While normals are on, the tracker log shows a "measured normals: N accepted, ..." line every 5 s,
+       counting only those 5 s. In the 20° and 45° cases, N must be above 0 in every line.
+     - Still cases: the reference is the mean of `0deg_off.txt`. A row's yaw error is
+       yaw − reference − the outline's turn (in rad, 20° = 0.349, 45° = 0.785, wrapped to ±π). Take the
+       95th percentile of its absolute value over the 20 s (spreadsheet `PERCENTILE(…, 0.95)`). **Not worse**
+       means on ≤ off + 0.05 rad (3°): the bench's seed-to-seed spread is about 0.02 rad and the tape's
+       about 0.035.
+     - Spinning: count turns with a stopwatch over the 20 s. The mean `yaw_rate` must be within 10% of
+       2π × turns / 20 in both settings, and with normals on `yaw` must never jump by more than 1 rad
+       between rows, apart from the wrap at ±π.
+  6. **Off switch.** With normals on, a "measured normals" line appears every 5 s while a panel is in view.
+     Run `ros2 param set /target_tracker use_measured_normal false`: no new line may appear for 15 s. Set
+     it back to `true` and the lines must come back within 10 s. After step 7, restart with
+     `sudo systemctl restart thornbots` and check `ros2 param get /target_tracker use_measured_normal`
+     reads the decided value.
+  7. **Decide.** Keep normals on (no `launch.env` change) only if step 1 matches, the largest corner std
+     from step 3 is at most 2 px, step 4 prints 0.95 or more, and step 5 is not worse in every still case
+     and passes spinning. Otherwise turn them off: add `use_measured_normal:=false` to `AUTO_LAUNCH_ARGS`
+     in `/etc/thornbots/launch.env`, keeping any arguments already there. Corner noise of 2-3 px is the
+     known weak spot: in sim at 3 px, normals still beat off on turned still targets but make moving
+     targets' yaw p95 about 0.035 rad worse. Write every number here either way; the bench can rerun at
+     the measured size and noise (`plate_bar_spacing_m:=`, `plate_bar_length_m:=`,
+     `normal_keypoint_px_std:=`).
 - **D435 noise — camera / sim — unmeasured:** Measure depth and bearing noise, detection dropout, publish latency and
   yaw bearing damping, to replace sim's estimates.
 
