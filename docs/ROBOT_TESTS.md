@@ -170,27 +170,110 @@ UART/camera delay on the robot before selecting physical latency compensation.
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
 - **T45 — 2027 LED panel model — unmeasured, each robot:** **Copy the current model off the sentry first, and don't
   wipe the sentry: it has the only copy.** The model, its `armor_geometry.yaml` and the robot's `launch.env` must
-  change together: the new panel with the old geometry reads range a third short. `<MODEL>`, `<SHA256>` and
-  `<TRAINED_MODELS_PATH>` are pending the final model.
-  1. On archlinux, in a [trained-models](https://github.com/Thornbots/trained-models) checkout, run
-     `tools/archive_from_robot.sh`. It copies the sentry's `yolo26s_26_midseason_v4.onnx`, checks it and opens a PR.
-     Stop here until that PR holds SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`.
-  2. Back up the robot's settings: `sudo cp /etc/thornbots/launch.env /etc/thornbots/launch.env.v4`. Leave the old
-     `.onnx`, `.plan` and `.sha256` where they are.
-  3. Copy `<TRAINED_MODELS_PATH>` to `isaac_ros_assets/models/yolo26/<MODEL>.onnx` in the robot workspace.
-     `sha256sum` on the robot must print `<SHA256>`.
-  4. `sudo systemctl stop thornbots`, update the workspace, [rebuild the overlay](../isaac_ros_common/docker/README.md#building-the-robots-image)
-     and rerun [`install.sh`](../isaac-ros-startup/README.md). It keeps the existing `launch.env`, so edit
-     `/etc/thornbots/launch.env` by hand to the [startup defaults](../isaac-ros-startup/launch.env) for
-     `ENGINE_REL_PATH`, `ONNX_REL_PATH`, `NETWORK_IMAGE_SIZE` and `CONFIDENCE_THRESHOLD`.
-  5. `sudo systemctl start thornbots`. The first start builds the engine, which takes minutes. The launch log must
-     show `network: 960x960`, and `ros2 param get /roi_depth_node plate.light_bar_spacing_m` must print 0.10931.
-  6. Before firing, compare `depth_m` with a tape measure at 1, 3 and 5 m. A reading a third short means the old
-     geometry is still loaded.
-  7. Confirm inference keeps up at 60 fps, detections, team colour and numbers look right, and the 960×540, 60 fps
-     colour stream holds under load.
+  change together, or range is wrong. `<MODEL>`, `<SHA256>`, `<TRAINED_MODELS_PATH>` and `<COMMIT>` (the workspace
+  commit on `nightly`) are pending the final model; don't start until they're filled in. Run everything on the robot,
+  in `~/workspaces/isaac_ros-dev`, unless a step says otherwise. If a command fails, stop there and ask.
+  1. **Save the current model** (once, not per robot). On archlinux, in a
+     [trained-models](https://github.com/Thornbots/trained-models) checkout, run `tools/archive_from_robot.sh`. It
+     copies the sentry's `yolo26s_26_midseason_v4.onnx`, checks it and opens a PR. Go on only when that PR holds
+     SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`. Leave the old `.onnx`, `.plan` and
+     `.sha256` on every robot.
+  2. **Record what the robot runs now.** The `git status` must print nothing, and `.robot-image` must exist.
 
-  To roll back, restore `launch.env.v4` and the previous workspace and overlay together, never one alone.
+     ```sh
+     git -C src status --short
+     git -C src rev-parse HEAD | tee ~/t45-commit
+     cp .robot-image ~/t45-robot-image && cat ~/t45-robot-image
+     sudo cp /etc/thornbots/launch.env /etc/thornbots/launch.env.before-t45
+     ```
+  3. **Turn the service off.** The overlay links to the checkout, so updating it changes the geometry at once, and a
+     power cycle halfway would start a mismatched stack.
+
+     ```sh
+     sudo systemctl disable --now thornbots
+     ```
+  4. **Copy the model.** Put `<TRAINED_MODELS_PATH>` at `isaac_ros_assets/models/yolo26/<MODEL>.onnx`. This must print
+     `<SHA256>`:
+
+     ```sh
+     sha256sum isaac_ros_assets/models/yolo26/<MODEL>.onnx
+     ```
+  5. **Update and rebuild.** `rev-parse` must print `<COMMIT>`. If `--check` reports a mismatch, run
+     `src/isaac_ros_common/scripts/pull_robot_image.sh sha-<COMMIT>-arm64-jetpack` (needs internet), then go on.
+
+     ```sh
+     git -C src fetch origin
+     git -C src switch nightly
+     git -C src merge --ff-only <COMMIT>
+     git -C src submodule update --init --recursive
+     git -C src rev-parse HEAD
+     src/isaac_ros_common/scripts/build_robot_overlay.sh --check
+     src/isaac_ros_common/scripts/build_robot_overlay.sh
+     ```
+  6. **Edit the settings:** `sudo nano /etc/thornbots/launch.env`. `install.sh` keeps this file, so nothing else updates
+     it. Add any line that's missing:
+
+     | Setting | Value |
+     | --- | --- |
+     | `ENGINE_REL_PATH` | `isaac_ros_assets/models/yolo26/<MODEL>_fp16.plan` |
+     | `ONNX_REL_PATH` | `isaac_ros_assets/models/yolo26/<MODEL>.onnx` |
+     | `NETWORK_IMAGE_SIZE` | `960` |
+     | `CONFIDENCE_THRESHOLD` | `0.45` |
+     | `USE_WS_OVERLAY` | `true`; older files say `false`, which ignores the overlay you just built |
+     | `THORNBOTS_IMAGE` | blank, or it overrides `.robot-image` |
+     | `YOLO_DECODER` | `yolo26` |
+     | `NUM_KEYPOINTS` | `4` |
+     | `NUM_CLASSES` | `8` |
+     | `DUPLICATE_IOU_THRESHOLD` | `0.6` |
+     | `YOLO_LAUNCH_ARGS` | nothing that sets one of the values above |
+  7. **Install and start.** `install.sh` turns the service back on for later boots. The first start builds the engine,
+     which takes minutes.
+
+     ```sh
+     sudo src/isaac-ros-startup/install.sh
+     sudo systemctl start thornbots
+     journalctl -u thornbots -f
+     ```
+  8. **Check what loaded.** Input size proves nothing: the old model is 960×960 too. In the log, `engine plan:` must
+     name `<MODEL>_fp16.plan` (with `.building` on the first start), and the `vision:` line must show the same file,
+     `confidence=0.45` and `spacing=0.10931 length=0.08359`. Once the log says `engine plan loaded`, ask the running
+     nodes. This must print 0.45, 0.10931 and 0.08359:
+
+     ```sh
+     docker exec -u admin thornbots-runtime bash -c '
+       source /opt/ros/jazzy/setup.bash
+       cd /workspaces/isaac_ros-dev && source install/local_setup.bash
+       export FASTRTPS_DEFAULT_PROFILES_FILE=$PWD/src/thornbots_pkg/config/fastdds_local.xml
+       get() { ros2 param get --no-daemon --spin-time 10 "$@"; }
+       get /yolo26_decoder confidence_threshold
+       get /roi_depth_node plate.light_bar_spacing_m
+       get /roi_depth_node plate.light_bar_length_m'
+     ```
+  9. **Check range before firing.** Face a lit LED panel head-on, at about 2 m and then 4 m from the colour camera by
+     tape measure. Read `depth_m` with the same command, replacing the `get` lines with
+     `ros2 topic echo /cv/panel_detections`. It should be within about 5%; write down both readings.
+
+     | Reading | Cause |
+     | --- | --- |
+     | About a third short: 1.4 m at 2 m, 2.7 m at 4 m | New model with the old geometry: the overlay is old or unused |
+     | About 20% short at 2 m on an **old** panel | Old model with the new geometry: `launch.env` is old |
+  10. **Check detection.** Numbers and team colours are right, and inference keeps up with the 960×540, 60 fps colour
+      stream under load.
+
+  **To roll back**, undo all of it, never one part alone. This keeps the new model file, which does no harm:
+
+  ```sh
+  sudo systemctl disable --now thornbots
+  git -C src checkout --detach "$(cat ~/t45-commit)"
+  git -C src submodule update --init --recursive
+  cp ~/t45-robot-image .robot-image
+  src/isaac_ros_common/scripts/build_robot_overlay.sh
+  sudo cp /etc/thornbots/launch.env.before-t45 /etc/thornbots/launch.env
+  sudo src/isaac-ros-startup/install.sh
+  sudo systemctl start thornbots
+  ```
+
+  The log's `engine plan:` line must name the old model again.
 - **SENTRY-drift — robot run — open:** Angle compensation ([thornbots_pkg #18](https://github.com/Thornbots/thornbots_pkg/pull/18))
   and the RF2O scan-size guard ([rf2o #10](https://github.com/Thornbots/rf2o_laser_odometry/pull/10)) are merged; measure
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.
