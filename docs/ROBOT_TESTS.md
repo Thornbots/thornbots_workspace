@@ -233,7 +233,7 @@ UART/camera delay on the robot before selecting physical latency compensation.
      ```
   4. **Copy the model.** From [trained-models](https://github.com/Thornbots/trained-models/pull/4) (cloned with Git LFS),
      copy `pose/yolo26s_26_midseason/v5/weights/best.onnx` to the robot as the file below. This must print
-     `502b51dc961a4f631ab44f0a375057735524a60168d08a7307eb307303da4d2e`:
+     `2df2fa88e74de6b0731f7e265bde242a66d7baba5547e3ef3b4586e7f592031b`:
 
      ```sh
      sha256sum isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5.onnx
