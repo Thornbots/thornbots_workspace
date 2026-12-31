@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Host-side nightly image build/test/push; see docs/CI.md#nightly-tests.
-# NIGHTLY_PUBLISH_PUSH=0 exercises the build and tests without registry writes.
+# Host-side nightly image build/test/push: docs/CI.md#nightly-tests.
 set -euo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -8,7 +7,6 @@ cd "$SRC"
 # shellcheck source=.github/scripts/base_absent.sh
 . "$SRC/.github/scripts/base_absent.sh"
 ACM="$SRC/isaac_ros_common/scripts/agent_container.sh"
-# A unique task lets cleanup reuse ACM's locked, idle-only Colima shutdown.
 task_dir="$(mktemp -d /tmp/nightly-publish.XXXXXXXX)"
 task="publish-$(basename "$task_dir" | tr '[:upper:].' '[:lower:]-')"
 rmdir "$task_dir"
@@ -26,29 +24,25 @@ trap 'exit 129' HUP
 colima status >/dev/null 2>&1 || colima start
 export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
 
-# setup_workspace.sh writes above the workspace; isolate that shared CLI path.
+# setup_workspace.sh writes above the workspace, so build in an isolated clone.
 git clone --quiet --shared --no-checkout "$SRC" "$build_root/ws/src"
 git -C "$build_root/ws/src" checkout --quiet --detach "$(git rev-parse HEAD)"
 SRC="$build_root/ws/src"
 cd "$SRC"
-# Match all image gitlinks checked by pull_robot_image.sh, including children.
+# Must match the image gitlinks pull_robot_image.sh checks, children included.
 while read -r _ package; do
     case "$package" in sim|firmware|firmware/*) continue ;; esac
     git submodule update --init --recursive --checkout -- "$package"
 done < <(git config --file .gitmodules --get-regexp '^submodule\..*\.path$')
 
-# Only unused cache is eligible; retain 12 GB for rebuilds.
 docker builder prune -f --reserved-space 12GB
-# Build on the registry's base layers, as publish-robot-image.yml does: robots
-# then pull only the layers above them. Bases ghcr lacks are built and pushed.
 missing_bases=""
 for base in $(DRY_RUN=1 bash isaac_ros_common/scripts/build_robot_image.sh | tail -n +2); do
     name="${base##*/}"
     cache="ghcr.io/thornbots/isaac-ros:base-${name%:latest}"
     if docker pull -q "$cache"; then
-        # Docker's containerd pull can reuse snapshots without fetching blobs.
-        # Fetch the pinned manifest's content before giving it an nvcr alias:
-        # BuildKit must not try nvcr when exporting a missing compressed blob.
+        # containerd can reuse snapshots without blobs; fetch them before the nvcr alias,
+        # or BuildKit's export tries nvcr for a missing blob.
         digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$cache")"
         colima ssh -- sudo ctr -n moby content fetch --platform linux/arm64 "$digest"
         docker tag "$cache" "$base"
@@ -73,8 +67,7 @@ ISAAC_ROS_CONTAINER="isaac-agent-$task" bash isaac_ros_common/scripts/dexec.sh -
     colcon test --return-code-on-test-failure --event-handlers console_direct+
     colcon test-result --verbose'
 echo 'In-image colcon test: PASS'
-# A second checkout avoids sharing the test container's source/artifact mounts.
-# Keeping that container alive lets the helper reuse Colima without VM restarts.
+# A copy: the test container stays up (so Colima does) and already mounts $SRC.
 overlay_ws="$build_root/overlay"
 mkdir -p "$overlay_ws"
 cp -R "$SRC" "$overlay_ws/src"
@@ -106,8 +99,7 @@ push_tag "$registry_tag"
 branch_tag=ghcr.io/thornbots/isaac-ros:nightly-arm64-jetpack
 docker tag "$registry_tag" "$branch_tag"
 push_tag "$branch_tag"
-# Both pushes succeeded: cleanup below is best effort and never fails publication.
-# docker refuses to remove a tag a container uses; that tag is kept.
+# Best effort from here: never fail a finished publication.
 while read -r tag; do
     case "$tag" in
         ghcr.io/thornbots/isaac-ros:sha-*-arm64-jetpack)
@@ -116,5 +108,4 @@ while read -r tag; do
     esac
 done < <(docker image ls --format '{{.Repository}}:{{.Tag}}')
 docker builder prune -f --reserved-space 12GB || echo 'Build cache prune failed'
-# Bases replaced by the registry's copies are left untagged.
 docker image prune -f || echo 'Dangling image prune failed'

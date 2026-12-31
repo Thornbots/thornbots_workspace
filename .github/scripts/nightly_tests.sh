@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Nightly Mac mini tests and image publication: docs/CI.md#nightly-tests.
-# run: update the dedicated checkout, test, publish on PASS, dispatch GitHub CI.
-# install: write and load the 02:17 launchd LaunchAgent.
-# Env: NIGHTLY_CI_ROOT (~/ros2_ws/nightly-ci), NIGHTLY_REF (nightly), NIGHTLY_URL,
-# NIGHTLY_DISPATCH_REF (nightly; empty skips), NIGHTLY_PUBLISH (1; 0 skips).
-# Exit status includes local tests and publication. Needs macOS bash 3.2.
+# Nightly Mac mini tests and image publication: docs/CI.md#nightly-tests. Needs macOS bash 3.2.
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -20,12 +15,10 @@ TASK=nightly-ci
 LABEL=com.thornbots.nightly-ci
 SRC="$ROOT/src"
 PORTABLE="thornbots_pkg sim sentry_localization rf2o_laser_odometry ros2_dji_serial_bridge Realsense_ROI_Depth_Rectifier sllidar_ros2 nav_pkg"
-# Repos with a `CI` workflow; MCBV3 also has firmware.yml.
 CI_REPOS="thornbots_workspace $PORTABLE realsense-yolov8-nitros-bridge isaac_ros_common isaac-ros-startup MCBV3"
 
 log() { echo "[$(date '+%F %T')] $*"; }
 
-# True if some container on the (already running) Colima VM runs a sim stack.
 other_stack() {
     local c
     colima status >/dev/null 2>&1 || return 1
@@ -44,8 +37,7 @@ update_checkout() {
     fi
     cd "$SRC" || return 1
     git remote set-url origin "$URL"
-    # Recursing would fail on a submodule whose tracked branch was deleted
-    # upstream; `submodule update` below fetches the pinned SHAs itself.
+    # No submodule recursion: a deleted upstream branch fails it; `submodule update` fetches pins.
     git fetch -q --no-recurse-submodules origin "$REF" || return 1
     git checkout -q --force --detach FETCH_HEAD || return 1
     git submodule foreach --recursive --quiet 'git reset -q --hard; git clean -ffdxq' >/dev/null 2>&1
@@ -62,13 +54,11 @@ shas() { # "name sha" lines: the workspace, then each initialized submodule
     git -C "$SRC" submodule status | sed 's/^[-+U ]//' | awk '{print $2, substr($1, 1, 9)}'
 }
 
-# Newest dispatched run of a workflow on DISPATCH_REF.
 latest_run() { # repo workflow
     "$GH" run list -R "Thornbots/$1" -w "$2" --branch "$DISPATCH_REF" -e workflow_dispatch \
         -L 1 --json url -q '.[0].url' 2>/dev/null
 }
 
-# Dispatch GitHub CI on nightly; record URLs; never fails the run.
 dispatch_ci() { # outfile
     local out="$1" repo wf url before try
     [ -x "$GH" ] || { echo "ci dispatch skipped: no gh" >>"$out"; return; }
@@ -93,7 +83,6 @@ dispatch_ci() { # outfile
     done
 }
 
-# The inner runner writes exactly these stages, including dependency SKIPs.
 validate_status() {
     awk -F '\t' '
         BEGIN { split("setup firmware build test e2e_mcb_parked e2e_mcb_drive", stages, " ") }
@@ -125,8 +114,7 @@ LOCK="$ROOT/.lockfile"
 cmd_run() {
     local rc=0
     mkdir -p "$ROOT/results"
-    # A kernel lock on fd 9: taken atomically and dropped when this shell exits.
-    # Never delete the file, or two runs could lock different inodes.
+    # Kernel lock on fd 9. Never delete the file, or two runs could lock different inodes.
     exec 9>>"$LOCK" || exit 1
     lockf -s -t 0 9 || rc=$?
     case "$rc" in
@@ -197,7 +185,6 @@ run_locked() {
     if [ -f "$out/publish.log" ]; then
         grep -F 'Publish auth failed:' "$out/publish.log" >>"$out/summary.txt" || true
     fi
-    # Sorted to oldest-first; drop all but the newest $KEEP.
     # shellcheck disable=SC2012 # Result directories use generated date names.
     ls -1d "$ROOT"/results/2* 2>/dev/null | sort | awk -v k="$KEEP" '{a[NR]=$0} END{for(i=1;i<=NR-k;i++) print a[i]}' \
         | while read -r d; do rm -rf "$d"; done
@@ -207,7 +194,7 @@ run_locked() {
     [ "$verdict" = PASS ]
 }
 
-# True if the URL may hold a token or password. An ssh user name is not one.
+# An ssh user name is not a secret.
 url_has_secret() {
     case "$1" in
         ssh://*:*@* | git+ssh://*:*@* | ssh+git://*:*@*) return 0 ;;
@@ -260,6 +247,5 @@ EOF
     launchctl bootstrap "gui/$(id -u)" "$plist" && echo "loaded $plist"
 }
 
-# The whole file is parsed before this line runs, and nothing after it is
-# read, so the checkout step may rewrite this script mid-run.
+# Parsed whole before it runs, so the checkout step may rewrite this script mid-run.
 case "${1:-run}" in run) cmd_run ;; install) cmd_install ;; *) echo "usage: $0 run|install" >&2; exit 2 ;; esac; exit $?

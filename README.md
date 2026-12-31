@@ -10,8 +10,8 @@ included).
 
 `nightly` integrates changes across the workspace and all thirteen package repos.
 On this branch, `.gitmodules` tracks each package's `nightly` branch while
-keeping exact commit pins. [CHANGELOG.md](CHANGELOG.md) records unreleased
-changes to carry into `main`; update it when adding work to nightly.
+keeping exact commit pins. Each release PR lists what
+changed and what to do on the robots.
 
 ## Working with submodules
 

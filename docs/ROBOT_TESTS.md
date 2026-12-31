@@ -22,6 +22,13 @@ and the linked package procedures before running hardware.
   the workspace clone. The next boot should clone again, then pull the image and build the overlay. After copying
   the model and running `sudo systemctl start robot-firstboot`, `thornbots` should start; `sudo passwd -S "$USER"`
   must show `P` ([common #29](https://github.com/Thornbots/isaac_ros_common/pull/29), [common #30](https://github.com/Thornbots/isaac_ros_common/pull/30), [common #31](https://github.com/Thornbots/isaac_ros_common/pull/31)).
+- **OLD-sticks — every robot — pending:** Rebuild installer sticks made before this change. On each robot already
+  installed, `sudo passwd -S "$USER"` must show `P`, not `NP`; set a password if it doesn't.
+- **NAV2-image — every robot — pending:** Publish and pull an image with `nav_pkg`'s Nav2 dependencies before rebuilding
+  a robot's overlay, even with Nav2 off.
+- **DDS-range — every robot — pending:** With remote DDS off, discovery now stays inside one `ROS_DOMAIN_ID` (peer range
+  120). Rebuild and restart the stack; shells need the new image. Then every node must still show up in
+  `ros2 node list` ([#359](https://github.com/Thornbots/thornbots_workspace/pull/359)).
 - **COMMON-mounts — isaac_ros_common — pending:** After the
   [host mount change](../isaac_ros_common/docker/README.md#host-mounts-on-a-robot), stop `thornbots` and start a new
   `isaac-ros activate` container. `docker inspect -f '{{range .Mounts}}{{println .Source}}{{end}}' isaac_ros_jazzy_container`
@@ -39,12 +46,11 @@ and the linked package procedures before running hardware.
   covered/uncovered five times. Compare against run 301 (60 assign/clear cycles in 50 s, CVTarget `z`
   dips to 0.15 m, 110/193 ms capture-to-update p50/p95): expect no clears while the plate is visible,
   no idle-height dips, and a clear about 550 ms after covering. Repeat with `confidence_decay_tau_s:=0.30`
-  to see whether the 0.60 s default is needed. [Propagated confidence](../thornbots_pkg/README.md#propagated-yolo-confidence).
+  to see whether the 0.60 s default is needed. [Constraints](../thornbots_pkg/README.md#constraints).
 - **B-hardware — thornbots_pkg / bridge / MCBV3 — pending:** Validate separate raw aim/navigation frames and RELOCALIZE
   [mailbox loss](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb-receive) under CV traffic. [Aim and navigation frames](../ros2_dji_serial_bridge/README.md#aim-and-navigation-frames).
 - **B-timing — bridge / thornbots_pkg — unmeasured:** Measure residual UART/camera delays, verify YOLO stamp propagation
-  and set `pose_latency_s:=` and `camera_latency_s:=` on `auto.launch.py`. [Stamp contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb--jetson),
-  [tracker timing](../thornbots_pkg/README.md#target_tracker).
+  and set `pose_latency_s:=` and `camera_latency_s:=` on `auto.launch.py`. [Stamp contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb--jetson).
 - **B-settling — thornbots_pkg — sim measured, hardware pending:** Use spin alignment gating after chase/lead/filter
   ablations; measure real gimbal and indexing delays before hardware acceptance. The planner (spin gating,
   chase/lead) is firmware `aim::AimPlanner`: [MCBV3 aiming planner](../firmware/MCBV3/README.md#mcbv3-aiming-planner),
@@ -63,18 +69,16 @@ and the linked package procedures before running hardware.
   TARGET_STATE clear should follow track loss within about one 5 ms decision tick of the confidence crossing,
   and no clear should come while detections keep arriving. A 5 Hz refresh tick that falls at an estimate's
   own stamp now forwards the previous model, then the estimate is judged; check refreshes still reach the MCB
-  about every 200 ms while tracking. [target_manager](../thornbots_pkg/README.md#target_manager).
+  about every 200 ms while tracking.
 
 - **B-target-state-rate — thornbots_pkg / bridge / MCBV3 — pending:** With `drift_tolerance_m` 0.02, track a
   moving plate while the sentry drives. TARGET_STATE should reach the MCB at about the detector rate (~60 Hz,
   about half the 115200 baud link) with no mailbox loss or POSE/RELOCALIZE delay, and the head should follow
   the plate without stepping. [Resend tolerance](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target-assignment-update-and-clear),
-  [sim measurements](investigations/drive-gimbal-tracking-2026-11-28.html).
+  [sim measurements](https://github.com/Thornbots/thornbots_workspace/blob/bdc3303713d41669591bfcd9a3642f913d155442/docs/investigations/drive-gimbal-tracking-2026-11-28.html).
 
 Software tests cover capture stamps from the selector to the UART. For B-timing, measure residual
-UART/camera delay on the robot before selecting physical latency compensation. The
-[CV input safety review](investigations/cv-input-safety-2026-11-27.html) covers assignment withdrawal
-and the limits of the host checks.
+UART/camera delay on the robot before selecting physical latency compensation.
 
 ## Parked localization
 
@@ -121,10 +125,10 @@ and the limits of the host checks.
   `map_pose_publisher` sends no-motion update requests when the backend pose is older than 0.5 s. Next: the robot run confirms
   this parked with the head idle and turning for idle looks, and a hand shove; follow the
   [parked acceptance procedure](../sentry_localization/README.md#robot-parked-acceptance). `mcb_parked` keeps its 0.15 m p95 gate.
-  [reference scans](../rf2o_laser_odometry/README.md), [parked gate](../sim/README.md#more-on-the-tests).
+  [reference scans](../rf2o_laser_odometry/README.md), [parked gate](../sim/README.md#floors-and-limits).
 - **T41 — thornbots_pkg / firmware — unmeasured:** Confirm absolute RELOCALIZE on the robot: after boot
   and after driving, the MCB's navigation position should match the AMCL field pose within the sim result
-  (0.087 m RMS), with no rejected-jump lockout. [Gates and measurements](investigations/absolute-relocalize-2026-11-11.html).
+  (0.087 m RMS), with no rejected-jump lockout. [Relay gates](../thornbots_pkg/README.md#mcb_relay).
 
 ## Lidar and camera
 
@@ -164,7 +168,6 @@ and the limits of the host checks.
   ([thornbots_pkg #135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
-- **T44 — 832 px v3 model — superseded:** Replaced by T45.
 - **T45 — 960 px v4 model — unmeasured:** Copy the square export
   `scratch/armor-gen/runs/26-mid-season-model-v4/weights/best_960x960.onnx` from the Mac mini
   to `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v4.onnx` in the robot workspace;
@@ -199,7 +202,9 @@ and the limits of the host checks.
   the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
   Also dump one frame's 960x960 encoder tensor from Isaac's DnnImageEncoder and compare it with
   sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
-  unverified on the Mac ([image bench](investigations/cv-image-bench-2026-11-28.md)).
+  unverified on the Mac.
+- **D435 noise — camera / sim — unmeasured:** Measure depth and bearing noise, detection dropout, publish latency and
+  yaw bearing damping, to replace sim's estimates.
 
 ## Robot acceptance
 
@@ -237,9 +242,6 @@ and the limits of the host checks.
 - **ROUTE-no-referee — nav_pkg — pending:** Boot with no referee: `/dji_serial_bridge/nav_goal` must stay silent
   for 60 s (proposed). Connect it: goals start on the correct team's side. Unplug it again: the team must not change
   ([nav_pkg #12](https://github.com/Thornbots/nav_pkg/pull/12)).
-- **MMM-incomplete-save — thornbots_pkg — pending:** Reach Ready, leave and return, nudge the robot about 4 cm and
-  save within 5 s. After the save it should drive and beep Ready again
-  ([thornbots_pkg #113](https://github.com/Thornbots/thornbots_pkg/pull/113)).
 - **IDLE-boot — thornbots_pkg — pending:** Restart the Jetson stack away from the boot spot; the head must not turn
   back toward it or pitch at the floor ([thornbots_pkg #108](https://github.com/Thornbots/thornbots_pkg/pull/108)).
 - **Muzzle speed — MCBV3 — pending:** Nightly sentry firmware shoots at 23 m/s, starting at 5310 RPM
@@ -278,10 +280,8 @@ and the limits of the host checks.
   clock-validation artifacts. [Run artifacts](../isaac-ros-startup/README.md#use),
   [map persistence](../sentry_localization/README.md#launchlocalizationlaunchpy).
 - **MCB-I2C — MCBV3 sentry — unverified on hardware:** Flash the sentry with the I2C startup-stall fix
-  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152)), the I2C2 IRQ-starvation / stuck-bus recovery fix
-  ([MCBV3 #158](https://github.com/Thornbots/MCBV3/pull/158),
-  [investigation](investigations/mcb-i2c-irq-starvation-2026-12-06.html)), and the mapping odometry-fault latch
-  ([MCBV3 #116](https://github.com/Thornbots/MCBV3/pull/116)). Cold-boot repeatedly and confirm POSE `odom_status`
+  ([MCBV3 #152](https://github.com/Thornbots/MCBV3/pull/152)) and the I2C2 IRQ-starvation / stuck-bus recovery fix
+  ([MCBV3 #158](https://github.com/Thornbots/MCBV3/pull/158)). Cold-boot repeatedly and confirm POSE `odom_status`
   reaches 0 (pods) within 1 s every time. Run separate SDA-low and SCL-low fault-and-release tests while streaming
   continuous UART traffic; verify an `USART1` ISR-entry `ORE` counter or SWD trace (since the ISR clears `SR.ORE`)
   records zero overruns and reconcile sent `PING` frames with their echoes across each fault window (since entire
@@ -290,9 +290,7 @@ and the limits of the host checks.
   flashing. On each cold boot `odom_status` must stay 0 for 60 s and POSE x/y must follow when the robot is pushed.
   If it stays 2, make the robot safe, halt twice over SWD about 1 s apart and compare `drivers.i2c.odom.lastSuccessMs`;
   if it does not advance, scope SDA/SCL.
-  Then, in an MMM session, stop the pod reads and confirm the MCB enters OdomFault (drive and saves stop, steady red
-  LEDs, no beep: the alarm is off by default) and that fresh reads do not clear the latch. Sim and hosted tests do
-  not model real bus hangs or I2C2 interrupt timing.
+  Sim and hosted tests do not model real bus hangs or I2C2 interrupt timing.
   [Odometry](../firmware/MCBV3/README.md#aim-and-navigation-odometry).
 - **CAM-hub — startup / hero — hero confirmed, others unmeasured:** The camera hub power-cycle
   ([startup #19](https://github.com/Thornbots/isaac-ros-startup/pull/19)) is off unless `CAMERA_POWER_HUBS` is set in
@@ -369,16 +367,11 @@ and the limits of the host checks.
   [Range rationale](../sentry_localization/README.md#configslamyaml).
 - **T23 (continued):** Observe a real referee-triggered hit turn and verify head-idle rf2o steps near the measured
   0.7 mm still-head baseline. Measure detection range and time-to-first-detection; do not enable stage 4 from sim
-  alone. Depends on software stages 2–4. [Design](lidar-guided-aiming-2026-10-25.html#design).
-- **MMM-field — bringup / localization / startup:** Run through `operator_workflow`, which relaunches with
-  `localization_mode:=mapping`. On a normal amcl boot, check that a controller-started MMM is refused and the MCB
-  ends in Done ([consequence](../thornbots_pkg/README.md#mcb-mapping-machine); intended, kept behavior).
-  Validate physical map contract, controller hold/interlocks,
-  away-and-back AMCL convergence, live wall/scan agreement, real referee match boot/reboot, release image identity,
+  alone. Depends on software stages 2–4. [Lidar tracker](../thornbots_pkg/README.md#lidar_tracker).
+- **FIELD-map — bringup / localization / startup:** Run the
+  [operator workflow](../thornbots_pkg/README.md#field-day-and-room-workflow). Validate away-and-back AMCL convergence, live wall/scan agreement, real referee match boot/reboot, release image identity,
   persistence/reload and physical field coverage. Exercise both team starts after survey; verify raw-x displacement
-  loss/slip on measured distances. Verify MCB shared-power timing, storage durability, systemd activation and actual
-  Jetson power-off. Depends on T38/T40/T27.
-  [Operator contract](../thornbots_pkg/README.md#field-day-and-room-workflow).
+  loss/slip on measured distances. Depends on T38/T40/T27.
 - **T38 (continued):** Isolate source/pipeline loss from subscriber loss at 60 fps; verify calibrated depth, camera-to-
   odom TF at capture stamps and lit-panel depth. Measure real PING RTT and capture-to-CV latency; inspect interrupted
   MCAP integrity/replay after power loss. Rebuild per-Orin TensorRT assets before performance acceptance.
@@ -398,6 +391,10 @@ and the limits of the host checks.
   encoder signs, ratios and zeros, usable strokes and homing sensors. Measure scheduler timing
   under load and verify the response to stale commands, lost feedback and faults on gravity-loaded axes.
   [Owner](../firmware/MCBV3/AGENTS.md) · [Arm control design](investigations/engineer-arm-ik-2026-12-05.md).
+- **Armor stagger — sentry build — pending:** Bring the plates within the 100 mm stagger limit, then restore
+  `UrdfConstants.ArmorRules` from its temporary 0.104 m.
 - **SIM-plant-calibration — sim / firmware:** Measure tire/braking/suspension and board gimbal/indexer response before
   treating simulated gains, feed geometry or timing as physical calibration. Subsequent model implementation and Mini
-  regressions remain [SIM-plant-model](ROADMAP.md#r-real-robot-against-sim); keep current limits while unmeasured. [Plant limits](../sim/README.md#mcb-emulator).
+  regressions remain [SIM-plant-model](ROADMAP.md#r-real-robot-against-sim); keep current limits while unmeasured.
+  Also measure where the ball leaves: firmware assumes the bore front, 0.173 m ahead of the pitch axis, and sim's E2E
+  scoring uses the axis. Don't change either before measuring. [Plant limits](../sim/README.md#mcb-emulator).

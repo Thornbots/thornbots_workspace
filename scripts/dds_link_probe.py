@@ -5,7 +5,7 @@
 `run`, started on both machines, exchanges numbered messages both ways and
 prints one JSON result. Each message repeats its sequence, stamp and CRC in
 `format`, so the receiver can prove the header and body arrived unchanged.
-Usage: .claude/skills/isaac-ros-docker/reference.md, "Cross-machine ROS 2".
+Usage: .claude/skills/isaac-ros-docker/SKILL.md, "Cross-machine ROS 2 over Tailscale".
 """
 import argparse
 import array
@@ -19,9 +19,8 @@ import zlib
 
 MULTICAST = '239.255.0.1'
 LATCHED = 5
-# topic: (bytes, Hz, reliable). 60 kB is one IP-fragmented datagram; 300 kB
-# exceeds a UDP datagram, so Fast DDS fragments it itself. Both are opt-in:
-# their reliable repairs have flooded a lossy link (reference.md).
+# topic: (bytes, Hz, reliable). 60 kB and 300 kB are opt-in: their reliable repairs
+# have flooded a lossy link.
 STREAMS = {
     'small_best_effort': (32, 20.0, False),
     'small_reliable': (32, 20.0, True),

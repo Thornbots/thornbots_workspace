@@ -160,9 +160,8 @@ rulebook construction convention; ROS frames still follow
 ## Our Sentry's drivetrain (not from the rulebook, our hardware choice)
 
 Holonomic translation and chassis spin require per-panel tracking and
-world-frame aim. Firmware route rates and their provenance belong in
-[sim firmware behaviour](../sim/README.md#firmware-behaviour-and-historical-results-mcb_parked);
-ROS frame/odometry choices belong in
+world-frame aim. Firmware behaviour belongs in the
+[MCBV3 README](../firmware/MCBV3/README.md); ROS frame/odometry choices belong in
 [pose_translator](../thornbots_pkg/README.md#pose_translator).
 
 ## RoboMaster 2027 RMUL base rules
