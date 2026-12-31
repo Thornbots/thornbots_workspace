@@ -207,8 +207,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   ([thornbots_pkg #135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
-- **T45 — 2027 LED panel model — unmeasured, each robot:** **Copy the current model off the sentry first, and don't
-  wipe the sentry: it has the only copy.** The model, its `armor_geometry.yaml` and the robot's `launch.env` must
+- **T45 — 2027 LED panel model — unmeasured, each robot:** **Only for robots that will face 2027 LED panels.** The
+  model and geometry don't fit sticker panels: if those are what the robot is up against, stop here and keep the old
+  model and geometry. **Copy the current model off the sentry first, and don't wipe the sentry: it has the only
+  copy.** The model, its `armor_geometry.yaml` and the robot's `launch.env` must
   change together, or range is wrong. `<COMMIT>` is the `nightly` workspace commit that merged
   [#364](https://github.com/Thornbots/thornbots_workspace/pull/364); don't start before it's merged. Run everything on
   the robot, in `~/workspaces/isaac_ros-dev`, unless a step says otherwise. If a command fails, stop there and ask.
@@ -276,7 +278,7 @@ UART/camera delay on the robot before selecting physical latency compensation.
      ```
   8. **Check what loaded.** Input size proves nothing: the old model is 960×960 too. In the log, `engine plan:` must
      name `yolo26s_26_midseason_v5_fp16.plan` (with `.building` on the first start), and the `vision:` line must show
-     the same file, `confidence=0.35` and `spacing=0.10931 length=0.08359`. Once the log says `engine plan loaded`,
+     the same file, `confidence=0.35` and `spacing=0.10931 length=0.08359`. Once the log says `Loaded node '/roi_depth_node'`,
      ask the running nodes. This must print 0.35, 0.10931 and 0.08359:
 
      ```sh
@@ -299,6 +301,9 @@ UART/camera delay on the robot before selecting physical latency compensation.
      | About 20% short at 2 m on an **old** panel | Old model with the new geometry: `launch.env` is old |
   10. **Check detection.** Numbers and team colours are right, and inference keeps up with the 960×540, 60 fps colour
       stream under load.
+  11. **Look for false detections before the first aiming test.** With firing disabled and no panels in view, let the
+      camera look around the room for a minute while `/cv/panel_detections` is echoing. Write down what it was
+      looking at for every detection. Signs with letters are known to fool this model.
 
   **To roll back**, undo all of it, never one part alone. This keeps the new model file, which does no harm:
 
