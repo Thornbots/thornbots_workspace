@@ -86,7 +86,7 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
 - **Sim gaps — sim — paused:** only `estimation.launch.py` calls `leave_sigint_to_launch`, so an early Ctrl-C can hang
   the other suites. Tracking's two default `stationary45` cells have no accuracy limits. Drift thresholds and the 1.0 s
   dwell are only validated at 4.0 m/s. A full board `mcb_parked` sweep has no calibrated floors.
-- **CV bench — sim — paused:** decide whether images mode should use the robot's 0.25 confidence threshold instead of
+- **CV bench — sim — paused:** decide whether images mode should use the robot's 0.35 confidence threshold instead of
   0.1, then check false spin and 45° outliers with real-model inputs.
 - **Moving aim — tracker / firmware — paused:** find the cause of the lag at spin-up, and of the acquisition transient
   from chassis roll missing in POSE and TF.

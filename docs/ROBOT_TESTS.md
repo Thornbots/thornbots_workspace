@@ -209,9 +209,9 @@ UART/camera delay on the robot before selecting physical latency compensation.
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
 - **T45 — 2027 LED panel model — unmeasured, each robot:** **Copy the current model off the sentry first, and don't
   wipe the sentry: it has the only copy.** The model, its `armor_geometry.yaml` and the robot's `launch.env` must
-  change together, or range is wrong. `<MODEL>`, `<SHA256>`, `<TRAINED_MODELS_PATH>` and `<COMMIT>` (the workspace
-  commit on `nightly`) are pending the final model; don't start until they're filled in. Run everything on the robot,
-  in `~/workspaces/isaac_ros-dev`, unless a step says otherwise. If a command fails, stop there and ask.
+  change together, or range is wrong. `<COMMIT>` is the `nightly` workspace commit that merged
+  [#364](https://github.com/Thornbots/thornbots_workspace/pull/364); don't start before it's merged. Run everything on
+  the robot, in `~/workspaces/isaac_ros-dev`, unless a step says otherwise. If a command fails, stop there and ask.
   1. **Save the current model** (once, not per robot). On archlinux, in a
      [trained-models](https://github.com/Thornbots/trained-models) checkout, run `tools/archive_from_robot.sh`. It
      copies the sentry's `yolo26s_26_midseason_v4.onnx`, checks it and opens a PR. Go on only when that PR holds
@@ -231,11 +231,12 @@ UART/camera delay on the robot before selecting physical latency compensation.
      ```sh
      sudo systemctl disable --now thornbots
      ```
-  4. **Copy the model.** Put `<TRAINED_MODELS_PATH>` at `isaac_ros_assets/models/yolo26/<MODEL>.onnx`. This must print
-     `<SHA256>`:
+  4. **Copy the model.** From [trained-models](https://github.com/Thornbots/trained-models/pull/4) (cloned with Git LFS),
+     copy `pose/yolo26s_26_midseason/v5/weights/best.onnx` to the robot as the file below. This must print
+     `502b51dc961a4f631ab44f0a375057735524a60168d08a7307eb307303da4d2e`:
 
      ```sh
-     sha256sum isaac_ros_assets/models/yolo26/<MODEL>.onnx
+     sha256sum isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5.onnx
      ```
   5. **Update and rebuild.** `rev-parse` must print `<COMMIT>`. If `--check` reports a mismatch, run
      `src/isaac_ros_common/scripts/pull_robot_image.sh sha-<COMMIT>-arm64-jetpack` (needs internet), then go on.
@@ -254,10 +255,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
      | Setting | Value |
      | --- | --- |
-     | `ENGINE_REL_PATH` | `isaac_ros_assets/models/yolo26/<MODEL>_fp16.plan` |
-     | `ONNX_REL_PATH` | `isaac_ros_assets/models/yolo26/<MODEL>.onnx` |
+     | `ENGINE_REL_PATH` | `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5_fp16.plan` |
+     | `ONNX_REL_PATH` | `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5.onnx` |
      | `NETWORK_IMAGE_SIZE` | `960` |
-     | `CONFIDENCE_THRESHOLD` | `0.45` |
+     | `CONFIDENCE_THRESHOLD` | `0.35` |
      | `USE_WS_OVERLAY` | `true`; older files say `false`, which ignores the overlay you just built |
      | `THORNBOTS_IMAGE` | blank, or it overrides `.robot-image` |
      | `YOLO_DECODER` | `yolo26` |
@@ -274,9 +275,9 @@ UART/camera delay on the robot before selecting physical latency compensation.
      journalctl -u thornbots -f
      ```
   8. **Check what loaded.** Input size proves nothing: the old model is 960×960 too. In the log, `engine plan:` must
-     name `<MODEL>_fp16.plan` (with `.building` on the first start), and the `vision:` line must show the same file,
-     `confidence=0.45` and `spacing=0.10931 length=0.08359`. Once the log says `engine plan loaded`, ask the running
-     nodes. This must print 0.45, 0.10931 and 0.08359:
+     name `yolo26s_26_midseason_v5_fp16.plan` (with `.building` on the first start), and the `vision:` line must show
+     the same file, `confidence=0.35` and `spacing=0.10931 length=0.08359`. Once the log says `engine plan loaded`,
+     ask the running nodes. This must print 0.35, 0.10931 and 0.08359:
 
      ```sh
      docker exec -u admin thornbots-runtime bash -c '
