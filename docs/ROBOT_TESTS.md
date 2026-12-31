@@ -26,6 +26,7 @@ and the linked package procedures before running hardware.
   installed, `sudo passwd -S "$USER"` must show `P`, not `NP`; set a password if it doesn't.
 - **NAV2-image — every robot — pending:** Publish and pull an image with `nav_pkg`'s Nav2 dependencies before rebuilding
   a robot's overlay, even with Nav2 off.
+- **NAV2-holds — sentry — pending:** [Drawn-map steps](#nav2-holds).
 - **DDS-range — every robot — pending:** With remote DDS off, discovery now stays inside one `ROS_DOMAIN_ID` (peer range
   120). Rebuild and restart the stack; shells need the new image. Then every node must still show up in
   `ros2 node list` ([#359](https://github.com/Thornbots/thornbots_workspace/pull/359)).
@@ -39,6 +40,44 @@ and the linked package procedures before running hardware.
   Remaining: restart a fully equipped robot on the overlay and confirm a working `thornbots` stack; the dev board
   lacks camera/lidar/model assets and the equipped robots were unreachable. Existing images also need a manual
   pull after upstream CLI/base configuration changes; their offline contract covers Thornbots Docker inputs/manifests.
+
+## NAV2 holds
+
+`hold_test.sh` runs `waypoint_nav` without a Nav2 planner on a map drawn around the robot, so it holds on open floor
+with no real walls. Its goal stays within 1.8 m on the drawn map; a [hold in a match](../nav_pkg/README.md#nav2-planner)
+can be 3 m away. **The robot drives there by itself and doesn't avoid people, robots or real walls.**
+
+Setup:
+
+- Open floor: 5 m clear around the whole robot, head and barrel included, and everyone outside it. No projectiles,
+  left switch not up, safety glasses on. One person only holds the remote, with the e-stop in reach.
+- Referee system on with a robot ID. In a 3v3 match the MCB drives only in game; any other stage or HP works.
+- `sudo systemctl stop thornbots`, then in the container run your usual `auto.launch.py` with
+  `enable_waypoint_nav:=false`. Localize, and check in Foxglove that the pose is right and steady.
+- **Right switch out of up before every start of the script.** The MCB keeps driving to its last goal until auto-drive
+  is re-engaged or it reboots, even when `waypoint_nav` sends nothing.
+
+**Abort** with the right switch out of up, then the e-stop, if the robot leaves the line to the logged point, passes it
+by 0.5 m, or anyone comes within 3 m. Ctrl+C on the script doesn't stop the robot. When done, stop the launch and
+`sudo systemctl start thornbots`.
+
+- **NAV2-hold — sentry — pending:** Pick the map side with the most floor (`+x`, `-x`, `+y` or `-y`) and run
+  `ros2 run thornbots_nav hold_test.sh doorway -y`.
+  1. Wait for `HOLDING POSITION at (x, y)`. Check that point is about 1 m toward your side and the way is clear. If the
+     log shows anything else, stop here.
+  2. Right switch up. It must drive to the point, stop, and only then spin. Note how far it drove and how far its centre
+     moved while spinning.
+  3. Right switch out of up, Ctrl+C. Repeat with `wall`: the point is about 0.2 m away.
+  4. Repeat `doorway`, and halfway there stop the pose from another terminal: `pkill -STOP -f thornbots_pkg/mcb_relay`.
+     It must still finish at the same point and spin there. Within 15 s the log must say `pose stopped arriving`.
+     Right switch out of up, then `pkill -CONT -f thornbots_pkg/mcb_relay`.
+- **NAV2-wrong-pose — sentry — pending:** Run it with `inside`, which draws an obstacle over the robot. The real pose
+  stays right: never fake the pose itself, or the MCB drives to the fake place.
+  1. Wait for `NO NAV_GOAL`. `ros2 topic echo /dji_serial_bridge/nav_goal` must print nothing.
+  2. Right switch up for 10 s. It must stay still. If it moves, it had an old goal: abort.
+
+Not tested on a robot: a pose that goes wrong after a goal was sent. There it holds where it is and **may spin without
+checking for room**.
 
 ## Moving aim
 
