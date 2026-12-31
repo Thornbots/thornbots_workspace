@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Run host helpers without ROS, CUDA hardware, or a service/container launch.
 set -euo pipefail
 cd "$1"
 case "$2" in

@@ -1,16 +1,5 @@
 #!/bin/bash
-# smoke.sh -- prove an Isaac ROS container is usable. Read-only by default.
-#
-# This script never starts a container or builds an image. Point it at your
-# own agent container (SKILL.md: agent_container.sh up <task>, then
-# `eval "$(agent_container.sh env <task>)"`); if that is not running it exits 1.
-#
-# Usage:
-#   .claude/skills/isaac-ros-docker/smoke.sh            # checks only
-#   .claude/skills/isaac-ros-docker/smoke.sh --sim      # + headless sim launch,
-#                                                       # topic check, teardown
-#
-# Container name: isaac_ros_common/scripts/container.sh (same rule as dexec.sh).
+# smoke.sh [--sim]: prove your agent container is usable. Never starts one; --sim launches headless sim.
 set -uo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -109,8 +98,7 @@ fi
 ok "gz-sim present"
 
 echo "== 8. launch sim headless, detached"
-# Runs under the baked DDS profile on purpose: local discovery must work with
-# it.
+# Runs under the baked DDS profile on purpose: local discovery must work with it.
 NOPROFILE=''
 "$DEXEC" -- bash -c "$NOPROFILE ros2 daemon stop" >/dev/null 2>&1
 LAUNCHED=$("$DEXEC" -d -- bash -c "$NOPROFILE exec ros2 launch sim sim.launch.py gui:=false")

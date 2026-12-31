@@ -72,7 +72,7 @@ override its defaults here:
 - Multi-repo changes follow
   [coordinated integration](docs/CI.md#coordinated-package-integration).
   Ready means every package PR and the workspace PR are ready, none draft.
-  The workspace PR pins the package PR heads, carries the CHANGELOG entry
+  The workspace PR pins the package PR heads, describes the robot impact
   and states the package merge order. Re-pin whenever a package head moves.
 - Pushes pass the policy hooks; never `--no-verify`.
 - Before handoff, remove your container and report what it stopped.
@@ -85,10 +85,9 @@ override its defaults here:
 - Commit and push each tested logical change without being asked: package
   first, then one workspace gitlink bump per logical change. Never point at an
   unpushed commit.
-- Keep [CHANGELOG](CHANGELOG.md) Unreleased current: each workspace change
-  that alters behavior, interfaces or contributor workflow adds or updates
-  its entry in the same PR, under the High/Medium/Low level defined in the
-  [CHANGELOG intro](CHANGELOG.md).
+- There is no changelog. Start the PR description with what changes on a real
+  robot and what someone must do (reflash, new image, restart), or say nothing
+  does. The release PR collects these.
 - Stage explicit superproject paths; never `git commit -a`. Inspect
   `git diff --cached --stat`; only deliberately chosen gitlinks may move.
   Stale checkouts must not revert someone else's gitlink updates.
@@ -98,28 +97,18 @@ override its defaults here:
 
 ## Documentation
 
-Keep one maintained home per fact; link directly to its section elsewhere.
-Search before adding docs, update incoming links when moving sections, and
-check changed local links/anchors. Link external standards instead of copying
-usage tutorials. READMEs serve humans in container terminals (`colcon`,
-`ros2`); agent host commands belong in the Docker skill. Keep AGENTS files to
-instructions, open decisions and links. Put test runs/measurements in commits
-or dated investigations linked to current status. Dated investigations and
-audits are HTML styled by [`docs/assets/doc.css`](docs/assets/doc.css): short
-claims, each with its key numbers and evidence link; name local-only evidence
-paths instead of pasting raw logs. Other docs stay Markdown. Once an
-investigation is historical or superseded, delete it and remove every
-pointer to it from the repos.
-Chart and diagram series use yellow (`#d48c00`, dark `#c98500`) then green
-(`#0d7f45`); red and blue denote only the ARCC red/blue teams. Links keep
-the default blue.
+Each fact has one home; link to it instead of repeating it. Add to an existing
+file before creating one, and don't add dated reports: put results in the PR and
+what is still true in the README. Delete text in the change that makes it false,
+and fix incoming links. READMEs serve humans in container terminals (`colcon`,
+`ros2`); agent host commands belong in the Docker skill. AGENTS files hold only
+instructions, open decisions and links.
 
 | Information | Maintained home |
 | --- | --- |
 | Usage and design | Owning package's `README.md` |
 | Robot launch | [YOLO README](realsense-yolov8-nitros-bridge/README.md#full-robot-pipeline) |
-| Field mapping (MMM) | [thornbots_pkg](thornbots_pkg/README.md#mcb-mapping-machine); operator steps in the [Notion mapping doc](https://app.notion.com/p/fff357611caa4131b216742bb7c6e048) |
-| Node/topic diagram | [thornbots_pkg](thornbots_pkg/README.md#nodes) |
+| Field mapping | [thornbots_pkg](thornbots_pkg/README.md#field-day-and-room-workflow) |
 | Mini/software/sim work | [ROADMAP](docs/ROADMAP.md) |
 | Physical robot validation | [ROBOT_TESTS](docs/ROBOT_TESTS.md) |
 | Wire/timestamp contract | [UART_PROTOCOL](ros2_dji_serial_bridge/UART_PROTOCOL.md) |
@@ -150,5 +139,7 @@ documents its stamp; choosing the right meaning is still the author's job.
 
 ## Comments
 
-Keep comments/docstrings under 10 lines; use them for interfaces, invariants
-and tuned values. Link the README for longer design rationale.
+Default to none: names, types and tests should say it. Keep one line only for a
+trap the code can't show, units or frames, a `.msg` stamp, or a real TODO.
+Licences and tool directives stay. Longer reasons go in the package README's
+`## Constraints`; history goes in the commit or PR.

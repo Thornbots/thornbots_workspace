@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Portable ROS CI inside the ros-ci image: build and test the packages that
-# `ros_ci.py select` listed in .ros-ci, against the restored install tree, and
-# record the result. Run from the colcon workspace root; ROS_CI_TOOLING holds
-# .github/scripts. Design: docs/CI.md#warm-portable-ros-ci
+# Run from the colcon workspace root: docs/CI.md#warm-portable-ros-ci
 set -eo pipefail  # ROS setup scripts are not nounset-safe
 
 tool="python3 $ROS_CI_TOOLING/.github/scripts/ros_ci.py"
@@ -21,7 +18,7 @@ if [[ "$(cat "$state/firmware.txt")" == yes && ! -x "$MCB_FIRMWARE_BINARY" ]]; t
 fi
 
 if ((${#build[@]})); then
-    # Clean per-package trees so removed sources cannot survive; ccache keeps it fast.
+    # Removed sources must not survive in build/ or install/.
     for package in "${build[@]}"; do rm -rf "build/$package" "install/$package"; done
     ccache -z
     colcon build --packages-select "${build[@]}" --event-handlers console_direct+ \

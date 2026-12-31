@@ -1,8 +1,6 @@
 # shellcheck shell=bash
-# Sourced by both robot image publishers before they push a shared base layer.
 
-# Never replace a shared base: succeed only when the registry says the tag does
-# not exist (ghcr: "manifest unknown"). Any other answer leaves it alone.
+# Never replace a shared base: succeed only when the registry says the tag does not exist.
 base_absent() {
     local error rc=0
     error="$(docker manifest inspect "$1" 2>&1 >/dev/null)" || rc=$?

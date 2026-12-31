@@ -10,8 +10,7 @@ on:
 permissions:
   contents: read
 
-# Only PR runs supersede each other. A push run checks its own before..after,
-# and a shared group would also drop an older pending run.
+# Only PR runs supersede each other: a push run must check its own before..after.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -37,7 +36,6 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
         run: git submodule update --init --checkout --depth 1 -- "$PACKAGE"
-      # A pass is keyed by the package pin, the test tooling and the runner image.
       - name: Key the helper suite
         id: key
         env:
