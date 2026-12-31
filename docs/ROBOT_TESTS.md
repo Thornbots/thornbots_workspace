@@ -168,20 +168,29 @@ UART/camera delay on the robot before selecting physical latency compensation.
   ([thornbots_pkg #135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
-- **T45 — 960 px v4 model — unmeasured:** Copy the square export
-  `scratch/armor-gen/runs/26-mid-season-model-v4/weights/best_960x960.onnx` from the Mac mini
-  to `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v4.onnx` in the robot workspace;
-  SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`. That Mac mini copy is gone and the
-  sentry has the only one, so don't wipe the sentry: next time it's reachable, run
-  `tools/archive_from_robot.sh` from [trained-models](https://github.com/Thornbots/trained-models) on archlinux to
-  open a PR adding it there.
-  The [training record](https://github.com/Thornbots/model-training/blob/cv-aiming/docs/26-mid-season-model-v4.md)
-  describes the export; it does not specify a publication location. Update the existing
-  `/etc/thornbots/launch.env` to the [startup defaults](../isaac-ros-startup/launch.env).
-  Confirm the first start builds the 960×960 engine, the launch log shows `network: 960x960`,
-  inference keeps up at 60 fps on the Orin, and detections look right. Verify the 960×540,
-  60 fps colour stream under load. Retraining for the dot-matrix face follows
-  [new armor face](https://github.com/Thornbots/model-training/blob/cv-aiming/docs/new-armor-face.md).
+- **T45 — 2027 LED panel model — unmeasured, each robot:** **Copy the current model off the sentry first, and don't
+  wipe the sentry: it has the only copy.** The model, its `armor_geometry.yaml` and the robot's `launch.env` must
+  change together: the new panel with the old geometry reads range a third short. `<MODEL>`, `<SHA256>` and
+  `<TRAINED_MODELS_PATH>` are pending the final model.
+  1. On archlinux, in a [trained-models](https://github.com/Thornbots/trained-models) checkout, run
+     `tools/archive_from_robot.sh`. It copies the sentry's `yolo26s_26_midseason_v4.onnx`, checks it and opens a PR.
+     Stop here until that PR holds SHA-256 `f2f80c1c19ad8b209508551eb88240d64dd84b6336e545930dd8a985b390d6a6`.
+  2. Back up the robot's settings: `sudo cp /etc/thornbots/launch.env /etc/thornbots/launch.env.v4`. Leave the old
+     `.onnx`, `.plan` and `.sha256` where they are.
+  3. Copy `<TRAINED_MODELS_PATH>` to `isaac_ros_assets/models/yolo26/<MODEL>.onnx` in the robot workspace.
+     `sha256sum` on the robot must print `<SHA256>`.
+  4. `sudo systemctl stop thornbots`, update the workspace, [rebuild the overlay](../isaac_ros_common/docker/README.md#building-the-robots-image)
+     and rerun [`install.sh`](../isaac-ros-startup/README.md). It keeps the existing `launch.env`, so edit
+     `/etc/thornbots/launch.env` by hand to the [startup defaults](../isaac-ros-startup/launch.env) for
+     `ENGINE_REL_PATH`, `ONNX_REL_PATH`, `NETWORK_IMAGE_SIZE` and `CONFIDENCE_THRESHOLD`.
+  5. `sudo systemctl start thornbots`. The first start builds the engine, which takes minutes. The launch log must
+     show `network: 960x960`, and `ros2 param get /roi_depth_node plate.light_bar_spacing_m` must print 0.10931.
+  6. Before firing, compare `depth_m` with a tape measure at 1, 3 and 5 m. A reading a third short means the old
+     geometry is still loaded.
+  7. Confirm inference keeps up at 60 fps, detections, team colour and numbers look right, and the 960×540, 60 fps
+     colour stream holds under load.
+
+  To roll back, restore `launch.env.v4` and the previous workspace and overlay together, never one alone.
 - **SENTRY-drift — robot run — open:** Angle compensation ([thornbots_pkg #18](https://github.com/Thornbots/thornbots_pkg/pull/18))
   and the RF2O scan-size guard ([rf2o #10](https://github.com/Thornbots/rf2o_laser_odometry/pull/10)) are merged; measure
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.
@@ -195,11 +204,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
   (`ros2 param get` `rgb_camera.enable_auto_exposure`, `exposure`, `gain` on the camera node), check that
   exposure 30 is 3 ms and not 30 µs, then tune exposure/gain under field lighting for blur, brightness and
   flicker. [Camera profile](../realsense-yolov8-nitros-bridge/README.md#camera-profile).
-- **T43 — CV keypoint pipeline — unmeasured:** With T45's v4 pose model running (`decoder:=yolo26`, the boot
+- **T43 — CV keypoint pipeline — unmeasured:** With T45's model running (`decoder:=yolo26`, the boot
   default), confirm TensorRT's output reaches `Yolo26DecoderNode` as `[1,300,18]` and
   `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
-  normal yaw error against a plate at known pose, and replace the placeholder `armor_geometry.yaml` from
-  the new panel CAD. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
+  normal yaw error against a plate at known pose. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
   Also dump one frame's 960x960 encoder tensor from Isaac's DnnImageEncoder and compare it with
   sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
   unverified on the Mac.
