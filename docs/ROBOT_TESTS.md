@@ -280,14 +280,17 @@ UART/camera delay on the robot before selecting physical latency compensation.
      stays outside the clear floor). Set the switch back to `true` at the end.
      - While normals are on, the tracker log shows a "measured normals: N accepted, ..." line every 5 s,
        counting only those 5 s. In the 20° and 45° cases, N must be above 0 in every line.
-     - Still cases: the reference is the mean of `0deg_off.txt`. A row's yaw error is
-       yaw − reference − the outline's turn (in rad, 20° = 0.349, 45° = 0.785, wrapped to ±π). Take the
+     - `yaw` follows whichever panel is tracked, so it can jump by whole quarter turns (1.571 rad) and two
+       recordings can differ by them. That isn't an error: remove them with
+       `=x-ROUND(x/(PI()/2),0)*PI()/2`, which leaves a value within ±0.785.
+     - Still cases: the reference is the mean of `0deg_off.txt`, quarter turns removed. A row's yaw error is
+       yaw − reference − the outline's turn (in rad, 20° = 0.349, 45° = 0.785), quarter turns removed. Take the
        95th percentile of its absolute value over the 20 s (spreadsheet `PERCENTILE(…, 0.95)`). **Not worse**
        means on ≤ off + 0.05 rad (3°): the bench's seed-to-seed spread is about 0.02 rad and the tape's
        about 0.035.
      - Spinning: count turns with a stopwatch over the 20 s. The mean `yaw_rate` must be within 10% of
-       2π × turns / 20 in both settings, and with normals on `yaw` must never jump by more than 1 rad
-       between rows, apart from the wrap at ±π.
+       2π × turns / 20 in both settings. With normals on, the change in `yaw` from one row to the next,
+       quarter turns removed, must stay within ±0.5 rad (1 turn/s is about 0.2 rad per row at 30 Hz).
   6. **Off switch.** With normals on, a "measured normals" line appears every 5 s while a panel is in view.
      Run `ros2 param set /target_tracker use_measured_normal false`: no new line may appear for 15 s. Set
      it back to `true` and the lines must come back within 10 s. After step 7, restart with
