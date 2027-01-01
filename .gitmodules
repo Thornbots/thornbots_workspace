@@ -1,7 +1,7 @@
 [submodule "thornbots_pkg"]
 	path = thornbots_pkg
 	url = https://github.com/Thornbots/thornbots_pkg.git
-	branch = nightly
+	branch = rust
 [submodule "sim"]
 	path = sim
 	url = https://github.com/Thornbots/sim.git
@@ -9,7 +9,7 @@
 [submodule "sentry_localization"]
 	path = sentry_localization
 	url = https://github.com/Thornbots/sentry_localization.git
-	branch = nightly
+	branch = rust
 [submodule "rf2o_laser_odometry"]
 	path = rf2o_laser_odometry
 	url = https://github.com/Thornbots/rf2o_laser_odometry.git
@@ -17,11 +17,11 @@
 [submodule "ros2_dji_serial_bridge"]
 	path = ros2_dji_serial_bridge
 	url = https://github.com/Thornbots/ros2_dji_serial_bridge.git
-	branch = nightly
+	branch = rust
 [submodule "isaac_ros_common"]
 	path = isaac_ros_common
 	url = https://github.com/Thornbots/isaac_ros_common.git
-	branch = nightly
+	branch = rust
 [submodule "Realsense_ROI_Depth_Rectifier"]
 	path = Realsense_ROI_Depth_Rectifier
 	url = https://github.com/Thornbots/Realsense_ROI_Depth_Rectifier.git
@@ -37,7 +37,7 @@
 [submodule "isaac-ros-startup"]
 	path = isaac-ros-startup
 	url = https://github.com/Thornbots/isaac-ros-startup.git
-	branch = nightly
+	branch = rust
 [submodule "firmware/MCBV3"]
 	path = firmware/MCBV3
 	url = https://github.com/Thornbots/MCBV3.git
@@ -45,7 +45,7 @@
 [submodule "nav_pkg"]
 	path = nav_pkg
 	url = https://github.com/Thornbots/nav_pkg.git
-	branch = nightly
+	branch = rust
 [submodule "robot_localization"]
 	path = robot_localization
 	url = https://github.com/Thornbots/robot_localization.git
