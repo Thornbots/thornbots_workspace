@@ -97,12 +97,16 @@ the cited drawings.
 P27 §4.2, Table 4-3: a video and PowerPoint, due 2027-05-02 23:00 PDT. For the
 Sentry, the video must show:
 
-- Task 1: a 1 m square drive with chassis power below 80 W.
+- Task 1: a 1 m square drive, with chassis power measured, shown and below 80 W.
 - Task 2: a full 360° yaw sweep and the full pitch range.
 - Task 3: at 5 m, at least 25 glowing 17 mm projectiles, a pause of at least
-  2 s, then 25 more, with at least 2% hitting an armor-sized target.
-- Task 5: fully autonomous driving, chassis rotation, and recognizing,
-  following and shooting at an Armor Module.
+  2 s, then 25 more. Calculate the hit percentage over all shots: at least 2%
+  on an armor-sized target.
+- Task 5: fully autonomously from a stop, rotate and translate the chassis, and
+  recognize, follow and shoot at an Armor Module. Attempt every part; doing at
+  least one of moving, aiming or shooting passes.
+
+Distances must be measured and legible, and timing shown in frame with the robot.
 
 ## Match phases (Season 2)
 

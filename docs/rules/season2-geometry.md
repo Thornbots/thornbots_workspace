@@ -168,7 +168,8 @@ The illustrations supply no dimensioned panel outline or mounting-hole
 pitch; the old 135 × 125 team CAD prior is not verified dot-matrix geometry.
 
 The zig-zag pole's curve is deliberately undefined: only its printed bounding
-dimensions are guaranteed (Q&A 14 and 37). The 2027 manuals page currently lists
+dimensions are guaranteed (Q&A 14 and 37). E27 §3.2.4.4 p.22 still promises
+more pole details. The 2027 manuals page currently lists
 three V1.1 manuals, no Season 2 Site Manual. Absence from this page is a publication
 check, not proof that no captain announcement/Q&A exists. Conflict precedence
 and remaining external acceptance are maintained in the linked context and
