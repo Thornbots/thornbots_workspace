@@ -128,7 +128,7 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
   ([audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03)). Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
   publishes: Season 2 Site Manual, dot-matrix
-  armor style and dimensions (BS27 §2.1.4), zig-zag pole details (E27 §3.2.4.4).
+  armor style and dimensions (BS27 §2.1.4; asked in the [Q&A](ARCC_2026_SENTRY_CONTEXT.md#armor-geometry-and-building-limits) on 2026-12-31).
 
 Physical acceptance moved to [ROBOT_TESTS](ROBOT_TESTS.md#robot-acceptance). This compatibility anchor
 keeps package links working until their owning repositories update them.
