@@ -90,3 +90,8 @@ If an existing checkout used the former firmware opt-out, remove that local sett
 git config --unset-all submodule.firmware/MCBV3.update
 git submodule update --init --recursive
 ```
+
+## Licence
+
+Our code and docs here are under [Apache 2.0](LICENSE). Each submodule has its own licence. The rule manuals in
+`docs/rules`, including our translations, belong to RoboMaster and aren't covered.
