@@ -42,6 +42,12 @@ a dated release section when promoting the workspace to main.
 
 ### Low — internal: sim harness, CI, tests, docs, tooling
 
+- Hold AMCL to lockstep simulation time in producer-chain E2E stages. EKF
+  ticks use scan results with a fixed delay, and AMCL starts from a seeded
+  spawn prior on a scheduled scan
+  ([investigation](docs/investigations/drive-wallclock-2026-11-27.md),
+  [sentry_localization #54](https://github.com/Thornbots/sentry_localization/pull/54),
+  [sim #127](https://github.com/Thornbots/sim/pull/127)).
 - Stop tracking sim's committed colcon `build/`, `install/` and `log/`
   output and ignore those directories
   ([sim #125](https://github.com/Thornbots/sim/pull/125)).
