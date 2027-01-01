@@ -207,10 +207,11 @@ dexec.sh -- ps aux | grep -E 'gz sim|gz_server|slam_toolbox|amcl|map_server|ekf_
 - List nodes with `ros2 node list --no-daemon --spin-time 10`; shorter waits give partial lists.
 - `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` reaches only participant ids 0-31, and the stack has more
   than 32 participants: don't use it for the stack.
-- Some nodes are pinned to `thornbots_pkg/config/fastdds_udp_only{,_local}.xml`: every node given
-  `udp_env` in `thornbots_pkg/launch/auto.launch.py`. `dds_transport:=udp_only` puts every node that
-  file launches on UDP. `sentry_localization` keeps its own diverged copy of that profile for
-  `passthrough_odom_publisher`: change one, check the other.
+- Every node that `thornbots_pkg/launch/auto.launch.py` starts itself is UDP only, with
+  `thornbots_pkg/config/fastdds_udp_only{,_local}.xml`: over shared memory, a respawned node can come
+  back and receive nothing. The camera launch keeps shared memory for its pictures.
+  `sentry_localization` does the same with its own diverged copy, `config/fastdds_no_shm{,_local}.xml`:
+  change one, check the other.
 - On a robot, logind must keep `RemoveIPC=no`, or Fast DDS shared memory is deleted and nodes stop
   hearing each other ([constraints](../../../isaac-ros-startup/README.md#constraints)).
 
