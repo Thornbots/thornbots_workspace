@@ -88,8 +88,11 @@ checking for room**.
   to see whether the 0.60 s default is needed. [Constraints](../thornbots_pkg/README.md#constraints).
 - **B-hardware — thornbots_pkg / bridge / MCBV3 — pending:** Validate separate raw aim/navigation frames and RELOCALIZE
   [mailbox loss](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb-receive) under CV traffic. [Aim and navigation frames](../ros2_dji_serial_bridge/README.md#aim-and-navigation-frames).
-- **B-timing — bridge / thornbots_pkg — unmeasured:** Measure residual UART/camera delays, verify YOLO stamp propagation
-  and set `pose_latency_s:=` and `camera_latency_s:=` on `auto.launch.py`. [Stamp contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb--jetson).
+- **B-timing — bridge / thornbots_pkg — unmeasured:** `pose_latency_s` is now 0; it was a 10 ms placeholder. Park a
+  plate 3 m away, turn the head steadily left and right past it, and compare the target's position in `odom` with
+  `pose_latency_s:=0.0` and `:=0.01`. Keep the value where it moves least between directions. Then measure what delay is
+  left, set `camera_latency_s:=` on `auto.launch.py`, and verify YOLO stamp propagation.
+  [Stamp contract](../ros2_dji_serial_bridge/UART_PROTOCOL.md#mcb--jetson).
 - **B-settling — thornbots_pkg — sim measured, hardware pending:** Use spin alignment gating after chase/lead/filter
   ablations; measure real gimbal and indexing delays before hardware acceptance. The planner (spin gating,
   chase/lead) is firmware `aim::AimPlanner`: [MCBV3 aiming planner](../firmware/MCBV3/README.md#mcbv3-aiming-planner),
@@ -226,10 +229,13 @@ UART/camera delay on the robot before selecting physical latency compensation.
   stationary drift (was 1–2 m) and moving scan acceptance under AMCL on the robot.
 - **T37 — camera/CV packages — unmeasured:** Measure camera copy latency and CPU/GPU cost on Orin before choosing
   zero-copy. [Copy boundary](../realsense-yolov8-nitros-bridge/README.md#copy-boundary).
-- **CHAIN-bench — thornbots_pkg — unmeasured:** On an Orin with the Isaac ROS graph running, record a real 60 Hz
-  bag with a target in view and run `chain_benchmark --bag` three times. Each run must have no `WARNING` line and
-  no dropped frames (proposed); record p50/p95/p99, end-to-end latency and peak CPU
-  ([thornbots_pkg #124](https://github.com/Thornbots/thornbots_pkg/pull/124), [benchmark](../thornbots_pkg/README.md#chain-benchmark)).
+- **CHAIN-bench — thornbots_pkg / MCBV3 — bench measured, robot pending:** On a bench Orin Nano at 960×544 (v5 model,
+  recording on, stand-in camera, lidar and MCB), no picture dropped. The slowest 1% reached the tracker in
+  14.7–15.2 ms with MCB firmware that sends POSE in every slot, 24.6–24.7 ms with firmware that skips one for
+  REF_SYS. On the sentry, flash the new firmware, check `ros2 topic hz /dji_serial_bridge/pose` reads about 100 Hz,
+  then record a real 60 Hz bag with a target in view and run `chain_benchmark --bag` three times: no `WARNING` line
+  and no dropped frames. [Full-stack frame time](../thornbots_pkg/README.md#full-stack-frame-time),
+  [benchmark](../thornbots_pkg/README.md#chain-benchmark).
 - **T42 — realsense-yolov8-nitros-bridge — unmeasured:** Confirm the colour sensor takes manual exposure
   (`ros2 param get` `rgb_camera.enable_auto_exposure`, `exposure`, `gain` on the camera node), check that
   exposure 30 is 3 ms and not 30 µs, then tune exposure/gain under field lighting for blur, brightness and
