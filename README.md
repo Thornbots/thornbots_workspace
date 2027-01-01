@@ -90,3 +90,10 @@ If an existing checkout used the former firmware opt-out, remove that local sett
 git config --unset-all submodule.firmware/MCBV3.update
 git submodule update --init --recursive
 ```
+
+## Licence
+
+Our code and docs here are under [GPL 3.0](LICENSE) or later. Each submodule has its own licence:
+[realsense-yolov8-nitros-bridge](realsense-yolov8-nitros-bridge) and
+[Realsense_ROI_Depth_Rectifier](Realsense_ROI_Depth_Rectifier) stay under Apache 2.0, because they run inside NVIDIA's
+closed software. The rule manuals in `docs/rules`, including our translations, belong to RoboMaster and aren't covered.

@@ -207,13 +207,13 @@ UART/camera delay on the robot before selecting physical latency compensation.
   ([thornbots_pkg #135](https://github.com/Thornbots/thornbots_pkg/pull/135)).
   [Moving lidar](../sentry_localization/README.md#contract-with-thornbots_pkg),
   [idle looks](../thornbots_pkg/README.md#point_to_cv_target).
-- **T45 — 2027 LED panel model — unmeasured, each robot:** **Only for robots that will face 2027 LED panels.** The
-  model and geometry don't fit sticker panels: if those are what the robot is up against, stop here and keep the old
-  model and geometry. **Copy the current model off the sentry first, and don't wipe the sentry: it has the only
-  copy.** The model, its `armor_geometry.yaml` and the robot's `launch.env` must
-  change together, or range is wrong. `<COMMIT>` is the `nightly` workspace commit that merged
-  [#364](https://github.com/Thornbots/thornbots_workspace/pull/364); don't start before it's merged. Run everything on
-  the robot, in `~/workspaces/isaac_ros-dev`, unless a step says otherwise. If a command fails, stop there and ask.
+- **T45 — v6 model for old and LED panels — unmeasured, each robot:** One model, `yolo26s_26_midseason` v6, reads both
+  the old sticker panels and the 2027 LED panels, and puts its corners 0.131 × 0.055 m apart on both. So every robot runs
+  the same model and the same `armor_geometry.yaml`, whatever it faces. `OPEN_V6_NAME`, `OPEN_V6_SHA256` and
+  `OPEN_V6_CONFIDENCE` are filled in after v6's final check; don't start before then. `<COMMIT>` is the `nightly`
+  workspace commit that merged [#364](https://github.com/Thornbots/thornbots_workspace/pull/364). **Copy the current
+  model off the sentry first, and don't wipe the sentry: it has the only copy.** Run everything on the robot, in
+  `~/workspaces/isaac_ros-dev`, unless a step says otherwise. If a command fails, stop there and ask.
   1. **Save the current model** (once, not per robot). On archlinux, in a
      [trained-models](https://github.com/Thornbots/trained-models) checkout, run `tools/archive_from_robot.sh`. It
      copies the sentry's `yolo26s_26_midseason_v4.onnx`, checks it and opens a PR. Go on only when that PR holds
@@ -227,18 +227,18 @@ UART/camera delay on the robot before selecting physical latency compensation.
      cp .robot-image ~/t45-robot-image && cat ~/t45-robot-image
      sudo cp /etc/thornbots/launch.env /etc/thornbots/launch.env.before-t45
      ```
-  3. **Turn the service off.** The overlay links to the checkout, so updating it changes the geometry at once, and a
-     power cycle halfway would start a mismatched stack.
+  3. **Turn the service off.** The overlay links to the checkout, so a power cycle halfway would start a half-updated
+     stack.
 
      ```sh
      sudo systemctl disable --now thornbots
      ```
-  4. **Copy the model.** From [trained-models](https://github.com/Thornbots/trained-models/pull/4) (cloned with Git LFS),
-     copy `pose/yolo26s_26_midseason/v5/weights/best.onnx` to the robot as the file below. This must print
-     `2df2fa88e74de6b0731f7e265bde242a66d7baba5547e3ef3b4586e7f592031b`:
+  4. **Copy the model.** Download v6's 960×544 ONNX from its
+     [trained-models release](https://github.com/Thornbots/trained-models/releases) and copy it to the robot as the file
+     below. This must print `OPEN_V6_SHA256`:
 
      ```sh
-     sha256sum isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5.onnx
+     sha256sum isaac_ros_assets/models/yolo26/OPEN_V6_NAME.onnx
      ```
   5. **Update and rebuild.** `rev-parse` must print `<COMMIT>`. If `--check` reports a mismatch, run
      `src/isaac_ros_common/scripts/pull_robot_image.sh sha-<COMMIT>-arm64-jetpack` (needs internet), then go on.
@@ -257,10 +257,11 @@ UART/camera delay on the robot before selecting physical latency compensation.
 
      | Setting | Value |
      | --- | --- |
-     | `ENGINE_REL_PATH` | `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5_fp16.plan` |
-     | `ONNX_REL_PATH` | `isaac_ros_assets/models/yolo26/yolo26s_26_midseason_v5.onnx` |
-     | `NETWORK_IMAGE_SIZE` | `960` |
-     | `CONFIDENCE_THRESHOLD` | `0.35` |
+     | `ENGINE_REL_PATH` | `isaac_ros_assets/models/yolo26/OPEN_V6_NAME_fp16.plan` |
+     | `ONNX_REL_PATH` | `isaac_ros_assets/models/yolo26/OPEN_V6_NAME.onnx` |
+     | `NETWORK_IMAGE_WIDTH` | `960` |
+     | `NETWORK_IMAGE_HEIGHT` | `544`; any other size stops the start |
+     | `CONFIDENCE_THRESHOLD` | `OPEN_V6_CONFIDENCE` |
      | `USE_WS_OVERLAY` | `true`; older files say `false`, which ignores the overlay you just built |
      | `THORNBOTS_IMAGE` | blank, or it overrides `.robot-image` |
      | `YOLO_DECODER` | `yolo26` |
@@ -276,10 +277,10 @@ UART/camera delay on the robot before selecting physical latency compensation.
      sudo systemctl start thornbots
      journalctl -u thornbots -f
      ```
-  8. **Check what loaded.** Input size proves nothing: the old model is 960×960 too. In the log, `engine plan:` must
-     name `yolo26s_26_midseason_v5_fp16.plan` (with `.building` on the first start), and the `vision:` line must show
-     the same file, `confidence=0.35` and `spacing=0.10931 length=0.08359`. Once the log says `Loaded node '/roi_depth_node'`,
-     ask the running nodes. This must print 0.35, 0.10931 and 0.08359:
+  8. **Check what loaded.** In the log, `engine plan:` must name `OPEN_V6_NAME_fp16.plan` (with `.building` on the first
+     start), and the `vision:` line must show the same file, `input=960x544`, `confidence=OPEN_V6_CONFIDENCE` and
+     `spacing=0.131 length=0.055`. Once the log says `Loaded node '/roi_depth_node'`, ask the running nodes. This must
+     print the same confidence, 0.131 and 0.055:
 
      ```sh
      docker exec -u admin thornbots-runtime bash -c '
@@ -291,21 +292,24 @@ UART/camera delay on the robot before selecting physical latency compensation.
        get /roi_depth_node plate.light_bar_spacing_m
        get /roi_depth_node plate.light_bar_length_m'
      ```
-  9. **Check range before firing.** Face a lit LED panel head-on, at about 2 m and then 4 m from the colour camera by
-     tape measure. Read `depth_m` with the same command, replacing the `get` lines with
-     `ros2 topic echo /cv/panel_detections`. It should be within about 5%; write down both readings.
-
-     | Reading | Cause |
-     | --- | --- |
-     | About a third short: 1.4 m at 2 m, 2.7 m at 4 m | New model with the old geometry: the overlay is old or unused |
-     | About 20% short at 2 m on an **old** panel | Old model with the new geometry: `launch.env` is old |
-  10. **Check detection.** Numbers and team colours are right, and inference keeps up with the 960×540, 60 fps colour
-      stream under load.
+  9. **Check range before firing.** Do this with an old panel and a lit LED panel. Face each head-on, at about 2 m and
+     then 4 m from the colour camera by tape measure. Read `depth_m` with the same command, replacing the `get` lines
+     with `ros2 topic echo /cv/panel_detections`. It should be within about 5%; write down all four readings. If only the
+     LED panel reads about a third short (1.4 m at 2 m, 2.7 m at 4 m), the robot is running v5: check `launch.env`.
+  10. **Check detection.** Team colours and numbers are right on both kinds (an old 2 reads as 4, and an old sentry
+      panel as 7), and inference keeps up with the 960×540, 60 fps colour stream under load.
   11. **Look for false detections before the first aiming test.** With firing disabled and no panels in view, let the
       camera look around the room for a minute while `/cv/panel_detections` is echoing. Write down what it was
-      looking at for every detection. Signs with letters are known to fool this model.
+      looking at for every detection. Signs with letters fooled v5.
 
-  **To roll back**, undo all of it, never one part alone. This keeps the new model file, which does no harm:
+  **To go back to the old model only**, restore its settings. The geometry stays; this works for v4, not v5:
+
+  ```sh
+  sudo cp /etc/thornbots/launch.env.before-t45 /etc/thornbots/launch.env
+  sudo systemctl restart thornbots
+  ```
+
+  **To undo the software update too**, run all of this. It keeps the new model file, which does no harm:
 
   ```sh
   sudo systemctl disable --now thornbots
@@ -335,10 +339,74 @@ UART/camera delay on the robot before selecting physical latency compensation.
 - **T43 — CV keypoint pipeline — unmeasured:** With T45's model running (`decoder:=yolo26`, the boot
   default), confirm TensorRT's output reaches `Yolo26DecoderNode` as `[1,300,18]` and
   `/cv/armor_keypoints` tracks frames 1:1; measure keypoint pixel noise, published-normal fraction and
-  normal yaw error against a plate at known pose. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
-  Also dump one frame's 960x960 encoder tensor from Isaac's DnnImageEncoder and compare it with
+  normal yaw error against a plate at known pose, and check `armor_geometry.yaml` (0.131 × 0.055 m from
+  CAD) as in PLATE-yaw step 1. [Keypoint plate pose](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose).
+  Also dump one frame's 960x544 encoder tensor from Isaac's DnnImageEncoder and compare it with
   sim's CPU letterbox (`onnx_armor_inference.py`, bilinear): the image bench's encoder parity is
   unverified on the Mac.
+- **PLATE-yaw — roi_depth_query / target_tracker — unmeasured, after T43:** Checks the plate angles that
+  `target_tracker` fuses by default (`use_measured_normal`, on) on this robot's panels, and turns them off
+  if they don't help. Two people: one holds the sentry's remote, one records in the robot's container
+  terminal. [Yaw std](../Realsense_ROI_Depth_Rectifier/README.md#keypoint-plate-pose),
+  [switch](../thornbots_pkg/README.md#measured-plate-normals).
+
+  **Safety, before power and before every start:** no projectiles anywhere on either robot (hoppers and
+  feed paths empty); the sentry remote's right switch in the middle and left switch not up; e-stop in the
+  remote holder's hand; safety glasses on everyone; 3 m of clear floor around both robots. Nobody steps
+  inside it while a recording runs. The opponent stays unpowered, or powered with its drive off, except in
+  the spinning case. The sentry stays in its normal boot (`thornbots` service) and doesn't move.
+
+  1. **Panel size.** Use old sticker panels: on LED panels the keypoints mark where the old strips would end, not
+     lit LEDs, so there is nothing to measure. With a ruler, measure on two of the opponent's panels the
+     distance between the middle lines of the two lit strips (across) and the length of one lit strip
+     (along). On a T43 keypoint overlay, check the keypoints sit on those points. Both must be within 2 mm of
+     `plate.light_bar_spacing_m` (0.131) and `plate.light_bar_length_m` (0.055) in `armor_geometry.yaml`.
+     If not, stop: write the numbers here and fix the file first. A wrong size reads as a turn, and the
+     node can't notice it.
+  2. **Floor marks.** Tape a line on the floor straight ahead of the sentry's camera, with crosses at 2, 3
+     and 4 m. At 3 m, tape the opponent's chassis outline square to the line (0°), and turned 20° and 45°
+     to the left, set with a protractor against the line. The outlines are the real headings, good to
+     about ±2°.
+  3. **Corner noise.** Opponent on the 2 m cross, then the 4 m cross, square to the camera. For 20 s each,
+     run `ros2 topic echo --csv /cv/armor_keypoints > corners_<range>.csv`. In a spreadsheet, take the
+     standard deviation of each corner's x and y column, and write the largest down here (px).
+  4. **Head-on readings.** Opponent on its 3 m, 0° outline. For 20 s run
+     `ros2 topic echo /cv/panel_detections | grep normal_yaw_std > headon.txt`, then
+     `awk '{n++; if ($2 > 2.0) k++} END {print k / n}' headon.txt`. It must print 0.95 or more: at least
+     95% of head-on readings must say their yaw is unknown (σ above 2 rad).
+  5. **Targets, normals on and off.** For each case, record 20 s with normals on, then 20 s off
+     (`ros2 param set /target_tracker use_measured_normal true`, then `false`):
+     `ros2 topic echo /cv/tracker/target_state --field yaw | grep -v -- --- > <case>_<on|off>.txt`, and
+     the same with `--field yaw_rate` in the spinning case. Cases: still on the 0°, 20° and 45° outlines;
+     still at 20° with every panel but the facing one covered with card; still at 20° with the facing
+     panel half covered; spinning in place at 3 m (its driver spins it at about 1 turn/s; everyone else
+     stays outside the clear floor). Set the switch back to `true` at the end.
+     - While normals are on, the tracker log shows a "measured normals: N accepted, ..." line every 5 s,
+       counting only those 5 s. In the 20° and 45° cases, N must be above 0 in every line.
+     - `yaw` follows whichever panel is tracked, so it can jump by whole quarter turns (1.571 rad) and two
+       recordings can differ by them. That isn't an error: remove them with
+       `=x-ROUND(x/(PI()/2),0)*PI()/2`, which leaves a value within ±0.785.
+     - Still cases: the reference is the mean of `0deg_off.txt`, quarter turns removed. A row's yaw error is
+       yaw − reference − the outline's turn (in rad, 20° = 0.349, 45° = 0.785), quarter turns removed. Take the
+       95th percentile of its absolute value over the 20 s (spreadsheet `PERCENTILE(…, 0.95)`). **Not worse**
+       means on ≤ off + 0.05 rad (3°): the bench's seed-to-seed spread is about 0.02 rad and the tape's
+       about 0.035.
+     - Spinning: count turns with a stopwatch over the 20 s. The mean `yaw_rate` must be within 10% of
+       2π × turns / 20 in both settings. With normals on, the change in `yaw` from one row to the next,
+       quarter turns removed, must stay within ±0.5 rad (1 turn/s is about 0.2 rad per row at 30 Hz).
+  6. **Off switch.** With normals on, a "measured normals" line appears every 5 s while a panel is in view.
+     Run `ros2 param set /target_tracker use_measured_normal false`: no new line may appear for 15 s. Set
+     it back to `true` and the lines must come back within 10 s. After step 7, restart with
+     `sudo systemctl restart thornbots` and check `ros2 param get /target_tracker use_measured_normal`
+     reads the decided value.
+  7. **Decide.** Keep normals on (no `launch.env` change) only if step 1 matches, the largest corner std
+     from step 3 is at most 2 px, step 4 prints 0.95 or more, and step 5 is not worse in every still case
+     and passes spinning. Otherwise turn them off: add `use_measured_normal:=false` to `AUTO_LAUNCH_ARGS`
+     in `/etc/thornbots/launch.env`, keeping any arguments already there. Corner noise of 2-3 px is the
+     known weak spot: in sim at 3 px, normals still beat off on turned still targets but make moving
+     targets' yaw p95 about 0.035 rad worse. Write every number here either way; the bench can rerun at
+     the measured size and noise (`plate_bar_spacing_m:=`, `plate_bar_length_m:=`,
+     `normal_keypoint_px_std:=`).
 - **D435 noise — camera / sim — unmeasured:** Measure depth and bearing noise, detection dropout, publish latency and
   yaw bearing damping, to replace sim's estimates.
 

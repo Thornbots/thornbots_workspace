@@ -86,7 +86,7 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
 - **Sim gaps — sim — paused:** only `estimation.launch.py` calls `leave_sigint_to_launch`, so an early Ctrl-C can hang
   the other suites. Tracking's two default `stationary45` cells have no accuracy limits. Drift thresholds and the 1.0 s
   dwell are only validated at 4.0 m/s. A full board `mcb_parked` sweep has no calibrated floors.
-- **CV bench — sim — paused:** decide whether images mode should use the robot's 0.35 confidence threshold instead of
+- **CV bench — sim — paused:** decide whether images mode should use the robot's `CONFIDENCE_THRESHOLD` instead of
   0.1, then check false spin and 45° outliers with real-model inputs.
 - **Moving aim — tracker / firmware — paused:** find the cause of the lag at spin-up, and of the acquisition transient
   from chassis roll missing in POSE and TF.
@@ -128,7 +128,7 @@ integration under RULES-S2. Full text: [previous roadmap](https://github.com/Tho
   ([audit](rules/season2-geometry.md#chassis-power-audit--read-only-2026-11-03)). Geometry is transcribed in [season2-geometry](rules/season2-geometry.md), and sim's
   [default world](../sim/README.md#the-world-frame) is that field. Still unpublished, so re-check when ARC
   publishes: Season 2 Site Manual, dot-matrix
-  armor style and dimensions (BS27 §2.1.4), zig-zag pole details (E27 §3.2.4.4).
+  armor style and dimensions (BS27 §2.1.4; asked in the [Q&A](ARCC_2026_SENTRY_CONTEXT.md#armor-geometry-and-building-limits) on 2026-12-31).
 
 Physical acceptance moved to [ROBOT_TESTS](ROBOT_TESTS.md#robot-acceptance). This compatibility anchor
 keeps package links working until their owning repositories update them.

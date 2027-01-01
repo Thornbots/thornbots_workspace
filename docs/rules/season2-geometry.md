@@ -7,8 +7,8 @@ Open follow-up lives in [RULES-S2](../ROADMAP.md#additional-mini-work).
 
 ## Coverage and authority
 
-Fetched 2026-11-03 UTC from the [2027 manuals page][manuals]. E27 and BS27
-are V1.0, dated 2026-11-01. PDF page numbers below are **1-based physical PDF
+Fetched 2026-12-31 from the [2027 manuals page][manuals]. E27 and BS27
+are V1.1, dated 2026-12-27. PDF page numbers below are **1-based physical PDF
 pages**, which equal the printed page numbers for the cited figures.
 All dimensions are **mm**, angles degrees, power W unless specified.
 Text extraction was checked against rendered E27 pp.16–24, 37–38, including
@@ -19,12 +19,12 @@ arrow endpoints; coordinates below never come from measuring image pixels.
 | Event geometry | Every figure 3-3–3-13 (pp.16–24), 4-3–4-4 (pp.37–38), including printed placement chains below | Nominal transcription; ambiguities remain explicit, no package acceptance |
 | RULES-S2 Tournament geometry | Corner starts, marked bunker corners, dimensions and derived placement below | Implementation/acceptance stays with package owners |
 | RULES-S2 chassis audit | E27 Table 3-4 p.13: 80; Table 5-2 p.40: 120; read-only implementation audit below | No firmware/default changes or electrical compliance proof |
-| Publication checks | Manuals page lists only Season 2 Participant, Building and Events V1.0; BS27 mounting instructions extracted below | Site Manual, dot-matrix appearance/dimension authority and detailed zig-zag shape have no newly published authority in these sources |
+| Publication checks | Manuals page lists only Season 2 Participant, Building and Events V1.1; BS27 mounting instructions extracted below | Site Manual and dot-matrix appearance/dimension authority have no newly published authority in these sources |
 
 Reproducible source fingerprints (SHA-256 of downloaded bytes):
 
-- [E27][e27]: `9499085844981cffabfe50442e12858c716b28a78f2341364405f9ffc8bfb21b`.
-- [BS27][bs27]: `d0b6ecbb1b1011a94e5146e34b271731bbbe10aefcd1613f4a79755f38a42c29`.
+- [E27][e27]: `8d7853f37ed839cffc2deb09fc834544c7146e0e5c38593084a5b7e11aed46cd`.
+- [BS27][bs27]: `cb7859b755603cffd766c3f8b53468586f85cffd06869bff94ee58558caf19be`.
 
 E27 §3.2 p.13: component dimension tolerance ±10%, except dimensions under
 100 mm use ±5 mm; structure angles ±3°, component angles ±1°, unless stated
@@ -43,7 +43,7 @@ A field-centred ROS frame with +x right, +y up the plan and +z up is
 `(x,y,z)=((u-6000)/1000,(v-4000)/1000,h/1000)` for 3v3;
 use 2500 offsets for Tournament. These are **derived choices**, not E27 axes.
 
-BS27 §3.6.1 p.43 defines a robot-body construction frame at centre of mass,
+BS27 §3.6.1 p.44 defines a robot-body construction frame at centre of mass,
 +X along a maximum-efficiency chassis direction, +Z toward Earth.
 With the same physical +X and origin, converting this right-handed frame to
 ROS +Z up requires `(x,y,z)=(X,-Y,-Z)`; merely negating Z is a reflection.
@@ -85,7 +85,7 @@ qualification when generating penalty-zone geometry.
 | 3-6 / 19 | Side High Ground 1000 wide, two 1000-long tiers; tops 210 / 410 above floor, not a 410 rise above lower tier; pole centre 200 from each indicated lower-tier edge |
 | 3-7 / 20; §3.2.4.1 p.19 | Scoring platform 300 × 300 × 50; tape 50.8 outside platform; chute plate 200 × 200, hole Ø52.5, centre height 600; side-view gap 850 |
 | 3-8 / 21; §3.2.4.2 p.20 | Cube 100 × 100 × 100; chamfer pictured but not dimensioned |
-| 3-9 / 21 | Bucket Ø200 × 250 high; ten pipes (5 each colour), length 500, Ø26.7, nominal 3/4-inch Schedule 40 PVC; no bucket wall thickness or pipe arrangement dimensions |
+| 3-9 / 21 | Tapered bucket, Ø285 top, Ø260 base × 250 high; ten pipes (5 each colour), length 500, Ø26.7, nominal 3/4-inch Schedule 40 PVC; no bucket wall thickness or pipe arrangement dimensions |
 | 3-10 / 22 | Donut Ø100 outside / Ø50 inside, thickness 25; depicted overall height 456 from base underside to pole top, base drawn 250 wide; bend shape, diameter and base thickness not dimensioned |
 | 3-11 / 23; §3.2.5 p.22 | Tile 400 × 400 × 2.5, four ribs raised 1.2; rib length 350, side margins 25, width 53.8, gaps 45, first top margin 25; rounded rib end profile pictured |
 | 3-12 / 24; Table 3-5 p.23 | Central Limbo clear height 420, face-to-face opening 600; bar cross-section 88.9 horizontal × 38.1 vertical; post shown without its own dimension chain |
@@ -156,21 +156,21 @@ it is not an independently specified centre/yaw or a surveyed tolerance.
 ## Publication evidence — BS27 and manuals page
 
 BS27 §2.1.4 p.10 explicitly defers the dot-matrix display's “specific style”.
-BS27 §3.6.2 pp.46–47 **does publish mounting procedure**: four equal hole
+BS27 §3.6.2 pp.47–48 **does publish mounting procedure**: four equal hole
 sets, official frames secured with at least two M4 screws each, module slots
 engage lower/upper catches, one M4 fastening screw per frame, supplied 6-pin
-series cable. S103/S104 and the frame introduction are on p.42; S105 is on p.43.
+series cable. S103/S104 and the frame introduction are on p.43; S105 is on p.44.
 They allow rear/bottom mounting face and forbid modifying the official frame.
-Page 48 separately says detailed mounting steps are subject to later update;
-the published pp.46–47 procedure is not a guarantee of final completeness.
+Page 49 separately says detailed mounting steps are subject to later update;
+the published pp.47–48 procedure is not a guarantee of final completeness.
 Those published facts must not be called unpublished.
 The illustrations supply no dimensioned panel outline or mounting-hole
 pitch; the old 135 × 125 team CAD prior is not verified dot-matrix geometry.
 
-E27 §3.2.4.4 p.22 explicitly defers additional zig-zag pole details despite
-publishing height/base width. The 2027 manuals page currently lists three
-V1.0 manuals, no Season 2 Site Manual. Its embedded older 2026 Site Manual
-entry is not Season 2 authority. Absence from this page is a publication
+The zig-zag pole's curve is deliberately undefined: only its printed bounding
+dimensions are guaranteed (Q&A 14 and 37). E27 §3.2.4.4 p.22 still promises
+more pole details. The 2027 manuals page currently lists
+three V1.1 manuals, no Season 2 Site Manual. Absence from this page is a publication
 check, not proof that no captain announcement/Q&A exists. Conflict precedence
 and remaining external acceptance are maintained in the linked context and
 canonical roadmap.
@@ -217,5 +217,5 @@ used to place the wall also require that distinction. No shared generator,
 mesh, fixture, route, controller, localization file or test is changed here.
 
 [manuals]: https://www.arc-robotics.org/participants/2027-manuals
-[e27]: https://files.arc-robotics.org/rules/2027/v1.0/2027_ARCC_Events_Manual.pdf
-[bs27]: https://files.arc-robotics.org/rules/2027/v1.0/2027_ARCC_Robot_Building_Specifications.pdf
+[e27]: https://files.arc-robotics.org/rules/2027/v1.1/2027.ARCC.Events.Manual.pdf
+[bs27]: https://files.arc-robotics.org/rules/2027/v1.1/2027.ARCC.Robot.Building.Specifications.pdf
