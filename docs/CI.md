@@ -107,6 +107,9 @@ The quality gate checks tracked first-party files (not vendored Taproot/modm/SDK
 debt: existing findings pass, new or increased ones fail, parse errors always fail. Don't grow it to
 hide regressions.
 
+Rust is checked with `colcon test`, not here: every package with Rust nodes registers `rust_tests`, `rust_fmt` and
+`rust_clippy` ([Rust nodes](../ros2_dji_serial_bridge/README.md#rust-nodes)).
+
 ## Nightly tests
 
 [nightly_tests.sh](../.github/scripts/nightly_tests.sh) runs on the Mac mini (`blaises-mini`) at

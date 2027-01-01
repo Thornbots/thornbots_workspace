@@ -32,7 +32,7 @@ paths=(); for p in "${PKGS[@]}"; do paths+=("src/$p"); done
 setup() {
     set -e
     apt-get update
-    apt-get install -y gcc-14 g++-14 python3-venv
+    apt-get install -y gcc-14 g++-14 python3-venv cargo-1.97 rustc-1.97 rustfmt-1.97 rust-1.97-clippy
     python3 -m venv "$TOOLS"
     "$TOOLS/bin/python" -m pip install scons==4.11.1 pyelftools==0.32 Jinja2==3.1.6
     source /opt/ros/jazzy/setup.bash
