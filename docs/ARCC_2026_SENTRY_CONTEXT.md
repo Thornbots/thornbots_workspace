@@ -17,13 +17,13 @@ Our own practice, not from the rulebook (team statement, 2026-12-27):
 
 ## Which rules govern?
 
-Checked **2026-11-03** against ARC's [2027 manuals page][arc-2027]:
+Checked **2026-12-31** against ARC's [2027 manuals page][arc-2027]:
 
 - **ARCC Season 2 (2026–2027), event 2027-06-13 to 06-20** ([P27][p27]
-  Table 2-1): Events Manual **V1.0** ([E27][e27]), Robot Building
-  Specifications **V1.0** ([BS27][bs27]) and Participant Manual **V1.0**
-  ([P27][p27]), all **2026-11-01**. The **Site Manual** (match formats,
-  venue) is not yet published.
+  Table 2-1): Events Manual **V1.1** ([E27][e27]), Robot Building
+  Specifications **V1.1** ([BS27][bs27]) and Participant Manual **V1.1**
+  ([P27][p27]), all **2026-12-27**. The **Site Manual** (match formats,
+  venue) is not yet published. Rulings are in ARC's [Q&A answers][qa27].
 - **Self-contained:** E27 §1.1 says only Season 2 manuals and Season 2 Q&A
   apply, “even where a rule appears unchanged”; RoboMaster Q&A from any
   season does not apply (§1.2). BS27 is a full ARC document, not an
@@ -57,7 +57,7 @@ Checked **2026-11-03** against ARC's [2027 manuals page][arc-2027]:
 | Healing / revival | E27 §3.3.2: own Resupply Zone heals 25% max HP/s; revival 5 s, +5 s per later defeat; heat 0 and buffer full on defeat; revive at 20% HP, **10 s** Invincible, Weakened (launcher locked) until own Resupply Zone, which clears both | **Invincibility 30 s → 10 s**; no capture restriction (no Capture Point) |
 | Yellow Card on Sentry | E27 §10.1.2, Table 10-2: chassis off 2 s, −15% max HP (others −5%); a repeat within 30 s doubles the loss; three Yellow Cards = Red Card | Same baseline; was E26 Table 8-2 |
 | Penalty Zones | E27 R48, §10.2.3.2: opponent Resupply Zone and **both** Scoring Areas; any part on or above the zone; >3 s →Yellow Card, then one per 10 s | **Scoring Areas are new** |
-| Other robot rules | E27 R42 no self-obstructed armor; R46 entanglement >10 s →Yellow; R47 no contact interrupting enemy healing; R38 stay in Starting Zone until Battle | Self-obstruction was E26 R41 |
+| Other robot rules | E27 R42 no self-obstructed armor; R46 entanglement >10 s →Yellow; R47 no contact interrupting enemy healing; R38 stay in Starting Zone until Battle; R54 no moving Objectives into either Resupply Zone (Yellow, then one per 10 s) | Self-obstruction was E26 R41 |
 
 ## Sentry Tournament (new)
 
@@ -92,6 +92,18 @@ while avoiding Penalty Zones; it cannot score Objectives. RFID activation is
 a sensor condition, not an XY containment test; exact geometry comes from
 the cited drawings.
 
+## Final Assessment (Season 2)
+
+P27 §4.2, Table 4-3: a video and PowerPoint, due 2027-05-02 23:00 PDT. For the
+Sentry, the video must show:
+
+- Task 1: a 1 m square drive with chassis power below 80 W.
+- Task 2: a full 360° yaw sweep and the full pitch range.
+- Task 3: at 5 m, at least 25 glowing 17 mm projectiles, a pause of at least
+  2 s, then 25 more, with at least 2% hitting an armor-sized target.
+- Task 5: fully autonomous driving, chassis rotation, and recognizing,
+  following and shooting at an Armor Module.
+
 ## Match phases (Season 2)
 
 E27 Table 9-2, §§3, 5 and 9.4–9.8 specify 3v3 Setup of 3 minutes and Battle of
@@ -116,7 +128,7 @@ building spec ([B27][build27]).
 
 | Rule / CV prior | ARCC Season 2 basis (BS27) | Change from ARCC 2026 |
 | --- | --- | --- |
-| Armor face | §2.1.4: the Armor Module hit face is a **dot-matrix screen** showing the robot number or a pattern (style to be published); its displayed content is the visual feature. S28–S29: no imitating or changing visual features | **New hardware**: do not assume printed number stickers |
+| Armor face | §2.1.4: the Armor Module hit face is a **dot-matrix screen** showing the robot number or a pattern (style to be published). E27 Tables 3-1, 4-1 and 5-1 number the robots Hero 1, Engineer 2, Infantry 3, Sentry 7; whether the screen shows those is our open question to ARC (asked 2026-12-31). Its displayed content is the visual feature. S28–S29: no imitating or changing visual features | **New hardware**: do not assume printed number stickers |
 | Armor type / count | Table 3-3: four Armor Modules on the Sentry; BS27 does not name a small/large type | Was small armor (B26 S114). ARC's [preview][arc-preview] says small armor on all mobile ground robots; size unconfirmed in BS27 |
 | Cant / yaw | S106: normal 75° from −Z (15° off vertical); direction vectors on ±X/±Y within 5°; unlit edges <5° from XY | Same (B26 S150) |
 | Center offset | S107: perpendicular opposing-center lines; transverse offset ≤50 mm | Same (S151) |
@@ -127,13 +139,14 @@ building spec ([B27][build27]).
 | Bumpers / wall | S112–S114: bumpers required; armor must not touch a wall; only the support frame may touch the module | Same (S156–S158) |
 | Exposure | S115: Sentry/Infantry/Hero clear within 105° lower / 120° upper / 145° left and right edges | Same (S159) |
 | Light Indicator | S102: light bar long axis parallel to ground; main and auxiliary bars fully visible from at least one horizontal direction at up to 45° tilt; shows side, HP, buffs, offline state (Table 3-2) | Module named explicitly |
-| Colours / finish | S35: shell may use own team colour; ≤4 opposing-colour areas, each ≤60×60 mm. S34: gloss ≤30 GU. S37–S38: logos >30 mm from armor light strips, non-luminous | Expect **red/blue shells**, not just lights |
-| Envelope / energy | S68, Table 2-8: 600 mm cube powered-on storage, 800 mm expansion (software limits insufficient), 300 Wh, 30 V | Same |
+| Colours / finish | S35: shell may use own team colour; ≤4 opposing-colour areas, each ≤60×60 mm. S34: gloss ≤30 GU. S37–S38: logos >30 mm from armor light strips, non-luminous. Purple counts as the opposing colour for both teams (Q&A 40) | Expect **red/blue shells**, not just lights |
+| Envelope / energy | S68, Table 2-9: 600 mm cube powered-on storage, 800 mm expansion (software limits insufficient), 300 Wh, 30 V | Same |
 | Weight | S68: **28 kg including battery and referee system** (3.25 kg) | Was 25 kg excluding referee |
 | Required modules | Table 3-3: no Positioning Module; S135: Supercapacitor Management Module required | Same |
 | Fluorescent charger | S48: every 17 mm robot must install one; custom allowed, power tested | Same as A26 A7 |
 | Wireless / light emitters | S21: only remotes, referee system and robot-to-robot visible-light communication; nonremovable radios disabled. S22 bands. S24/S27: no obvious emitters, only Class I invisible lasers; LIDAR allowed | Same as A26 A1/A2, now in the body |
 | Chassis power cutoff | S101: disabled Chassis port cuts all chassis motor controllers immediately; no supercap backfeed; software disable insufficient | Same as A26 A11 |
+| Open-source designs | §2.2, S57: disclose at Inspection; an open-source robot needs qualifying changes to 2 of chassis, gimbal and launcher (Table 2-5). Open-source software and single subsystems are unrestricted, which supersedes the V1.0 “verbatim” wording behind Q&A 3 | **New in V1.1** |
 | Third-party parts | S58: no third-party subsystems; generic COTS (Jetson, STM32, LIDAR, 3D cameras) allowed | **New explicit COTS criteria** |
 
 The build-spec body frame has **+Z down** (§3.6.1), with X the chassis's
@@ -145,7 +158,8 @@ rulebook construction convention; ROS frames still follow
 
 - **E27 R42** forbids an alive robot obscuring its own armor; Objectives it
   Controls (Engineers only) may block one panel. E27 has **no armor-sticker
-  rule** like E26 R34; the dot-matrix face replaces that role.
+  rule** like E26 R34; the dot-matrix face replaces that role. The Base's
+  Large Armor Modules instead carry a printed icon, 235×127 mm (E27 Fig 7-2).
 - **E27 §11** continues matches despite armor or indicator-light anomalies.
   Dark LEDs alone do not establish defeat. Treat the armor side light
   strips, dot-matrix content and Light Indicator as cues; none guarantees
@@ -179,15 +193,16 @@ field and its own S-IDs. Cite BS27/E27, not B27/R27, for ARCC decisions.
 E27 figure geometry and the chassis power audit are in
 [season2-geometry](rules/season2-geometry.md#coverage-and-authority). Firmware/sim
 power follow-up and the sources ARC has not published yet (Site Manual, dot-matrix
-armor style, zig-zag pole) are tracked in [RULES-S2](ROADMAP.md#additional-mini-work).
+armor style) are tracked in [RULES-S2](ROADMAP.md#additional-mini-work).
 
 [arc-2027]: https://www.arc-robotics.org/participants/2027-manuals
 [arc-preview]: https://www.arc-robotics.org/announcements/2027-season-preview
-[e27]: https://www.arc-robotics.org/_files/ugd/6f41a3_caec30f4845b4904a45ddeb6338510ca.pdf
-[bs27]: https://www.arc-robotics.org/_files/ugd/6f41a3_dbe73f66c9cf4630bad6046b379736e5.pdf
-[p27]: https://www.arc-robotics.org/_files/ugd/6f41a3_9dca2943edd3426db65fcc34fe893dcb.pdf
-[events]: https://www.arc-robotics.org/_files/ugd/df0c37_304dcbb3e08c422b987a1b627110d767.pdf
-[arc-build]: https://www.arc-robotics.org/_files/ugd/df0c37_85f8332e4e464f12ad4f5f4cb74a758d.pdf
+[e27]: https://files.arc-robotics.org/rules/2027/v1.1/2027.ARCC.Events.Manual.pdf
+[bs27]: https://files.arc-robotics.org/rules/2027/v1.1/2027.ARCC.Robot.Building.Specifications.pdf
+[p27]: https://files.arc-robotics.org/rules/2027/v1.1/2027.ARCC.Participant.Manual.pdf
+[qa27]: https://docs.google.com/spreadsheets/d/e/2PACX-1vSs4GiIhq2d259VWLSBI5EBmx3HQpX_QMh2yYZs21ygkvznMiPOgpa0M6S1P7yGiI6EpY1ovGUGba46/pubhtml?gid=2031279298&single=true
+[events]: https://files.arc-robotics.org/rules/2026/events-manual-1.6.pdf
+[arc-build]: https://files.arc-robotics.org/rules/2026/robot-building-specifications-1.3.1.pdf
 [rmul27]: rules/rm2027/rmul-rules-manual.md
 [build27]: rules/rm2027/robot-building-specifications.md
 [rules-pr]: https://github.com/Thornbots/thornbots_workspace/pull/54
