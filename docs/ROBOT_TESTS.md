@@ -113,6 +113,12 @@ checking for room**.
   own stamp now forwards the previous model, then the estimate is judged; check refreshes still reach the MCB
   about every 200 ms while tracking.
 
+- **B-uncertainty-limits — thornbots_pkg — unmeasured:** The target manager's `max_assign_*_std_*` limits are
+  0 (off). Record `/cv/tracker/target_state` `variance` and `yaw_rate_variance` while tracking a plate held,
+  moved, spun and partly covered at 1–6 m, and note the largest std on each while tracking was good. Set each
+  launch argument just above that, repeat, and expect no extra clears while the plate is visible and faster
+  clears when it goes wrong. [Assignment rules](../ros2_dji_serial_bridge/UART_PROTOCOL.md#target-assignment-update-and-clear).
+
 - **B-target-state-rate — thornbots_pkg / bridge / MCBV3 — pending:** With `drift_tolerance_m` 0.02, track a
   moving plate while the sentry drives. TARGET_STATE should reach the MCB at about the detector rate (~60 Hz,
   about half the 115200 baud link) with no mailbox loss or POSE/RELOCALIZE delay, and the head should follow
