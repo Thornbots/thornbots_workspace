@@ -7,7 +7,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 COPY deps/package.xml /tmp/ros-ci-deps/package.xml
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      build-essential ccache g++-14 gcc-14 python3-colcon-common-extensions python3-venv \
+      build-essential cargo-1.97 rustc-1.97 rustfmt-1.97 rust-1.97-clippy ccache g++-14 gcc-14 python3-colcon-common-extensions python3-venv \
  && rosdep update --rosdistro jazzy \
  && rosdep install --from-paths /tmp/ros-ci-deps --rosdistro jazzy -y \
  && apt-get install -y --no-install-recommends --only-upgrade \

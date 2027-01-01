@@ -27,6 +27,11 @@ and the linked package procedures before running hardware.
 - **NAV2-image — every robot — pending:** Publish and pull an image with `nav_pkg`'s Nav2 dependencies before rebuilding
   a robot's overlay, even with Nav2 off.
 - **NAV2-holds — sentry — pending:** [Drawn-map steps](#nav2-holds).
+- **RUST-nodes — every robot — pending:** Our nodes are now Rust and have run only on x86 and in sim. Pull the new
+  image, rebuild the overlay, and rerun `isaac-ros-startup/install.sh` with internet, which installs `cargo` once. Then,
+  with the robot on blocks: every node in `ros2 node list` stays up for 10 minutes with no restarts; the
+  bridge's `/diagnostics` shows no CRC errors or TX stalls; unplugging and replugging the UART recovers;
+  `chain_benchmark` is no slower than before; and `sudo systemctl restart thornbots` stops and starts cleanly. Then drive, localize and track a target before a match.
 - **DDS-range — every robot — pending:** With remote DDS off, discovery now stays inside one `ROS_DOMAIN_ID` (peer range
   120). Rebuild and restart the stack; shells need the new image. Then every node must still show up in
   `ros2 node list` ([#359](https://github.com/Thornbots/thornbots_workspace/pull/359)).
